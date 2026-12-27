@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#14181F" />
+  <title>Agent Hub — مرکز فرماندهی ایجنت‌ها</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --ground: #F6F7F9;
+      --card: #FFFFFF;
+      --fill: #F3F4F6;
+      --text: #111214;
+      --quiet: #6B7078;
+      --faint: #9AA0A8;
+      --key: #000000;
+      --on-key: #FFFFFF;
+      --green: #16A34A;
+      --green-bg: rgba(22, 163, 74, 0.12);
+      --amber: #D97706;
+      --amber-bg: rgba(217, 119, 6, 0.12);
+      --blue: #2563EB;
+      --blue-bg: rgba(37, 99, 235, 0.12);
+      --red: #DC2626;
+      --red-bg: rgba(220, 38, 38, 0.12);
+      --radius-card: 20px;
+      --radius-part: 12px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ground: #101114;
+        --card: #1B1D22;
+        --fill: rgba(255, 255, 255, 0.07);
+        --text: #F4F5F7;
+        --quiet: #B6BAC4;
+        --faint: #7E8490;
+        --key: #F4F5F7;
+        --on-key: #111214;
+        --green: #4ADE80;
+        --green-bg: rgba(74, 222, 128, 0.14);
+        --amber: #FBBF24;
+        --amber-bg: rgba(251, 191, 36, 0.14);
+        --blue: #60A5FA;
+        --blue-bg: rgba(96, 165, 250, 0.14);
+        --red: #F87171;
+        --red-bg: rgba(248, 113, 113, 0.14);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--ground);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: break-word;
+      -webkit-tap-highlight-color: transparent;
+      padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+    }
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+    .grid-2 {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 820px) {
+      .grid-2 {
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: start;
+      }
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      min-width: 0;
+    }
+    .hero {
+      background: linear-gradient(135deg, #14181F 0%, #1F2937 55%, #0F172A 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-card);
+      padding: 20px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .hero-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+    .hero-sub {
+      color: rgba(255, 255, 255, 0.74);
+      font-size: 13px;
+      margin: 6px 0 0;
+      line-height: 1.5;
+    }
+    .hero-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      flex: none;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .stat-tile {
+      background: rgba(255, 255, 255, 0.11);
+      border-radius: var(--radius-part);
+      padding: 12px;
+    }
+    .stat-num {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.74);
+      margin-top: 4px;
+    }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .sec-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .sec-meta {
+      font-size: 12px;
+      color: var(--quiet);
+    }
+    textarea, input[type="text"], select {
+      width: 100%;
+      appearance: none;
+      border: 0;
+      outline: none;
+      background: var(--fill);
+      color: var(--text);
+      border-radius: var(--radius-part);
+      padding: 12px 14px;
+      font: inherit;
+      font-size: 14px;
+      line-height: 1.5;
+      transition: box-shadow 140ms ease-out;
+    }
+    textarea { resize: vertical; }
+    textarea::placeholder, input::placeholder { color: var(--faint); }
+    textarea:focus, input:focus, select:focus { box-shadow: 0 0 0 2px var(--key); }
+    .form-grid {
+      display: grid;
+      gap: 10px;
+    }
+    .label {
+      display: block;
+      font-size: 12px;
+      color: var(--quiet);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .chip {
+      appearance: none;
+      border: 0;
+      background: var(--fill);
+      color: var(--text);
+      border-radius: 999px;
+      min-height: 44px;
+      padding: 0 14px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .chip[aria-pressed="true"] {
+      background: var(--key);
+      color: var(--on-key);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn {
+      appearance: none;
+      border: 0;
+      border-radius: var(--radius-part);
+      min-height: 44px;
+      padding: 0 14px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      flex: 1 1 auto;
+      transition: transform 120ms ease-out;
+    }
+    .btn:active, .chip:active, .tab:active, .agent-item:active { transform: scale(0.97); }
+    .btn-primary { background: var(--key); color: var(--on-key); }
+    .btn-secondary { background: var(--fill); color: var(--text); }
+    .btn-danger { background: var(--red-bg); color: var(--red); flex: 0 0 auto; }
+    .btn-small { min-height: 38px; padding: 0 12px; font-size: 12px; flex: 0 0 auto; }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--fill);
+      border-radius: 14px;
+      padding: 4px;
+    }
+    .tab {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--quiet);
+      border-radius: 10px;
+      min-height: 40px;
+      padding: 0 12px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab[aria-selected="true"] {
+      background: var(--card);
+      color: var(--text);
+    }
+    .list { display: grid; gap: 8px; }
+    .agent-item {
+      background: var(--fill);
+      border-radius: var(--radius-part);
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .agent-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .agent-name {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+    .dot-green { background: var(--green); }
+    .dot-amber { background: var(--amber); }
+    .dot-red { background: var(--red); }
+    .agent-meta { font-size: 12px; color: var(--quiet); line-height: 1.4; }
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tag-green { background: var(--green-bg); color: var(--green); }
+    .tag-blue { background: var(--blue-bg); color: var(--blue); }
+    .tag-amber { background: var(--amber-bg); color: var(--amber); }
+    .task-card {
+      background: var(--fill);
+      border-radius: var(--radius-part);
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .task-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .task-title { font-size: 14px; font-weight: 700; margin: 0; line-height: 1.5; }
+    .sub-card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .sub-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .chk {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      border: 1.5px solid var(--quiet);
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+    .sub-card[data-done="true"] .chk {
+      background: var(--key);
+      border-color: var(--key);
+      color: var(--on-key);
+    }
+    .sub-card[data-done="true"] .sub-text {
+      color: var(--quiet);
+      text-decoration: line-through;
+    }
+    .sub-text { font-size: 13px; flex: 1; }
+    .code-box {
+      background: var(--fill);
+      border-radius: var(--radius-part);
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      direction: ltr;
+      text-align: left;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      margin: 0;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .hidden { display: none !important; }
+    .empty { font-size: 13px; color: var(--quiet); text-align: center; padding: 18px 8px; }
+    .toast {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      max-width: 420px;
+      margin: 0 auto;
+      background: var(--key);
+      color: var(--on-key);
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 160ms ease-out, transform 160ms ease-out;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <h1 class="hero-title">Agent Hub</h1>
+          <p class="hero-sub">پلتفرم مدیریت و تقسیم موازی کار با پروتکل پویا (Dynamic Adapter) — قابل استفاده برای هر تیم و کاربر</p>
+        </div>
+        <img class="hero-icon" src="./icon.svg" alt="Agent Hub" />
+      </div>
+      <div class="hero-stats">
+        <div class="stat-tile">
+          <div class="stat-num" id="stat-agents">0</div>
+          <div class="stat-label">ایجنت فعال</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-num" id="stat-open">0</div>
+          <div class="stat-label">تسک باز</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-num" id="stat-done">0</div>
+          <div class="stat-label">زیرتسک انجام‌شده</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <div style="display:grid; gap:14px; min-width:0;">
+        <section class="card">
+          <div class="sec-head">
+            <h2 class="sec-title">ثبت و توزیع موازی کار</h2>
+            <span class="sec-meta" id="route-label">انتخاب هوشمند فعال</span>
+          </div>
+          <textarea id="prompt-input" rows="3" placeholder="درخواستت را بنویس؛ مثلاً: کد را بررسی کن، خلاصه بنویس و خروجی را روی گیت‌هاب ثبت کن"></textarea>
+          <div class="chip-row" id="mode-chips">
+            <button type="button" class="chip" data-mode="auto" aria-pressed="true">تقسیم هوشمند موازی</button>
+            <button type="button" class="chip" data-mode="manual" aria-pressed="false">انتخاب دستی</button>
+          </div>
+          <div class="chip-row hidden" id="manual-chips"></div>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="btn-dispatch">شکستن تسک و تولید پروتکل</button>
+            <button type="button" class="btn btn-secondary" id="btn-export-all">خروجی JSON کل تسک‌ها</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="sec-head">
+            <h2 class="sec-title">صف تسک‌ها و پروتکل هر ایجنت</h2>
+            <div class="tabs" role="tablist">
+              <button type="button" class="tab" data-filter="all" aria-selected="true">همه</button>
+              <button type="button" class="tab" data-filter="open" aria-selected="false">باز</button>
+              <button type="button" class="tab" data-filter="done" aria-selected="false">انجام‌شده</button>
+            </div>
+          </div>
+          <div class="list" id="task-list"></div>
+        </section>
+      </div>
+
+      <div style="display:grid; gap:14px; min-width:0;">
+        <section class="card">
+          <div class="sec-head">
+            <h2 class="sec-title">مدیریت ایجنت‌ها (رجیستری)</h2>
+            <button type="button" class="btn btn-primary btn-small" id="btn-toggle-add">+ افزودن ایجنت</button>
+          </div>
+
+          <form id="add-form" class="form-grid hidden" style="margin-bottom:14px; background:var(--fill); padding:12px; border-radius:12px;">
+            <div>
+              <label class="label" for="ag-name">نام ایجنت</label>
+              <input id="ag-name" type="text" placeholder="مثلاً: Hermes-Dev یا Research Bot" required />
+            </div>
+            <div>
+              <label class="label" for="ag-adapter">نوع ایجنت / روش اتصال</label>
+              <select id="ag-adapter">
+                <option value="muse_bridge">Meta Muse (راهنمای گام‌به‌گام GitHub / لحظه‌ای)</option>
+                <option value="github_bridge">GitHub Bridge (Pickle / Async Repo)</option>
+                <option value="http_queue">HTTP Queue (Hermes / ZeroClaw / Altare)</option>
+                <option value="telegram_bot">Telegram Bot (ارسال دستور ربات)</option>
+                <option value="openai_api">OpenAI-Compatible API (مدل‌ها و سرویس‌های API)</option>
+                <option value="manual_prompt">Manual Prompt (دستی / کپی پرامپت)</option>
+              </select>
+            </div>
+            <div>
+              <label class="label" for="ag-sync">سرعت دریافت کار (حق انتخاب کاربر)</label>
+              <select id="ag-sync">
+                <option value="poll_15m">ساده و امن · چک خودکار هر ۱۵ دقیقه (پیشنهادی، بدون Secret)</option>
+                <option value="poll_5m">سریع و ساده · چک خودکار هر ۵ دقیقه (بدون Secret)</option>
+                <option value="instant_webhook">فوری و لحظه‌ای · Webhook / MuseKnock روی کلادفلر</option>
+              </select>
+            </div>
+            <div>
+              <label class="label" for="ag-endpoint">نشانی / شناسه (اختیاری و محلی — بدون توکن!)</label>
+              <input id="ag-endpoint" type="text" placeholder="مثلاً: http://127.0.0.1:8787 یا owner/repo یا @bot" />
+            </div>
+            <div>
+              <label class="label" for="ag-keywords">کلیدواژه‌های تخصصی (با ویرگول جدا کن)</label>
+              <input id="ag-keywords" type="text" placeholder="مثلاً: کد, باگ, اسکریپت, python" />
+            </div>
+            <div class="actions" style="margin-top:4px;">
+              <button type="submit" class="btn btn-primary">ذخیره ایجنت</button>
+              <button type="button" class="btn btn-secondary" id="btn-cancel-add">انصراف</button>
+            </div>
+          </form>
+
+          <div class="list" id="agent-list"></div>
+          <div class="actions">
+            <button type="button" class="btn btn-secondary btn-small" id="btn-export-agents">دانلود لیست ایجنت‌ها</button>
+            <label class="btn btn-secondary btn-small" style="cursor:pointer;">
+              ورود لیست ایجنت‌ها
+              <input id="import-agents" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="sec-head">
+            <h2 class="sec-title">پیش‌نمایش پروتکل پویا</h2>
+            <span class="sec-meta" id="adapter-preview-label">بر اساس ایجنت انتخابی</span>
+          </div>
+          <pre class="code-box" id="adapter-preview"></pre>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    const SYNC_LABELS = {
+      poll_15m: "ساده · هر ۱۵ دقیقه",
+      poll_5m: "سریع · هر ۵ دقیقه",
+      instant_webhook: "فوری · Webhook لحظه‌ای"
+    };
+
+    function buildSetupGuide(agent) {
+      const repo = agent.endpoint || "owner/agent-hub";
+      const sync = agent.syncMode || "poll_15m";
+      if (agent.adapter === "muse_bridge" || agent.adapter === "github_bridge") {
+        if (sync === "instant_webhook") {
+          return {
+            title: "اتصال فوری (Webhook روی کلادفلر رایگان)",
+            steps: [
+              "۱. متن آمادهٔ پایین را کپی کن و برای ایجنت (مثلاً Muse) بفرست.",
+              "۲. Secretهایی که می‌گوید را فقط داخل فرم امن کلادفلر وارد کن (هیچ‌وقت تو چت ننویس).",
+              "۳. لینک راه‌اندازی مرورگر را باز کن و وب‌هوک گیت‌هاب را وصل کن."
+            ],
+            prompt: `لطفاً https://github.com/Code-Hex/MuseKnock را با کانکتور Cloudflare من راه‌اندازی کن تا رویدادهای مخزن ${repo} لحظه‌ای به همین چت برسد. Secretها را در جای امن راهنمایی کن و لینک راه‌اندازی را بده.`
+          };
+        }
+        const mins = sync === "poll_5m" ? "۵" : "۱۵";
+        return {
+          title: `اتصال ساده و امن (چک هر ${mins} دقیقه — بدون Secret)`,
+          steps: [
+            "۱. در تنظیمات ایجنت، کانکتور GitHub را به مخزن وصل کن.",
+            "۲. متن آمادهٔ پایین را کپی کن و برای ایجنت بفرست.",
+            "۳. فقط یک بار تأیید کن تا کارهای بی‌خطر خودکار انجام شوند."
+          ],
+          prompt: `توی مخزن ${repo} یک کار زمان‌بندی‌شده هر ${mins} دقیقه بساز که پوشهٔ tasks/ را برای فایل‌های -${agent.id}.md با status: queued چک کند، کارهای بی‌خطر (بدون حذف/پرداخت/اطلاعات خصوصی) را انجام دهد و نتیجه را در results/ ذخیره کند.`
+        };
+      }
+      return null;
+    }
+
+    const ADAPTERS = {
+      muse_bridge: {
+        label: "Meta Muse",
+        badgeClass: "tag-amber",
+        desc: "اتصال آسان به Muse با انتخاب بین چک هر ۵/۱۵ دقیقه یا Webhook لحظه‌ای",
+        build: (task, sub, agent) => ({
+          protocol: "muse_github_bridge/v1",
+          sync_mode: agent.syncMode || "poll_15m",
+          repo: agent.endpoint || "owner/agent-hub",
+          task_path: `tasks/${task.id}-${agent.id}.md`,
+          expected_result_path: `results/${task.id}-${agent.id}.md`,
+          setup_prompt: (buildSetupGuide(agent) || {}).prompt || "",
+          markdown: `# Task ${task.id}\n- **Agent:** ${agent.name}\n- **Sync:** ${agent.syncMode || "poll_15m"}\n- **Instruction:** ${sub.label}\n- **Status:** queued\n`
+        })
+      },
+      http_queue: {
+        label: "HTTP Queue",
+        badgeClass: "tag-green",
+        desc: "ارسال/برداشت تسک از صف محلی یا سرور (مناسب Hermes / ZeroClaw)",
+        build: (task, sub, agent) => ({
+          protocol: "http_queue/v1",
+          method: "POST",
+          endpoint: (agent.endpoint || "http://127.0.0.1:8787") + "/tasks",
+          body: {
+            task_id: task.id,
+            subtask_id: sub.id,
+            agent: agent.id,
+            instruction: sub.label,
+            parallel: true
+          }
+        })
+      },
+      github_bridge: {
+        label: "GitHub Bridge",
+        badgeClass: "tag-blue",
+        desc: "ثبت فایل تسک و خواندن نتیجه در مخزن خصوصی گیت‌هاب (مناسب Pickle)",
+        build: (task, sub, agent) => ({
+          protocol: "github_bridge/v1",
+          repo: agent.endpoint || "owner/agent-hub",
+          task_path: `tasks/${task.id}-${agent.id}.md`,
+          expected_result_path: `results/${task.id}-${agent.id}.md`,
+          markdown: `# Task ${task.id}\n- **Agent:** ${agent.name}\n- **Instruction:** ${sub.label}\n- **Status:** queued\n`
+        })
+      },
+      telegram_bot: {
+        label: "Telegram Bot",
+        badgeClass: "tag-blue",
+        desc: "قالب دستور آماده برای ارسال به ربات تلگرامی",
+        build: (task, sub, agent) => ({
+          protocol: "telegram_bot/v1",
+          target: agent.endpoint || "@your_bot",
+          message: `/task ${task.id}\n${sub.label}`
+        })
+      },
+      openai_api: {
+        label: "OpenAI API",
+        badgeClass: "tag-green",
+        desc: "ساخت بدنه استاندارد chat/completions (کلید API هرگز اینجا ذخیره نمی‌شود)",
+        build: (task, sub, agent) => ({
+          protocol: "openai_chat/v1",
+          endpoint: (agent.endpoint || "https://api.example.com/v1") + "/chat/completions",
+          headers: { "Authorization": "Bearer <ENV_API_KEY>", "Content-Type": "application/json" },
+          body: {
+            model: "default",
+            messages: [
+              { role: "system", content: `You are ${agent.name}. Return concise structured output for task ${task.id}.` },
+              { role: "user", content: sub.label }
+            ]
+          }
+        })
+      },
+      manual_prompt: {
+        label: "Manual Prompt",
+        badgeClass: "tag-amber",
+        desc: "پرامپت آماده برای سرویس‌های بسته بدون API (مثل Muse)",
+        build: (task, sub, agent) => ({
+          protocol: "manual_prompt/v1",
+          target: agent.name,
+          copy_text: `[Task ${task.id}] لطفاً این بخش را انجام بده و نتیجه را کوتاه برگردان:\n${sub.label}`
+        })
+      }
+    };
+
+    const DEFAULT_AGENTS = [
+      { id: "coord-1", name: "هماهنگ‌کننده اصلی", adapter: "github_bridge", endpoint: "owner/agent-hub", keywords: ["ایمیل", "گیت", "مرورگر", "تقویم", "ارسال"], enabled: true },
+      { id: "worker-code", name: "ایجنت کد (Hermes)", adapter: "http_queue", endpoint: "http://127.0.0.1:8787", keywords: ["کد", "باگ", "اسکریپت", "سرور", "بیلد", "python"], enabled: true },
+      { id: "worker-fast", name: "ایجنت سریع (ZeroClaw)", adapter: "http_queue", endpoint: "http://127.0.0.1:8787", keywords: ["سریع", "خلاصه", "چک", "تست", "وضعیت"], enabled: true },
+      { id: "bot-ext", name: "ربات تلگرام کمکی", adapter: "telegram_bot", endpoint: "@my_helper_bot", keywords: ["تلگرام", "یادآور", "پیام"], enabled: true },
+      { id: "closed-ai", name: "Meta Muse", adapter: "muse_bridge", syncMode: "poll_15m", endpoint: "owner/agent-hub", keywords: ["متا", "اینستاگرام", "فیسبوک", "muse"], enabled: true }
+    ];
+
+    let mode = "auto";
+    let filter = "all";
+    let manualSet = new Set();
+    let previewAgentId = null;
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function getAgents() {
+      try {
+        const raw = localStorage.getItem("hub:agents");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (_) {}
+      return DEFAULT_AGENTS.slice();
+    }
+
+    function saveAgents(list) {
+      localStorage.setItem("hub:agents", JSON.stringify(list));
+    }
+
+    function getTasks() {
+      try {
+        const raw = localStorage.getItem("hub:tasks");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (_) {}
+      return [];
+    }
+
+    function saveTasks(list) {
+      localStorage.setItem("hub:tasks", JSON.stringify(list));
+    }
+
+    function downloadJson(filename, obj) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderStats() {
+      const agents = getAgents();
+      const tasks = getTasks();
+      document.getElementById("stat-agents").textContent = agents.filter(a => a.enabled).length;
+      document.getElementById("stat-open").textContent = tasks.filter(t => t.subtasks.some(s => !s.done)).length;
+      document.getElementById("stat-done").textContent = tasks.reduce((acc, t) => acc + t.subtasks.filter(s => s.done).length, 0);
+    }
+
+    function renderPreview(agent) {
+      const label = document.getElementById("adapter-preview-label");
+      const box = document.getElementById("adapter-preview");
+      if (!agent) {
+        label.textContent = "هیچ ایجنتی انتخاب نشده";
+        box.textContent = "";
+        return;
+      }
+      const ad = ADAPTERS[agent.adapter] || ADAPTERS.manual_prompt;
+      label.textContent = `${agent.name} · ${ad.label}`;
+      const sample = ad.build(
+        { id: "t-demo-001" },
+        { id: "s1", label: "نمونه درخواست برای این ایجنت" },
+        agent
+      );
+      box.textContent = JSON.stringify(sample, null, 2);
+    }
+
+    function renderAgents() {
+      const agents = getAgents();
+      const box = document.getElementById("agent-list");
+      box.innerHTML = "";
+      if (!previewAgentId && agents.length) previewAgentId = agents[0].id;
+      agents.forEach(agent => {
+        const ad = ADAPTERS[agent.adapter] || ADAPTERS.manual_prompt;
+        const syncBadge = (agent.adapter === "muse_bridge" || agent.adapter === "github_bridge")
+          ? `<span class="tag tag-amber">${SYNC_LABELS[agent.syncMode || "poll_15m"]}</span>`
+          : "";
+        const guide = buildSetupGuide(agent);
+        const guideHtml = guide ? `
+          <div class="sub-card hidden" data-box="guide" style="margin-top:4px;">
+            <div style="font-size:12px; font-weight:700;">${escapeHtml(guide.title)}</div>
+            <div class="agent-meta">${guide.steps.map(s => escapeHtml(s)).join("<br/>")}</div>
+            <pre class="code-box" style="font-family:inherit; direction:rtl; text-align:right;">${escapeHtml(guide.prompt)}</pre>
+          </div>
+        ` : "";
+        const item = document.createElement("div");
+        item.className = "agent-item";
+        item.innerHTML = `
+          <div class="agent-top">
+            <div class="agent-name">
+              <span class="dot ${agent.enabled ? "dot-green" : "dot-red"}"></span>
+              <span>${escapeHtml(agent.name)}</span>
+            </div>
+            <div style="display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end;">
+              ${syncBadge}
+              <span class="tag ${ad.badgeClass}">${ad.label}</span>
+            </div>
+          </div>
+          <div class="agent-meta">${escapeHtml(ad.desc)}${agent.keywords.length ? " · کلیدواژه: " + escapeHtml(agent.keywords.join("، ")) : ""}</div>
+          <div class="actions" style="margin-top:0;">
+            ${guide ? '<button type="button" class="btn btn-primary btn-small" data-act="guide">راهنمای اتصال</button>' : ""}
+            <button type="button" class="btn btn-secondary btn-small" data-act="preview">پروتکل</button>
+            <button type="button" class="btn btn-secondary btn-small" data-act="toggle">${agent.enabled ? "غیرفعال" : "فعال"}</button>
+            <button type="button" class="btn btn-danger btn-small" data-act="del">حذف</button>
+          </div>
+          ${guideHtml}
+        `;
+        const guideBtn = item.querySelector('[data-act="guide"]');
+        if (guideBtn) {
+          guideBtn.onclick = () => {
+            item.querySelector('[data-box="guide"]').classList.toggle("hidden");
+          };
+        }
+        item.querySelector('[data-act="preview"]').onclick = () => {
+          previewAgentId = agent.id;
+          renderPreview(agent);
+        };
+        item.querySelector('[data-act="toggle"]').onclick = () => {
+          const all = getAgents();
+          const t = all.find(x => x.id === agent.id);
+          if (t) t.enabled = !t.enabled;
+          saveAgents(all);
+          renderAgents();
+          renderManualChips();
+          renderStats();
+        };
+        item.querySelector('[data-act="del"]').onclick = () => {
+          const all = getAgents().filter(x => x.id !== agent.id);
+          saveAgents(all);
+          if (previewAgentId === agent.id) previewAgentId = all[0] ? all[0].id : null;
+          renderAgents();
+          renderManualChips();
+          renderStats();
+          toast("ایجنت حذف شد");
+        };
+        box.appendChild(item);
+      });
+      renderPreview(agents.find(a => a.id === previewAgentId) || agents[0] || null);
+      renderStats();
+    }
+
+    function renderManualChips() {
+      const box = document.getElementById("manual-chips");
+      box.innerHTML = "";
+      const active = getAgents().filter(a => a.enabled);
+      active.forEach(a => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.setAttribute("aria-pressed", manualSet.has(a.id) ? "true" : "false");
+        b.textContent = a.name;
+        b.onclick = () => {
+          if (manualSet.has(a.id)) manualSet.delete(a.id);
+          else manualSet.add(a.id);
+          renderManualChips();
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function routeAgents(text) {
+      const active = getAgents().filter(a => a.enabled);
+      if (mode === "manual") {
+        return active.filter(a => manualSet.has(a.id));
+      }
+      const low = text.toLowerCase();
+      const matched = active.filter(a => a.keywords.some(kw => kw && low.includes(kw.toLowerCase())));
+      return matched.length ? matched : active.slice(0, 3);
+    }
+
+    function renderTasks() {
+      const box = document.getElementById("task-list");
+      const tasks = getTasks().filter(t => {
+        const allDone = t.subtasks.every(s => s.done);
+        if (filter === "open") return !allDone;
+        if (filter === "done") return allDone;
+        return true;
+      });
+      box.innerHTML = "";
+      if (!tasks.length) {
+        box.innerHTML = `<div class="empty">هنوز تسکی ثبت نشده. از بالا یک درخواست بنویس تا بین ایجنت‌ها پخش و پروتکل هر کدام ساخته شود.</div>`;
+        renderStats();
+        return;
+      }
+      const agents = getAgents();
+      tasks.forEach(task => {
+        const card = document.createElement("div");
+        card.className = "task-card";
+        const doneCount = task.subtasks.filter(s => s.done).length;
+        card.innerHTML = `
+          <div class="task-top">
+            <p class="task-title">${escapeHtml(task.title)}</p>
+            <span class="tag ${doneCount === task.subtasks.length ? "tag-green" : "tag-amber"}">${doneCount}/${task.subtasks.length}</span>
+          </div>
+        `;
+        const list = document.createElement("div");
+        list.className = "list";
+        task.subtasks.forEach(sub => {
+          const ag = agents.find(a => a.id === sub.agentId) || { id: sub.agentId, name: sub.agentName || sub.agentId, adapter: sub.adapter || "manual_prompt", endpoint: "" };
+          const ad = ADAPTERS[ag.adapter] || ADAPTERS.manual_prompt;
+          const payload = ad.build(task, sub, ag);
+          const sc = document.createElement("div");
+          sc.className = "sub-card";
+          sc.setAttribute("data-done", sub.done ? "true" : "false");
+          sc.innerHTML = `
+            <div class="sub-head">
+              <span class="chk">${sub.done ? "✓" : ""}</span>
+              <span class="sub-text"><strong>${escapeHtml(ag.name)}</strong> (${ad.label}) — ${escapeHtml(sub.label)}</span>
+            </div>
+            <pre class="code-box hidden">${escapeHtml(JSON.stringify(payload, null, 2))}</pre>
+            <div class="actions" style="margin-top:0;">
+              <button type="button" class="btn btn-secondary btn-small" data-act="proto">نمایش پروتکل</button>
+              <button type="button" class="btn btn-secondary btn-small" data-act="dl">دانلود بسته</button>
+            </div>
+          `;
+          sc.querySelector(".sub-head").onclick = () => {
+            const all = getTasks();
+            const tt = all.find(x => x.id === task.id);
+            const ss = tt && tt.subtasks.find(x => x.id === sub.id);
+            if (ss) ss.done = !ss.done;
+            saveTasks(all);
+            renderTasks();
+          };
+          const pre = sc.querySelector("pre");
+          sc.querySelector('[data-act="proto"]').onclick = () => {
+            pre.classList.toggle("hidden");
+          };
+          sc.querySelector('[data-act="dl"]').onclick = () => {
+            downloadJson(`${task.id}-${ag.id}.json`, payload);
+            toast("بسته پروتکل دانلود شد");
+          };
+          list.appendChild(sc);
+        });
+        card.appendChild(list);
+        box.appendChild(card);
+      });
+      renderStats();
+    }
+
+    document.querySelectorAll("#mode-chips .chip").forEach(b => {
+      b.onclick = () => {
+        mode = b.dataset.mode;
+        document.querySelectorAll("#mode-chips .chip").forEach(c => c.setAttribute("aria-pressed", c === b ? "true" : "false"));
+        document.getElementById("manual-chips").classList.toggle("hidden", mode !== "manual");
+        document.getElementById("route-label").textContent = mode === "auto" ? "انتخاب هوشمند فعال" : "انتخاب دستی فعال";
+      };
+    });
+
+    document.querySelectorAll(".tab").forEach(t => {
+      t.onclick = () => {
+        filter = t.dataset.filter;
+        document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t ? "true" : "false"));
+        renderTasks();
+      };
+    });
+
+    document.getElementById("btn-toggle-add").onclick = () => {
+      document.getElementById("add-form").classList.toggle("hidden");
+    };
+    document.getElementById("btn-cancel-add").onclick = () => {
+      document.getElementById("add-form").classList.add("hidden");
+    };
+    document.getElementById("add-form").onsubmit = (e) => {
+      e.preventDefault();
+      const name = document.getElementById("ag-name").value.trim();
+      const adapter = document.getElementById("ag-adapter").value;
+      const syncMode = document.getElementById("ag-sync").value;
+      const endpoint = document.getElementById("ag-endpoint").value.trim();
+      const keywords = document.getElementById("ag-keywords").value.split(/[,،]/).map(s => s.trim()).filter(Boolean);
+      if (!name) return;
+      const all = getAgents();
+      const id = "ag-" + Date.now().toString(36);
+      const newAgent = { id, name, adapter, syncMode, endpoint, keywords, enabled: true };
+      all.push(newAgent);
+      saveAgents(all);
+      previewAgentId = id;
+      e.target.reset();
+      document.getElementById("add-form").classList.add("hidden");
+      renderAgents();
+      renderManualChips();
+      toast("ایجنت و پروتکل مخصوصش اضافه شد");
+    };
+
+    document.getElementById("btn-dispatch").onclick = () => {
+      const inp = document.getElementById("prompt-input");
+      const text = inp.value.trim();
+      if (!text) { toast("اول درخواستت را بنویس"); return; }
+      const chosen = routeAgents(text);
+      if (!chosen.length) { toast("حداقل یک ایجنت فعال انتخاب کن"); return; }
+      const now = new Date();
+      const task = {
+        id: "t-" + now.getTime().toString(36),
+        title: text,
+        createdAt: now.toISOString(),
+        subtasks: chosen.map((ag, i) => ({
+          id: "s" + (i + 1),
+          agentId: ag.id,
+          agentName: ag.name,
+          adapter: ag.adapter,
+          label: text,
+          done: false
+        }))
+      };
+      const all = getTasks();
+      all.unshift(task);
+      saveTasks(all);
+      inp.value = "";
+      renderTasks();
+      toast(`تسک بین ${chosen.length} ایجنت پخش و پروتکل ساخته شد`);
+    };
+
+    document.getElementById("btn-export-all").onclick = () => {
+      downloadJson("agent-hub-tasks.json", { exported_at: new Date().toISOString(), tasks: getTasks() });
+      toast("خروجی کل تسک‌ها دانلود شد");
+    };
+    document.getElementById("btn-export-agents").onclick = () => {
+      downloadJson("agent-hub-registry.json", { exported_at: new Date().toISOString(), agents: getAgents() });
+      toast("لیست ایجنت‌ها دانلود شد");
+    };
+    document.getElementById("import-agents").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result));
+          const list = Array.isArray(data) ? data : data.agents;
+          if (!Array.isArray(list)) throw new Error("invalid");
+          saveAgents(list);
+          renderAgents();
+          renderManualChips();
+          toast("لیست ایجنت‌ها با موفقیت وارد شد");
+        } catch (_) {
+          toast("فایل JSON معتبر نبود");
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    renderAgents();
+    renderManualChips();
+    renderTasks();
+  </script>
+</body>
+</html>
