@@ -31,7 +31,7 @@ jobs:
       - name: Verify EXE output
         shell: pwsh
         run: |
-          $exe = "dist/Agent-Hub-v1.1.0-windows-portable.exe"
+          $exe = "dist/Agent-Hub-v1.2.0-windows-portable.exe"
           if (-not (Test-Path $exe)) {
             Write-Error "Expected EXE not found: $exe"
             exit 1
@@ -41,13 +41,14 @@ jobs:
       - name: Upload EXE artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Agent-Hub-v1.1.0-windows-portable-exe
-          path: dist/Agent-Hub-v1.1.0-windows-portable.exe
+          name: Agent-Hub-v1.2.0-windows-portable-exe
+          path: dist/Agent-Hub-v1.2.0-windows-portable.exe
           if-no-files-found: error
 
-      - name: Attach EXE to Release v1.1.0
+      - name: Attach EXE to Release v1.2.0
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.0
-          files: dist/Agent-Hub-v1.1.0-windows-portable.exe
+          tag_name: v1.2.0
+          files: dist/Agent-Hub-v1.2.0-windows-portable.exe
           fail_on_unmatched_files: true
+          generate_release_notes: false

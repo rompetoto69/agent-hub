@@ -62,19 +62,20 @@ jobs:
       - name: Collect APK
         run: |
           set -euo pipefail
-          cp "$RUNNER_TEMP/cap/android/app/build/outputs/apk/debug/app-debug.apk" "Agent-Hub-v1.1.0-android.apk"
-          ls -lh "Agent-Hub-v1.1.0-android.apk"
+          cp "$RUNNER_TEMP/cap/android/app/build/outputs/apk/debug/app-debug.apk" "Agent-Hub-v1.2.0-android.apk"
+          ls -lh "Agent-Hub-v1.2.0-android.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Agent-Hub-v1.1.0-android-apk
-          path: Agent-Hub-v1.1.0-android.apk
+          name: Agent-Hub-v1.2.0-android-apk
+          path: Agent-Hub-v1.2.0-android.apk
           if-no-files-found: error
 
-      - name: Attach APK to Release v1.1.0
+      - name: Attach APK to Release v1.2.0
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.0
-          files: Agent-Hub-v1.1.0-android.apk
+          tag_name: v1.2.0
+          files: Agent-Hub-v1.2.0-android.apk
           fail_on_unmatched_files: true
+          generate_release_notes: false
