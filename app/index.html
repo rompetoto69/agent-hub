@@ -1,525 +1,1092 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#14181F" />
+  <meta name="theme-color" content="#F6F7F9" />
+  <meta name="description" content="Agent Hub v1.2.0 — مرکز فرماندهی ایجنت‌ها با نقشهٔ جریان، آداپتورهای پویا و همگام‌سازی اختیاری Cloudflare" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Agent Hub — مرکز فرماندهی ایجنت‌ها</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("hub:theme");
+        if (stored !== "light" && stored !== "dark") {
+          stored = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", stored);
+      } catch (_) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
   <style>
     :root {
-      --ground: #F6F7F9;
-      --card: #FFFFFF;
-      --fill: #F3F4F6;
-      --text: #111214;
-      --quiet: #6B7078;
-      --faint: #9AA0A8;
-      --key: #000000;
+      color-scheme: light;
+      --bg: #F6F7F9;
+      --bg-soft: #EFF1F5;
+      --surface: #FFFFFF;
+      --surface-2: #F4F5F7;
+      --surface-3: #E9ECF1;
+      --border: #E4E7EC;
+      --border-strong: #CFD4DC;
+      --text: #101828;
+      --text-2: #475467;
+      --text-3: #8A94A6;
+      --key: #16181D;
       --on-key: #FFFFFF;
+      --accent: #2563EB;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --accent-border: rgba(37, 99, 235, 0.30);
       --green: #16A34A;
       --green-bg: rgba(22, 163, 74, 0.12);
       --amber: #D97706;
       --amber-bg: rgba(217, 119, 6, 0.12);
-      --blue: #2563EB;
-      --blue-bg: rgba(37, 99, 235, 0.12);
       --red: #DC2626;
-      --red-bg: rgba(220, 38, 38, 0.12);
-      --radius-card: 20px;
-      --radius-part: 12px;
+      --red-bg: rgba(220, 38, 38, 0.10);
+      --blue: #2563EB;
+      --blue-bg: rgba(37, 99, 235, 0.10);
+      --purple: #7C3AED;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+      --shadow-md: 0 6px 18px rgba(16, 24, 40, 0.08);
+      --shadow-lg: 0 14px 36px rgba(16, 24, 40, 0.14);
+      --radius-xl: 20px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+      --t: 160ms ease;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, "Vazirmatn", Tahoma, "Noto Sans Arabic", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --ground: #101114;
-        --card: #1B1D22;
-        --fill: rgba(255, 255, 255, 0.07);
-        --text: #F4F5F7;
-        --quiet: #B6BAC4;
-        --faint: #7E8490;
-        --key: #F4F5F7;
-        --on-key: #111214;
-        --green: #4ADE80;
-        --green-bg: rgba(74, 222, 128, 0.14);
-        --amber: #FBBF24;
-        --amber-bg: rgba(251, 191, 36, 0.14);
-        --blue: #60A5FA;
-        --blue-bg: rgba(96, 165, 250, 0.14);
-        --red: #F87171;
-        --red-bg: rgba(248, 113, 113, 0.14);
-      }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0F1013;
+      --bg-soft: #121418;
+      --surface: #17191E;
+      --surface-2: #1D2026;
+      --surface-3: #262A32;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.17);
+      --text: #F3F4F6;
+      --text-2: #A5ACB8;
+      --text-3: #6E7683;
+      --key: #F4F5F7;
+      --on-key: #111318;
+      --accent: #60A5FA;
+      --accent-soft: rgba(96, 165, 250, 0.12);
+      --accent-border: rgba(96, 165, 250, 0.32);
+      --green: #4ADE80;
+      --green-bg: rgba(74, 222, 128, 0.13);
+      --amber: #FBBF24;
+      --amber-bg: rgba(251, 191, 36, 0.13);
+      --red: #F87171;
+      --red-bg: rgba(248, 113, 113, 0.12);
+      --blue: #60A5FA;
+      --blue-bg: rgba(96, 165, 250, 0.12);
+      --purple: #A78BFA;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.50);
     }
+
+    /* Adapter palette (light) */
+    .ad-muse_bridge { --ac: #B45309; --ac-soft: rgba(180, 83, 9, 0.12); }
+    .ad-github_bridge { --ac: #1D4ED8; --ac-soft: rgba(29, 78, 216, 0.11); }
+    .ad-http_queue { --ac: #15803D; --ac-soft: rgba(21, 128, 61, 0.12); }
+    .ad-telegram_bot { --ac: #0E7490; --ac-soft: rgba(14, 116, 144, 0.12); }
+    .ad-openai_api { --ac: #6D28D9; --ac-soft: rgba(109, 40, 217, 0.12); }
+    .ad-manual_prompt { --ac: #475569; --ac-soft: rgba(71, 85, 105, 0.14); }
+    /* Adapter palette (dark) */
+    :root[data-theme="dark"] .ad-muse_bridge { --ac: #FBBF24; --ac-soft: rgba(251, 191, 36, 0.13); }
+    :root[data-theme="dark"] .ad-github_bridge { --ac: #60A5FA; --ac-soft: rgba(96, 165, 250, 0.13); }
+    :root[data-theme="dark"] .ad-http_queue { --ac: #4ADE80; --ac-soft: rgba(74, 222, 128, 0.13); }
+    :root[data-theme="dark"] .ad-telegram_bot { --ac: #22D3EE; --ac-soft: rgba(34, 211, 238, 0.13); }
+    :root[data-theme="dark"] .ad-openai_api { --ac: #A78BFA; --ac-soft: rgba(167, 139, 250, 0.13); }
+    :root[data-theme="dark"] .ad-manual_prompt { --ac: #94A3B8; --ac-soft: rgba(148, 163, 184, 0.14); }
+
+    /* Sync speed palette */
+    .sync-instant_webhook { --sync: var(--green); }
+    .sync-poll_5m { --sync: var(--amber); }
+    .sync-poll_15m { --sync: var(--text-3); }
+    .option-card.sync-instant_webhook { --ac: var(--green); --ac-soft: var(--green-bg); }
+    .option-card.sync-poll_5m { --ac: var(--amber); --ac-soft: var(--amber-bg); }
+    .option-card.sync-poll_15m { --ac: var(--accent); --ac-soft: var(--accent-soft); }
+
     * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
-      margin: 0;
-      background: var(--ground);
+      background: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.6;
       font-variant-numeric: tabular-nums;
       overflow-wrap: break-word;
       -webkit-tap-highlight-color: transparent;
-      padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+      transition: background-color var(--t), color var(--t);
     }
-    .wrap {
-      max-width: 1040px;
-      margin: 0 auto;
-      display: grid;
-      gap: 14px;
-    }
-    .grid-2 {
-      display: grid;
-      gap: 14px;
-      grid-template-columns: 1fr;
-    }
-    @media (min-width: 820px) {
-      .grid-2 {
-        grid-template-columns: 1.15fr 0.85fr;
-        align-items: start;
-      }
-    }
-    .card {
-      background: var(--card);
-      border-radius: var(--radius-card);
-      padding: 18px;
-      min-width: 0;
-    }
-    .hero {
-      background: linear-gradient(135deg, #14181F 0%, #1F2937 55%, #0F172A 100%);
-      color: #FFFFFF;
-      border-radius: var(--radius-card);
-      padding: 20px;
-    }
-    .hero-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .hero-title {
-      font-size: 22px;
-      font-weight: 700;
-      margin: 0;
-      letter-spacing: -0.02em;
-    }
-    .hero-sub {
-      color: rgba(255, 255, 255, 0.74);
-      font-size: 13px;
-      margin: 6px 0 0;
-      line-height: 1.5;
-    }
-    .hero-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      flex: none;
-    }
-    .hero-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 16px;
-    }
-    .stat-tile {
-      background: rgba(255, 255, 255, 0.11);
-      border-radius: var(--radius-part);
-      padding: 12px;
-    }
-    .stat-num {
-      font-size: 24px;
-      font-weight: 700;
-      line-height: 1.1;
-    }
-    .stat-label {
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.74);
-      margin-top: 4px;
-    }
-    .sec-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .sec-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin: 0;
-    }
-    .sec-meta {
-      font-size: 12px;
-      color: var(--quiet);
-    }
-    textarea, input[type="text"], select {
-      width: 100%;
-      appearance: none;
-      border: 0;
-      outline: none;
-      background: var(--fill);
-      color: var(--text);
-      border-radius: var(--radius-part);
-      padding: 12px 14px;
-      font: inherit;
-      font-size: 14px;
-      line-height: 1.5;
-      transition: box-shadow 140ms ease-out;
-    }
-    textarea { resize: vertical; }
-    textarea::placeholder, input::placeholder { color: var(--faint); }
-    textarea:focus, input:focus, select:focus { box-shadow: 0 0 0 2px var(--key); }
-    .form-grid {
-      display: grid;
-      gap: 10px;
-    }
-    .label {
-      display: block;
-      font-size: 12px;
-      color: var(--quiet);
-      margin-bottom: 5px;
-      font-weight: 600;
-    }
-    .chip-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .chip {
-      appearance: none;
-      border: 0;
-      background: var(--fill);
-      color: var(--text);
-      border-radius: 999px;
-      min-height: 44px;
-      padding: 0 14px;
-      font: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-    }
-    .chip[aria-pressed="true"] {
-      background: var(--key);
-      color: var(--on-key);
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .btn {
-      appearance: none;
-      border: 0;
-      border-radius: var(--radius-part);
-      min-height: 44px;
-      padding: 0 14px;
-      font: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      cursor: pointer;
-      text-decoration: none;
-      flex: 1 1 auto;
-      transition: transform 120ms ease-out;
-    }
-    .btn:active, .chip:active, .tab:active, .agent-item:active { transform: scale(0.97); }
-    .btn-primary { background: var(--key); color: var(--on-key); }
-    .btn-secondary { background: var(--fill); color: var(--text); }
-    .btn-danger { background: var(--red-bg); color: var(--red); flex: 0 0 auto; }
-    .btn-small { min-height: 38px; padding: 0 12px; font-size: 12px; flex: 0 0 auto; }
-    .tabs {
-      display: flex;
-      gap: 6px;
-      background: var(--fill);
-      border-radius: 14px;
-      padding: 4px;
-    }
-    .tab {
-      appearance: none;
-      border: 0;
-      background: transparent;
-      color: var(--quiet);
-      border-radius: 10px;
-      min-height: 40px;
-      padding: 0 12px;
-      font: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .tab[aria-selected="true"] {
-      background: var(--card);
-      color: var(--text);
-    }
-    .list { display: grid; gap: 8px; }
-    .agent-item {
-      background: var(--fill);
-      border-radius: var(--radius-part);
-      padding: 12px;
-      display: grid;
-      gap: 8px;
-    }
-    .agent-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .agent-name {
-      font-size: 14px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-    .dot-green { background: var(--green); }
-    .dot-amber { background: var(--amber); }
-    .dot-red { background: var(--red); }
-    .agent-meta { font-size: 12px; color: var(--quiet); line-height: 1.4; }
-    .tag {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .tag-green { background: var(--green-bg); color: var(--green); }
-    .tag-blue { background: var(--blue-bg); color: var(--blue); }
-    .tag-amber { background: var(--amber-bg); color: var(--amber); }
-    .task-card {
-      background: var(--fill);
-      border-radius: var(--radius-part);
-      padding: 14px;
-      display: grid;
-      gap: 10px;
-    }
-    .task-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .task-title { font-size: 14px; font-weight: 700; margin: 0; line-height: 1.5; }
-    .sub-card {
-      background: var(--card);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: grid;
-      gap: 8px;
-    }
-    .sub-head {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-    }
-    .chk {
-      width: 18px;
-      height: 18px;
-      border-radius: 6px;
-      border: 1.5px solid var(--quiet);
-      flex: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-    }
-    .sub-card[data-done="true"] .chk {
-      background: var(--key);
-      border-color: var(--key);
-      color: var(--on-key);
-    }
-    .sub-card[data-done="true"] .sub-text {
-      color: var(--quiet);
-      text-decoration: line-through;
-    }
-    .sub-text { font-size: 13px; flex: 1; }
-    .code-box {
-      background: var(--fill);
-      border-radius: var(--radius-part);
-      padding: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      line-height: 1.5;
-      direction: ltr;
-      text-align: left;
-      overflow-x: auto;
-      white-space: pre-wrap;
-      margin: 0;
-      user-select: text;
-      -webkit-user-select: text;
-    }
+    body.modal-open { overflow: hidden; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
     .hidden { display: none !important; }
-    .empty { font-size: 13px; color: var(--quiet); text-align: center; padding: 18px 8px; }
-    .toast {
-      position: fixed;
-      left: 16px;
-      right: 16px;
-      bottom: calc(16px + env(safe-area-inset-bottom));
-      max-width: 420px;
-      margin: 0 auto;
-      background: var(--key);
-      color: var(--on-key);
-      padding: 12px 16px;
-      border-radius: 14px;
-      font-size: 13px;
-      font-weight: 600;
-      text-align: center;
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(8px);
-      transition: opacity 160ms ease-out, transform 160ms ease-out;
-      z-index: 50;
+    .ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; display: inline-block; vertical-align: middle; }
+
+    /* ---------- App shell ---------- */
+    .app { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
+    .sidebar {
+      position: sticky; top: 0; height: 100vh; height: 100dvh;
+      display: flex; flex-direction: column; gap: 18px;
+      padding: 20px 14px;
+      background: var(--surface);
+      border-inline-end: 1px solid var(--border);
+      overflow-y: auto;
+      z-index: 30;
     }
-    .toast.show { opacity: 1; transform: translateY(0); }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px 14px; border-bottom: 1px solid var(--border); }
+    .brand img { width: 38px; height: 38px; border-radius: 11px; flex: none; }
+    .brand-text { min-width: 0; }
+    .brand-name { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
+    .brand-sub { font-size: 10.5px; color: var(--text-3); margin-top: 2px; }
+    .brand-ver { margin-inline-start: auto; font-size: 10px; font-weight: 700; color: var(--text-3); border: 1px solid var(--border); padding: 2px 7px; border-radius: 999px; direction: ltr; flex: none; }
+    .nav-list { display: grid; gap: 4px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 10px 12px; border: 1px solid transparent; border-radius: 12px;
+      background: transparent; color: var(--text-2); font-weight: 600; font-size: 13.5px;
+      text-align: start; transition: background var(--t), color var(--t), border-color var(--t);
+    }
+    .nav-item:hover { background: var(--surface-2); color: var(--text); }
+    .nav-item.active { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .nav-item.active .ico { color: var(--accent); }
+    .nav-label { flex: 1; }
+    .nav-badge { font-size: 11px; font-weight: 700; min-width: 24px; padding: 1px 7px; border-radius: 999px; background: var(--surface-3); color: var(--text-2); text-align: center; }
+    .nav-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); flex: none; }
+    .nav-dot.is-ok { background: var(--green); }
+    .nav-dot.is-error { background: var(--red); }
+    .nav-dot.is-ready { background: var(--amber); }
+    .sidebar-foot { margin-top: auto; display: grid; gap: 10px; }
+    .theme-btn {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--surface-2); color: var(--text); font-weight: 600; font-size: 13px;
+      transition: background var(--t), border-color var(--t);
+    }
+    .theme-btn:hover { background: var(--surface-3); }
+    .privacy-note { display: flex; gap: 8px; align-items: flex-start; font-size: 11px; color: var(--text-3); line-height: 1.6; padding: 0 4px; }
+    .privacy-note .ico { width: 14px; height: 14px; margin-top: 2px; }
+
+    .main-col { min-width: 0; display: flex; flex-direction: column; }
+    .topbar { display: none; }
+    .content { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 26px 28px 44px; min-width: 0; }
+    .bottom-nav { display: none; }
+
+    /* ---------- Typography / heads ---------- */
+    .view-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+    .view-title { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+    .view-sub { margin: 5px 0 0; color: var(--text-2); font-size: 13px; max-width: 64ch; line-height: 1.75; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 20px 2px 12px; flex-wrap: wrap; }
+    .section-title { margin: 0; font-size: 15px; font-weight: 700; }
+    .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .sec-title { margin: 0; font-size: 15px; font-weight: 700; }
+    .sec-meta { font-size: 11.5px; color: var(--text-3); }
+    .head-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .stat-strip { display: flex; gap: 8px; flex-wrap: wrap; }
+    .stat-pill { display: inline-flex; align-items: baseline; gap: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 7px 12px; box-shadow: var(--shadow-sm); }
+    .stat-pill strong { font-size: 16px; font-weight: 800; }
+    .stat-pill span { font-size: 11px; color: var(--text-2); }
+
+    /* ---------- Cards & controls ---------- */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 18px; box-shadow: var(--shadow-sm); min-width: 0; }
+    .tabs { display: inline-flex; gap: 4px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 3px; }
+    .tab { border: 0; background: transparent; color: var(--text-2); padding: 6px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 600; min-height: 34px; transition: background var(--t), color var(--t), box-shadow var(--t); }
+    .tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+
+    input[type="text"], input[type="url"], input[type="password"], textarea, select {
+      width: 100%; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: var(--radius-md); padding: 11px 13px; font-size: 13.5px; line-height: 1.6; outline: none;
+      transition: border-color var(--t), box-shadow var(--t), background var(--t);
+    }
+    textarea { resize: vertical; min-height: 68px; }
+    input::placeholder, textarea::placeholder { color: var(--text-3); }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent-border); box-shadow: 0 0 0 3px var(--accent-soft); background: var(--surface); }
+    .label { display: block; font-size: 12px; font-weight: 600; color: var(--text-2); margin: 0 0 6px; }
+    .field-hint { font-size: 11.5px; color: var(--text-3); margin: 6px 0 0; line-height: 1.65; }
+    .form-grid { display: grid; gap: 12px; }
+
+    .btn {
+      appearance: none; border: 1px solid transparent; border-radius: var(--radius-md);
+      min-height: 42px; padding: 0 14px; font-size: 13px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background var(--t), border-color var(--t), color var(--t), transform 100ms ease, opacity var(--t);
+      text-decoration: none; white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.975); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--key); color: var(--on-key); }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-secondary { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+    .btn-secondary:hover { background: var(--surface-3); }
+    .btn-ghost { background: transparent; color: var(--text-2); border-color: transparent; }
+    .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+    .btn-danger { background: var(--red-bg); color: var(--red); }
+    .btn-danger-ghost { background: transparent; color: var(--red); }
+    .btn-danger-ghost:hover { background: var(--red-bg); }
+    .btn-small { min-height: 36px; padding: 0 12px; font-size: 12px; border-radius: 10px; }
+    .btn-mini { min-height: 32px; padding: 0 10px; font-size: 11.5px; border-radius: 9px; gap: 4px; }
+    .btn .ico { width: 15px; height: 15px; }
+    .btn-mini .ico { width: 13px; height: 13px; }
+    .file-btn { cursor: pointer; }
+    .icon-btn {
+      width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2);
+      border-radius: 10px; transition: background var(--t), color var(--t), border-color var(--t); flex: none;
+    }
+    .icon-btn:hover { background: var(--surface-3); color: var(--text); }
+    .icon-btn.danger:hover { background: var(--red-bg); color: var(--red); border-color: transparent; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2);
+      border-radius: 999px; min-height: 36px; padding: 0 13px; font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px; transition: background var(--t), color var(--t), border-color var(--t);
+    }
+    .chip[aria-pressed="true"] { background: var(--key); color: var(--on-key); border-color: var(--key); }
+
+    /* ---------- Dispatch composer ---------- */
+    .composer-wrap { position: sticky; bottom: 18px; z-index: 25; margin-top: 18px; }
+    .composer {
+      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 18px;
+      padding: 12px; box-shadow: var(--shadow-lg); display: grid; gap: 10px;
+    }
+    .composer textarea { border: 0; background: var(--surface-2); border-radius: 12px; min-height: 62px; padding: 11px 13px; box-shadow: none; }
+    .composer textarea:focus { box-shadow: 0 0 0 3px var(--accent-soft); }
+    .composer-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .composer-hint { font-size: 11.5px; color: var(--text-3); }
+    .composer-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .composer-actions .btn-primary { flex: 1 1 auto; }
+
+    /* ---------- Task cards ---------- */
+    .task-list { display: grid; gap: 14px; }
+    .task-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 16px; box-shadow: var(--shadow-sm); display: grid; gap: 12px; }
+    .task-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .task-summary-main { min-width: 0; display: grid; gap: 8px; flex: 1; }
+    .task-title-row { display: flex; align-items: flex-start; gap: 8px; }
+    .task-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; flex: none; background: var(--amber); }
+    .task-dot.is-done { background: var(--green); }
+    .task-title { margin: 0; font-size: 14.5px; line-height: 1.65; font-weight: 700; }
+    .task-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11.5px; color: var(--text-3); }
+    .attribution-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .attr-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--ac-soft); color: var(--ac); }
+    .attr-chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ac); }
+    .attr-chip em { font-style: normal; opacity: 0.72; font-weight: 500; }
+    .task-summary-side { display: flex; align-items: center; gap: 6px; flex: none; }
+    .progress-pill { font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: var(--amber-bg); color: var(--amber); white-space: nowrap; }
+    .progress-pill.is-done { background: var(--green-bg); color: var(--green); }
+    .progress-bar { height: 4px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+    .progress-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width 240ms ease; }
+    .task-card.is-done .progress-bar > span { background: var(--green); }
+
+    .subtask-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 12px; align-items: start; }
+    .subtask-card { background: var(--surface-2); border: 1px solid var(--border); border-top: 2px solid var(--ac); border-radius: var(--radius-lg); padding: 13px; display: grid; gap: 10px; min-width: 0; }
+    .subtask-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .role-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--ac); background: var(--ac-soft); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+    .role-chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ac); }
+    .status-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .status-queued { background: var(--surface-3); color: var(--text-2); }
+    .status-running { background: var(--blue-bg); color: var(--blue); }
+    .status-running .status-dot { animation: pulse-dot 1.2s ease-in-out infinite; }
+    .status-done { background: var(--green-bg); color: var(--green); }
+    @keyframes pulse-dot { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.15); } }
+    .subtask-agent { display: flex; align-items: center; gap: 9px; }
+    .agent-avatar { width: 32px; height: 32px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: var(--ac); background: var(--ac-soft); border: 1px solid var(--border); flex: none; }
+    .agent-avatar.big { width: 42px; height: 42px; border-radius: 13px; font-size: 16px; }
+    .subtask-agent-name { font-size: 13px; font-weight: 700; line-height: 1.45; }
+    .subtask-agent-meta { font-size: 11px; color: var(--text-3); }
+    .subtask-label { margin: 0; font-size: 12.5px; color: var(--text-2); line-height: 1.7; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .subtask-card.is-open .subtask-label { -webkit-line-clamp: unset; display: block; }
+    .subtask-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .subtask-drawer { display: grid; gap: 8px; border-top: 1px dashed var(--border-strong); padding-top: 10px; }
+    .drawer-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .code-box {
+      margin: 0; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 12px; font-family: var(--mono); font-size: 11.5px; line-height: 1.6;
+      direction: ltr; text-align: left; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+      max-height: 300px; overflow-y: auto; color: var(--text-2);
+      user-select: text; -webkit-user-select: text;
+    }
+    .code-box.rtl { direction: rtl; text-align: right; font-family: var(--font); font-size: 12.5px; }
+
+    .empty-state { text-align: center; padding: 34px 16px; color: var(--text-2); background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius-xl); display: grid; gap: 8px; justify-items: center; }
+    .empty-state .ico { width: 32px; height: 32px; color: var(--text-3); }
+    .empty-state strong { font-size: 14px; }
+    .empty-state p { margin: 0; font-size: 12.5px; color: var(--text-3); max-width: 46ch; line-height: 1.7; }
+
+    /* ---------- Graph ---------- */
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-2); font-weight: 600; white-space: nowrap; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ac, var(--text-3)); flex: none; }
+    .legend-line { width: 22px; height: 0; border-top: 2px solid var(--text-3); flex: none; }
+    .legend-line.instant { border-top-style: dashed; border-color: var(--green); }
+    .legend-line.poll5 { border-top-style: dotted; border-color: var(--amber); }
+    .graph-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
+    .graph-card { padding: 14px; display: grid; gap: 10px; }
+    .graph-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 2px 4px; }
+    .graph-summary { font-size: 12px; font-weight: 600; color: var(--text-2); }
+    .graph-stage { width: 100%; border-radius: 16px; background: radial-gradient(circle at 50% 45%, var(--accent-soft), transparent 62%), var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
+    .graph-stage svg { display: block; width: 100%; height: auto; }
+    .graph-node { cursor: pointer; outline: none; }
+    .graph-node .node-halo { transition: transform 180ms ease; transform-box: fill-box; transform-origin: center; }
+    .graph-node:hover .node-halo, .graph-node.is-selected .node-halo { transform: scale(1.08); }
+    .graph-node.is-selected .node-ring { opacity: 1; }
+    .graph-node.is-disabled { opacity: 0.42; }
+    .graph-node:focus-visible .node-core { stroke-width: 5px; }
+    .node-ring { opacity: 0; transition: opacity var(--t); }
+    .node-core { transition: stroke-width var(--t); }
+    .node-label { font-size: 14px; font-weight: 700; fill: var(--text); paint-order: stroke; stroke: var(--surface-2); stroke-width: 4px; stroke-linejoin: round; }
+    .node-sub { font-size: 11.5px; fill: var(--text-3); paint-order: stroke; stroke: var(--surface-2); stroke-width: 3px; }
+    .node-initial { font-size: 15px; font-weight: 800; fill: var(--ac); pointer-events: none; }
+    .hub-count { font-size: 26px; font-weight: 800; fill: var(--accent); pointer-events: none; }
+    .hub-caption { font-size: 11px; fill: var(--text-3); pointer-events: none; }
+    .edge { fill: none; stroke: var(--ac); stroke-width: 2; opacity: 0.78; }
+    .edge-sync-poll_5m { stroke-dasharray: 2 8; stroke-linecap: round; }
+    .edge-sync-instant_webhook { stroke-dasharray: 8 7; stroke-width: 2.4; animation: dash-flow 1.15s linear infinite; }
+    .edge.is-disabled { opacity: 0.28; }
+    @keyframes dash-flow { to { stroke-dashoffset: -30; } }
+    .graph-panel { padding: 18px; display: grid; gap: 14px; position: sticky; top: 20px; }
+    .panel-head { display: flex; align-items: center; gap: 10px; }
+    .panel-title { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.4; }
+    .panel-sub { font-size: 11.5px; color: var(--text-3); }
+    .panel-section-title { font-size: 12px; font-weight: 700; color: var(--text-2); margin: 0 0 6px; }
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .panel-block { display: grid; gap: 6px; }
+
+    /* ---------- Agents ---------- */
+    .adapter-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .adapter-tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 9px 10px; display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .adapter-tile-name { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .adapter-tile-count { margin-inline-start: auto; font-size: 11px; color: var(--text-3); font-weight: 700; }
+    .agent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; align-items: start; }
+    .agent-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 16px; display: grid; gap: 11px; box-shadow: var(--shadow-sm); min-width: 0; transition: border-color var(--t); }
+    .agent-card:hover { border-color: var(--border-strong); }
+    .agent-card.is-disabled { opacity: 0.72; }
+    .agent-card-top { display: flex; align-items: center; gap: 10px; }
+    .agent-card-title { min-width: 0; flex: 1; }
+    .agent-card-title h3 { margin: 0; font-size: 14.5px; font-weight: 700; line-height: 1.45; }
+    .agent-card-meta { font-size: 11px; color: var(--text-3); }
+    .agent-chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sync-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .sync-chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sync); }
+    .agent-desc { margin: 0; font-size: 12px; color: var(--text-2); line-height: 1.7; }
+    .kw-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .kw-chip { font-size: 10.5px; padding: 2px 8px; border-radius: 7px; background: var(--surface-2); color: var(--text-3); border: 1px solid var(--border); }
+    .agent-card-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .switch { width: 40px; height: 24px; padding: 2px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface-3); display: inline-flex; align-items: center; transition: background var(--t), border-color var(--t); flex: none; }
+    .switch span { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow-sm); transition: transform var(--t); }
+    .switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+    .switch[aria-checked="true"] span { transform: translateX(16px); }
+
+    /* ---------- Cloud ---------- */
+    .cloud-status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 12px; font-weight: 700; color: var(--text-2); box-shadow: var(--shadow-sm); }
+    .cloud-status-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
+    .cloud-status-badge.is-ok .dot { background: var(--green); }
+    .cloud-status-badge.is-error .dot { background: var(--red); }
+    .cloud-status-badge.is-ready .dot { background: var(--amber); }
+    .cloud-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    .cloud-grid .cloud-form-card { grid-column: 1 / -1; }
+    .cloud-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .cloud-result { margin-top: 14px; display: flex; align-items: flex-start; gap: 9px; padding: 11px 13px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12.5px; color: var(--text); line-height: 1.75; }
+    .result-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); margin-top: 7px; flex: none; }
+    .cloud-result.is-ok .result-dot { background: var(--green); }
+    .cloud-result.is-error .result-dot { background: var(--red); }
+    .cloud-result.is-info .result-dot { background: var(--blue); }
+    .cloud-result.is-pending .result-dot { background: var(--amber); animation: pulse-dot 1.2s ease-in-out infinite; }
+    .secret-field { position: relative; display: flex; }
+    .secret-field input { padding-inline-end: 46px; }
+    .secret-field .icon-btn { position: absolute; inset-inline-end: 5px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; background: transparent; }
+    .cloud-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 11px; color: var(--text-3); }
+    .setup-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+    .setup-list li { display: flex; gap: 9px; font-size: 12px; color: var(--text-2); line-height: 1.8; }
+    .local-summary { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .cloud-guide-card .code-box { margin-top: 12px; max-height: 360px; }
+
+    /* ---------- Modal / Wizard ---------- */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(8, 10, 14, 0.55); display: flex; align-items: center; justify-content: center; padding: 18px; }
+    .modal { width: min(680px, 100%); max-height: 90vh; max-height: 90dvh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; box-shadow: var(--shadow-lg); padding: 18px; display: grid; gap: 14px; }
+    .modal.modal-sm { width: min(440px, 100%); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .modal-title { margin: 0; font-size: 17px; font-weight: 800; }
+    .modal-body { display: grid; gap: 12px; }
+    .modal-foot { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+    .wizard-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 13px; padding: 4px; }
+    .step-dot { display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; background: transparent; color: var(--text-3); font-size: 11.5px; font-weight: 700; padding: 7px 4px; border-radius: 9px; transition: background var(--t), color var(--t), box-shadow var(--t); white-space: nowrap; }
+    .step-dot span { width: 19px; height: 19px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--surface-3); color: var(--text-2); font-size: 10px; flex: none; }
+    .step-dot.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+    .step-dot.active span { background: var(--key); color: var(--on-key); }
+    .step-dot.done span { background: var(--green-bg); color: var(--green); }
+    .option-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .option-card { position: relative; display: grid; gap: 3px; border: 1px solid var(--border); background: var(--surface-2); border-radius: 12px; padding: 10px 11px; cursor: pointer; transition: border-color var(--t), box-shadow var(--t), background var(--t); }
+    .option-card input { position: absolute; opacity: 0; pointer-events: none; }
+    .option-card.is-checked { border-color: var(--ac); background: var(--ac-soft); box-shadow: inset 0 0 0 1px var(--ac); }
+    .option-card:focus-within { box-shadow: 0 0 0 3px var(--accent-soft); }
+    .option-card-title { font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; color: var(--text); }
+    .option-card-desc { font-size: 10.5px; color: var(--text-2); line-height: 1.6; }
+    .guide-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 13px; display: grid; gap: 10px; }
+    .guide-title { font-size: 13px; font-weight: 800; margin: 0; line-height: 1.6; }
+    .guide-step { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: var(--text-2); line-height: 1.75; }
+    .guide-num { width: 20px; height: 20px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 10.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex: none; margin-top: 2px; }
+    .detail-body { display: grid; gap: 14px; }
+    .detail-head { display: flex; align-items: center; gap: 10px; }
+
+    /* ---------- Toast ---------- */
+    .toast { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translate(-50%, 12px); background: var(--key); color: var(--on-key); padding: 10px 16px; border-radius: 12px; font-size: 12.5px; font-weight: 600; box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none; transition: opacity 180ms ease, transform 180ms ease; z-index: 200; max-width: min(440px, calc(100vw - 32px)); text-align: center; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1080px) {
+      .graph-layout { grid-template-columns: 1fr; }
+      .graph-panel { position: static; }
+    }
+    @media (max-width: 900px) {
+      .app { display: block; }
+      .sidebar { display: none; }
+      .topbar {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        position: sticky; top: 0; z-index: 30;
+        padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+        background: var(--bg); border-bottom: 1px solid var(--border);
+      }
+      .brand-mini { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; }
+      .brand-mini img { width: 28px; height: 28px; border-radius: 8px; }
+      .content { padding: 16px 14px calc(160px + env(safe-area-inset-bottom)); }
+      .bottom-nav {
+        display: grid; grid-template-columns: repeat(4, 1fr);
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        background: var(--surface); border-top: 1px solid var(--border);
+        box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.06);
+      }
+      .bottom-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px; background: transparent; border: 0; border-radius: 12px; color: var(--text-3); font-size: 11px; font-weight: 600; }
+      .bottom-item .ico { width: 21px; height: 21px; }
+      .bottom-item.active { color: var(--accent); }
+      .bottom-item .nav-dot { position: absolute; top: 6px; inset-inline-end: calc(50% - 17px); width: 7px; height: 7px; }
+      .composer-wrap { bottom: calc(74px + env(safe-area-inset-bottom)); }
+      .toast { bottom: calc(90px + env(safe-area-inset-bottom)); }
+      .adapter-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .cloud-grid { grid-template-columns: 1fr; }
+      .view-title { font-size: 21px; }
+    }
+    @media (max-width: 640px) {
+      .modal-backdrop { align-items: flex-end; padding: 0; }
+      .modal { width: 100%; max-height: 92dvh; border-radius: 22px 22px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+      .option-grid { grid-template-columns: 1fr; }
+      .subtask-grid { grid-template-columns: 1fr; }
+      .wizard-steps { gap: 4px; }
+      .step-dot { font-size: 10.5px; }
+    }
+    @media (max-width: 480px) {
+      .adapter-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .head-actions { width: 100%; }
+      .head-actions .btn { flex: 1 1 auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <section class="hero">
-      <div class="hero-top">
-        <div>
-          <h1 class="hero-title">Agent Hub</h1>
-          <p class="hero-sub">پلتفرم مدیریت و تقسیم موازی کار با پروتکل پویا (Dynamic Adapter) — قابل استفاده برای هر تیم و کاربر</p>
+  <div class="app">
+    <!-- Desktop sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="./icon.svg" alt="Agent Hub" />
+        <div class="brand-text">
+          <div class="brand-name">Agent Hub</div>
+          <div class="brand-sub">مرکز فرماندهی ایجنت‌ها</div>
         </div>
-        <img class="hero-icon" src="./icon.svg" alt="Agent Hub" />
+        <span class="brand-ver">v1.2.0</span>
       </div>
-      <div class="hero-stats">
-        <div class="stat-tile">
-          <div class="stat-num" id="stat-agents">0</div>
-          <div class="stat-label">ایجنت فعال</div>
-        </div>
-        <div class="stat-tile">
-          <div class="stat-num" id="stat-open">0</div>
-          <div class="stat-label">تسک باز</div>
-        </div>
-        <div class="stat-tile">
-          <div class="stat-num" id="stat-done">0</div>
-          <div class="stat-label">زیرتسک انجام‌شده</div>
+
+      <nav class="nav-list" aria-label="بخش‌های اصلی">
+        <button type="button" class="nav-item" data-tab-btn="dispatch" aria-current="page">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          <span class="nav-label">فرماندهی</span>
+          <span class="nav-badge" data-badge="open-tasks">۰</span>
+        </button>
+        <button type="button" class="nav-item" data-tab-btn="graph">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span class="nav-label">نقشه</span>
+        </button>
+        <button type="button" class="nav-item" data-tab-btn="agents">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+          <span class="nav-label">ایجنت‌ها</span>
+          <span class="nav-badge" data-badge="agents">۰</span>
+        </button>
+        <button type="button" class="nav-item" data-tab-btn="cloud">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+          <span class="nav-label">ابری من</span>
+          <span class="nav-dot" data-cloud-dot></span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <button type="button" class="theme-btn" data-theme-toggle>
+          <span class="theme-ico" aria-hidden="true"></span>
+          <span class="theme-label">تم تاریک</span>
+        </button>
+        <div class="privacy-note">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>داده‌ها فقط در همین دستگاه ذخیره می‌شوند؛ هیچ سرور واسطی وجود ندارد.</span>
         </div>
       </div>
-    </section>
+    </aside>
 
-    <div class="grid-2">
-      <div style="display:grid; gap:14px; min-width:0;">
-        <section class="card">
-          <div class="sec-head">
-            <h2 class="sec-title">ثبت و توزیع موازی کار</h2>
-            <span class="sec-meta" id="route-label">انتخاب هوشمند فعال</span>
-          </div>
-          <textarea id="prompt-input" rows="3" placeholder="درخواستت را بنویس؛ مثلاً: کد را بررسی کن، خلاصه بنویس و خروجی را روی گیت‌هاب ثبت کن"></textarea>
-          <div class="chip-row" id="mode-chips">
-            <button type="button" class="chip" data-mode="auto" aria-pressed="true">تقسیم هوشمند موازی</button>
-            <button type="button" class="chip" data-mode="manual" aria-pressed="false">انتخاب دستی</button>
-          </div>
-          <div class="chip-row hidden" id="manual-chips"></div>
-          <div class="actions">
-            <button type="button" class="btn btn-primary" id="btn-dispatch">شکستن تسک و تولید پروتکل</button>
-            <button type="button" class="btn btn-secondary" id="btn-export-all">خروجی JSON کل تسک‌ها</button>
-          </div>
-        </section>
+    <!-- Main column -->
+    <div class="main-col">
+      <!-- Mobile top bar -->
+      <header class="topbar">
+        <div class="brand-mini">
+          <img src="./icon.svg" alt="" />
+          <span>Agent Hub</span>
+          <span class="brand-ver">v1.2.0</span>
+        </div>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="تغییر تم">
+          <span class="theme-ico" aria-hidden="true"></span>
+        </button>
+      </header>
 
-        <section class="card">
-          <div class="sec-head">
-            <h2 class="sec-title">صف تسک‌ها و پروتکل هر ایجنت</h2>
-            <div class="tabs" role="tablist">
-              <button type="button" class="tab" data-filter="all" aria-selected="true">همه</button>
-              <button type="button" class="tab" data-filter="open" aria-selected="false">باز</button>
-              <button type="button" class="tab" data-filter="done" aria-selected="false">انجام‌شده</button>
+      <main class="content">
+        <!-- ========== VIEW: Dispatch ========== -->
+        <section id="view-dispatch" class="view">
+          <div class="view-head">
+            <div>
+              <h1 class="view-title">فرماندهی</h1>
+              <p class="view-sub">درخواستت را بنویس؛ Agent Hub آن را بین ایجنت‌های مناسب تقسیم می‌کند و پروتکل هر کدام را می‌سازد.</p>
+            </div>
+            <div class="stat-strip">
+              <div class="stat-pill"><strong id="stat-agents">۰</strong><span>ایجنت فعال</span></div>
+              <div class="stat-pill"><strong id="stat-open">۰</strong><span>تسک باز</span></div>
+              <div class="stat-pill"><strong id="stat-done">۰</strong><span>زیرتسک انجام‌شده</span></div>
             </div>
           </div>
-          <div class="list" id="task-list"></div>
-        </section>
-      </div>
 
-      <div style="display:grid; gap:14px; min-width:0;">
-        <section class="card">
-          <div class="sec-head">
-            <h2 class="sec-title">مدیریت ایجنت‌ها (رجیستری)</h2>
-            <button type="button" class="btn btn-primary btn-small" id="btn-toggle-add">+ افزودن ایجنت</button>
+          <div class="section-head">
+            <h2 class="section-title">صف تسک‌ها و پروتکل هر ایجنت</h2>
+            <div class="tabs" role="tablist" aria-label="فیلتر تسک‌ها">
+              <button type="button" class="tab" data-filter="all" role="tab" aria-selected="true">همه</button>
+              <button type="button" class="tab" data-filter="open" role="tab" aria-selected="false">باز</button>
+              <button type="button" class="tab" data-filter="done" role="tab" aria-selected="false">انجام‌شده</button>
+            </div>
           </div>
 
-          <form id="add-form" class="form-grid hidden" style="margin-bottom:14px; background:var(--fill); padding:12px; border-radius:12px;">
+          <div id="task-list" class="task-list"></div>
+
+          <div class="composer-wrap">
+            <form class="composer" id="composer" autocomplete="off">
+              <label class="label hidden" for="prompt-input">درخواست</label>
+              <textarea id="prompt-input" rows="2" placeholder="درخواستت را بنویس؛ مثلاً: کد را بررسی کن، خلاصه بنویس و خروجی را روی گیت‌هاب ثبت کن"></textarea>
+              <div class="composer-row">
+                <div class="chip-row" id="mode-chips">
+                  <button type="button" class="chip" data-mode="auto" aria-pressed="true">تقسیم هوشمند موازی</button>
+                  <button type="button" class="chip" data-mode="manual" aria-pressed="false">انتخاب دستی</button>
+                </div>
+                <span id="route-label" class="composer-hint">انتخاب هوشمند فعال</span>
+              </div>
+              <div class="chip-row hidden" id="manual-chips"></div>
+              <div class="composer-actions">
+                <button type="submit" class="btn btn-primary" id="btn-dispatch">شکستن تسک و تولید پروتکل</button>
+                <button type="button" class="btn btn-ghost btn-small" id="btn-export-all">خروجی JSON کل تسک‌ها</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: Graph ========== -->
+        <section id="view-graph" class="view hidden">
+          <div class="view-head">
+            <div>
+              <h1 class="view-title">نقشهٔ جریان</h1>
+              <p class="view-sub">توپولوژی مرکز–پره: هر ایجنت چگونه به مرکز فرماندهی وصل است. روی هر گره بزن تا جزئیات، راهنما و پرامپت اتصالش را ببینی، ویرایش کنی یا کپی کنی.</p>
+            </div>
+          </div>
+          <div class="graph-layout">
+            <section class="card graph-card">
+              <div class="graph-toolbar">
+                <span class="graph-summary" id="graph-summary"></span>
+                <div class="legend" id="graph-legend"></div>
+              </div>
+              <div class="graph-stage" id="graph-stage"></div>
+            </section>
+            <aside class="card graph-panel" id="graph-panel" aria-live="polite"></aside>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: Agents ========== -->
+        <section id="view-agents" class="view hidden">
+          <div class="view-head">
+            <div>
+              <h1 class="view-title">ایجنت‌ها و آداپتورها</h1>
+              <p class="view-sub">۶ آداپتور قابل اتصال؛ برای هر ایجنت نوع اتصال و سرعت دریافت کار را انتخاب کن. هر تغییر بلافاصله روی نقشه و مسیریابی اثر می‌گذارد.</p>
+            </div>
+            <div class="head-actions">
+              <button type="button" class="btn btn-secondary btn-small" id="btn-export-agents">دانلود لیست ایجنت‌ها</button>
+              <label class="btn btn-secondary btn-small file-btn">
+                ورود لیست ایجنت‌ها
+                <input id="import-agents" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+              <button type="button" class="btn btn-primary" id="btn-add-agent">+ افزودن ایجنت</button>
+            </div>
+          </div>
+          <div class="adapter-strip" id="adapter-strip"></div>
+          <div class="agent-grid" id="agent-list"></div>
+        </section>
+
+        <!-- ========== VIEW: Cloud ========== -->
+        <section id="view-cloud" class="view hidden">
+          <div class="view-head">
+            <div>
+              <h1 class="view-title">ابری من</h1>
+              <p class="view-sub">همگام‌سازی اختیاری با حساب رایگان Cloudflare خودت (BYO Cloud) — بین اندروید، ویندوز و وب. Worker URL و توکن فقط در همین دستگاه ذخیره می‌شود.</p>
+            </div>
+            <div class="cloud-status-badge" id="cloud-status-badge">
+              <span class="dot"></span>
+              <span data-cloud-label>تنظیم‌نشده</span>
+            </div>
+          </div>
+
+          <div class="cloud-grid">
+            <section class="card cloud-form-card">
+              <div class="sec-head">
+                <h2 class="sec-title">اتصال به Worker شخصی</h2>
+                <span class="sec-meta">ذخیره‌سازی محلی در localStorage — بدون ارسال به جای دیگر</span>
+              </div>
+              <div class="form-grid">
+                <div>
+                  <label class="label" for="cloud-url">نشانی Worker</label>
+                  <input id="cloud-url" type="url" dir="ltr" inputmode="url" placeholder="https://agent-hub-sync.your-name.workers.dev" autocomplete="off" spellcheck="false" />
+                </div>
+                <div>
+                  <label class="label" for="cloud-token">توکن Bearer (SYNC_TOKEN)</label>
+                  <div class="secret-field">
+                    <input id="cloud-token" type="password" dir="ltr" placeholder="توکن طولانی و تصادفی خودت" autocomplete="off" spellcheck="false" />
+                    <button type="button" class="icon-btn" id="btn-toggle-token" aria-label="نمایش توکن" aria-pressed="false" title="نمایش توکن">
+                      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+                  <p class="field-hint">این توکن فقط به Worker خودت ارسال می‌شود و هیچ‌جا ذخیره یا لاگ نمی‌شود. برای ساختش در Cloudflare یک Secret با نام <code>SYNC_TOKEN</code> بساز.</p>
+                </div>
+              </div>
+              <div class="actions cloud-actions">
+                <button type="button" class="btn btn-primary" id="btn-cloud-test">تست اتصال</button>
+                <button type="button" class="btn btn-secondary" id="btn-cloud-push">ارسال به ابر (Push)</button>
+                <button type="button" class="btn btn-secondary" id="btn-cloud-pull">دریافت از ابر (Pull)</button>
+              </div>
+              <div class="cloud-result" id="cloud-result" aria-live="polite">
+                <span class="result-dot"></span>
+                <span id="cloud-result-text">هنوز تستی انجام نشده است.</span>
+              </div>
+              <div class="cloud-meta" id="cloud-meta"></div>
+            </section>
+
+            <section class="card cloud-guide-card">
+              <div class="sec-head">
+                <h2 class="sec-title">راه‌اندازی در ۳ مرحله</h2>
+                <button type="button" class="btn btn-primary btn-small" id="btn-copy-worker">کپی کد Worker آماده</button>
+              </div>
+              <ol class="setup-list">
+                <li><span class="guide-num">۱</span><span><strong>ساخت Worker:</strong> وارد داشبورد Cloudflare شو → <span dir="ltr">Workers &amp; Pages</span> → <span dir="ltr">Create Worker</span> → کد Worker را جای‌گذاری و <span dir="ltr">Deploy</span> کن (دکمهٔ کپی یا دانلود همین صفحه).</span></li>
+                <li><span class="guide-num">۲</span><span><strong>ساخت KV و اتصال:</strong> از بخش <span dir="ltr">Storage &amp; Databases → KV</span> یک Namespace بساز، سپس در Worker → <span dir="ltr">Settings → Bindings</span> یک KV با نام دقیق <code dir="ltr">AGENT_HUB_KV</code> به آن وصل کن.</span></li>
+                <li><span class="guide-num">۳</span><span><strong>توکن و اتصال:</strong> در Worker → <span dir="ltr">Settings → Variables and Secrets</span> یک Secret با نام <code dir="ltr">SYNC_TOKEN</code> (مقداری طولانی و تصادفی) بساز؛ سپس اینجا Worker URL و همان توکن را وارد کن و «تست اتصال» را بزن.</span></li>
+              </ol>
+              <div class="actions">
+                <button type="button" class="btn btn-secondary btn-small" id="btn-view-worker">نمایش کد Worker</button>
+                <button type="button" class="btn btn-secondary btn-small" id="btn-download-worker">دانلود worker.js</button>
+              </div>
+              <pre class="code-box hidden" id="worker-code-preview"></pre>
+              <!-- WORKER_SOURCE_START -->
+              <script type="text/plain" id="worker-source">/**
+ * Agent Hub — Cloudflare Sync Worker (v1.2.0)
+ * Zero-dependency Cloudflare Worker with a single KV binding: AGENT_HUB_KV
+ *
+ * Endpoints:
+ *   GET  /health -> { ok: true, service: "agent-hub-sync", version: "1.2.0" }
+ *   GET  /state  -> returns the stored JSON state (requires Bearer token)
+ *   PUT  /state  -> validates JSON + size limit and saves state with updated_at (requires Bearer token)
+ *
+ * Required environment:
+ *   SYNC_TOKEN  — secret string (wrangler secret put SYNC_TOKEN)
+ *   AGENT_HUB_KV — KV namespace binding (wrangler.toml)
+ * Optional environment:
+ *   ALLOWED_ORIGIN — CORS origin (defaults to "*")
+ */
+
+const SERVICE = "agent-hub-sync";
+const VERSION = "1.2.0";
+const STATE_KEY = "state";
+const MAX_STATE_BYTES = 512 * 1024; // 512 KB
+
+function corsHeaders(env) {
+  const configured = env && typeof env.ALLOWED_ORIGIN === "string" ? env.ALLOWED_ORIGIN.trim() : "";
+  return {
+    "Access-Control-Allow-Origin": configured || "*",
+    "Access-Control-Allow-Methods": "GET, PUT, OPTIONS",
+    "Access-Control-Allow-Headers": "Authorization, Content-Type",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  };
+}
+
+function jsonResponse(data, status, env, extraHeaders) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: Object.assign(
+      {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store"
+      },
+      corsHeaders(env),
+      extraHeaders || {}
+    )
+  });
+}
+
+function emptyResponse(env) {
+  return new Response(null, { status: 204, headers: corsHeaders(env) });
+}
+
+async function safeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || !a || !b) return false;
+  const encoder = new TextEncoder();
+  const [hashA, hashB] = await Promise.all([
+    crypto.subtle.digest("SHA-256", encoder.encode(a)),
+    crypto.subtle.digest("SHA-256", encoder.encode(b))
+  ]);
+  const bytesA = new Uint8Array(hashA);
+  const bytesB = new Uint8Array(hashB);
+  let diff = 0;
+  for (let i = 0; i < bytesA.length; i++) diff |= bytesA[i] ^ bytesB[i];
+  return diff === 0;
+}
+
+async function isAuthorized(request, env) {
+  const configured = typeof env.SYNC_TOKEN === "string" ? env.SYNC_TOKEN.trim() : "";
+  if (!configured) return false;
+  const header = request.headers.get("Authorization") || "";
+  const match = /^Bearer\s+(.+)$/i.exec(header.trim());
+  if (!match) return false;
+  return safeEqual(match[1].trim(), configured);
+}
+
+async function handleRequest(request, env) {
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/\/+$/, "") || "/";
+
+  if (request.method === "OPTIONS") {
+    return emptyResponse(env);
+  }
+
+  if (request.method === "GET" && path === "/health") {
+    return jsonResponse({ ok: true, service: SERVICE, version: VERSION }, 200, env);
+  }
+
+  if (path === "/state") {
+    if (request.method !== "GET" && request.method !== "PUT") {
+      return jsonResponse({ ok: false, error: "method_not_allowed" }, 405, env, { Allow: "GET, PUT, OPTIONS" });
+    }
+
+    const configuredToken = typeof env.SYNC_TOKEN === "string" ? env.SYNC_TOKEN.trim() : "";
+    if (!configuredToken) {
+      return jsonResponse({ ok: false, error: "sync_token_not_configured" }, 500, env);
+    }
+
+    const authorized = await isAuthorized(request, env);
+    if (!authorized) {
+      return jsonResponse({ ok: false, error: "unauthorized" }, 401, env, { "WWW-Authenticate": "Bearer" });
+    }
+
+    if (!env.AGENT_HUB_KV) {
+      return jsonResponse({ ok: false, error: "kv_binding_missing" }, 500, env);
+    }
+
+    if (request.method === "GET") {
+      const raw = await env.AGENT_HUB_KV.get(STATE_KEY);
+      if (raw === null || raw === undefined) {
+        return jsonResponse({ ok: false, error: "no_state" }, 404, env);
+      }
+      let state;
+      try {
+        state = JSON.parse(raw);
+      } catch (_) {
+        return jsonResponse({ ok: false, error: "corrupted_state" }, 500, env);
+      }
+      return jsonResponse(state, 200, env);
+    }
+
+    // PUT /state
+    const encoder = new TextEncoder();
+    const lengthHeader = Number(request.headers.get("Content-Length") || 0);
+    if (lengthHeader && lengthHeader > MAX_STATE_BYTES) {
+      return jsonResponse({ ok: false, error: "payload_too_large", max_bytes: MAX_STATE_BYTES }, 413, env);
+    }
+
+    let text;
+    try {
+      text = await request.text();
+    } catch (_) {
+      return jsonResponse({ ok: false, error: "unreadable_body" }, 400, env);
+    }
+
+    const rawBytes = encoder.encode(text).length;
+    if (rawBytes === 0) {
+      return jsonResponse({ ok: false, error: "empty_body" }, 400, env);
+    }
+    if (rawBytes > MAX_STATE_BYTES) {
+      return jsonResponse({ ok: false, error: "payload_too_large", max_bytes: MAX_STATE_BYTES }, 413, env);
+    }
+
+    let state;
+    try {
+      state = JSON.parse(text);
+    } catch (_) {
+      return jsonResponse({ ok: false, error: "invalid_json" }, 400, env);
+    }
+
+    if (!state || typeof state !== "object" || Array.isArray(state)) {
+      return jsonResponse({ ok: false, error: "state_must_be_object" }, 400, env);
+    }
+
+    const updated_at = new Date().toISOString();
+    const saved = Object.assign({}, state, { updated_at });
+    const serialized = JSON.stringify(saved);
+    const savedBytes = encoder.encode(serialized).length;
+    if (savedBytes > MAX_STATE_BYTES) {
+      return jsonResponse({ ok: false, error: "payload_too_large", max_bytes: MAX_STATE_BYTES }, 413, env);
+    }
+
+    await env.AGENT_HUB_KV.put(STATE_KEY, serialized);
+    return jsonResponse({ ok: true, updated_at, bytes: savedBytes }, 200, env);
+  }
+
+  return jsonResponse({ ok: false, error: "not_found" }, 404, env);
+}
+
+export default {
+  async fetch(request, env) {
+    try {
+      return await handleRequest(request, env || {});
+    } catch (_) {
+      return jsonResponse({ ok: false, error: "internal_error" }, 500, env || {});
+    }
+  }
+};
+</script>
+              <!-- WORKER_SOURCE_END -->
+            </section>
+
+            <section class="card cloud-backup-card">
+              <div class="sec-head">
+                <h2 class="sec-title">پشتیبان‌گیری محلی (بدون اینترنت)</h2>
+              </div>
+              <div class="local-summary" id="cloud-local-summary"></div>
+              <div class="actions">
+                <button type="button" class="btn btn-secondary btn-small" id="btn-export-backup">خروجی کامل JSON</button>
+                <label class="btn btn-secondary btn-small file-btn">
+                  بازیابی از فایل JSON
+                  <input type="file" id="import-backup" accept=".json,application/json" class="hidden" />
+                </label>
+              </div>
+              <p class="field-hint">همهٔ امکانات بدون ابر هم کار می‌کنند؛ این فایل یک پشتیبان کامل از ایجنت‌ها، تسک‌ها و تنظیمات است و در صورت وصل بودن به ابر می‌توانی آن را به‌سادگی به ابر هم بفرستی.</p>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile bottom navigation -->
+    <nav class="bottom-nav" aria-label="ناوبری اصلی">
+      <button type="button" class="bottom-item" data-tab-btn="dispatch" aria-current="page">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        <span>فرماندهی</span>
+      </button>
+      <button type="button" class="bottom-item" data-tab-btn="graph">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        <span>نقشه</span>
+      </button>
+      <button type="button" class="bottom-item" data-tab-btn="agents">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+        <span>ایجنت‌ها</span>
+      </button>
+      <button type="button" class="bottom-item" data-tab-btn="cloud">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+        <span>ابری من</span>
+        <span class="nav-dot" data-cloud-dot></span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ========== MODAL: Agent add/edit wizard ========== -->
+  <div class="modal-backdrop hidden" id="agent-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="agent-modal-title">
+      <div class="modal-head">
+        <h2 class="modal-title" id="agent-modal-title">افزودن ایجنت</h2>
+        <button type="button" class="icon-btn" id="agent-modal-close" data-close-modal aria-label="بستن">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="wizard-steps" id="wizard-steps" role="tablist" aria-label="مراحل افزودن ایجنت">
+        <button type="button" class="step-dot" data-step="1"><span>۱</span>آداپتور</button>
+        <button type="button" class="step-dot" data-step="2"><span>۲</span>همگام‌سازی</button>
+        <button type="button" class="step-dot" data-step="3"><span>۳</span>اتصال</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="wiz-pane" data-pane="1">
+          <div class="form-grid">
             <div>
               <label class="label" for="ag-name">نام ایجنت</label>
-              <input id="ag-name" type="text" placeholder="مثلاً: Hermes-Dev یا Research Bot" required />
+              <input id="ag-name" type="text" placeholder="مثلاً: Hermes-Dev یا Research Bot" autocomplete="off" />
             </div>
             <div>
-              <label class="label" for="ag-adapter">نوع ایجنت / روش اتصال</label>
-              <select id="ag-adapter">
-                <option value="muse_bridge">Meta Muse (راهنمای گام‌به‌گام GitHub / لحظه‌ای)</option>
-                <option value="github_bridge">GitHub Bridge (Pickle / Async Repo)</option>
-                <option value="http_queue">HTTP Queue (Hermes / ZeroClaw / Altare)</option>
-                <option value="telegram_bot">Telegram Bot (ارسال دستور ربات)</option>
-                <option value="openai_api">OpenAI-Compatible API (مدل‌ها و سرویس‌های API)</option>
-                <option value="manual_prompt">Manual Prompt (دستی / کپی پرامپت)</option>
-              </select>
-            </div>
-            <div>
-              <label class="label" for="ag-sync">سرعت دریافت کار (حق انتخاب کاربر)</label>
-              <select id="ag-sync">
-                <option value="poll_15m">ساده و امن · چک خودکار هر ۱۵ دقیقه (پیشنهادی، بدون Secret)</option>
-                <option value="poll_5m">سریع و ساده · چک خودکار هر ۵ دقیقه (بدون Secret)</option>
-                <option value="instant_webhook">فوری و لحظه‌ای · Webhook / MuseKnock روی کلادفلر</option>
-              </select>
+              <span class="label">نوع ایجنت / روش اتصال (۶ آداپتور)</span>
+              <div class="option-grid" id="adapter-options" role="radiogroup" aria-label="نوع آداپتور"></div>
             </div>
             <div>
               <label class="label" for="ag-endpoint">نشانی / شناسه (اختیاری و محلی — بدون توکن!)</label>
-              <input id="ag-endpoint" type="text" placeholder="مثلاً: http://127.0.0.1:8787 یا owner/repo یا @bot" />
+              <input id="ag-endpoint" type="text" dir="ltr" placeholder="http://127.0.0.1:8787 یا owner/repo یا @your_bot" autocomplete="off" />
             </div>
             <div>
               <label class="label" for="ag-keywords">کلیدواژه‌های تخصصی (با ویرگول جدا کن)</label>
-              <input id="ag-keywords" type="text" placeholder="مثلاً: کد, باگ, اسکریپت, python" />
+              <input id="ag-keywords" type="text" placeholder="مثلاً: کد, باگ, اسکریپت, python" autocomplete="off" />
             </div>
-            <div class="actions" style="margin-top:4px;">
-              <button type="submit" class="btn btn-primary">ذخیره ایجنت</button>
-              <button type="button" class="btn btn-secondary" id="btn-cancel-add">انصراف</button>
+          </div>
+        </div>
+
+        <div class="wiz-pane hidden" data-pane="2">
+          <div class="form-grid">
+            <div>
+              <span class="label">سرعت دریافت کار (حق انتخاب کاربر)</span>
+              <div class="option-grid" id="sync-options" role="radiogroup" aria-label="سرعت همگام‌سازی"></div>
+              <p class="field-hint">این انتخاب روی خطوط نقشه هم اثر می‌گذارد: همگام‌سازی لحظه‌ای با خط‌چین متحرک نمایش داده می‌شود. هر زمان می‌توانی از «ویرایش ایجنت» تغییرش بدهی.</p>
             </div>
-          </form>
-
-          <div class="list" id="agent-list"></div>
-          <div class="actions">
-            <button type="button" class="btn btn-secondary btn-small" id="btn-export-agents">دانلود لیست ایجنت‌ها</button>
-            <label class="btn btn-secondary btn-small" style="cursor:pointer;">
-              ورود لیست ایجنت‌ها
-              <input id="import-agents" type="file" accept=".json,application/json" class="hidden" />
-            </label>
           </div>
-        </section>
+        </div>
 
-        <section class="card">
-          <div class="sec-head">
-            <h2 class="sec-title">پیش‌نمایش پروتکل پویا</h2>
-            <span class="sec-meta" id="adapter-preview-label">بر اساس ایجنت انتخابی</span>
-          </div>
-          <pre class="code-box" id="adapter-preview"></pre>
-        </section>
+        <div class="wiz-pane hidden" data-pane="3">
+          <div class="guide-card" id="wizard-guide"></div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary hidden" id="wiz-prev">مرحله قبل</button>
+        <button type="button" class="btn btn-primary" id="wiz-next">مرحله بعد</button>
+        <button type="button" class="btn btn-primary hidden" id="wiz-save">ذخیره ایجنت</button>
       </div>
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <!-- ========== MODAL: Agent detail (guide + protocol preview) ========== -->
+  <div class="modal-backdrop hidden" id="agent-detail-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="agent-detail-title">
+      <div class="modal-head">
+        <h2 class="modal-title" id="agent-detail-title">راهنمای اتصال ایجنت</h2>
+        <button type="button" class="icon-btn" id="agent-detail-close" data-close-modal aria-label="بستن">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="detail-body" id="agent-detail-body"></div>
+    </div>
+  </div>
+
+  <!-- ========== MODAL: Confirm ========== -->
+  <div class="modal-backdrop hidden" id="confirm-modal">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="modal-head">
+        <h2 class="modal-title" id="confirm-title">تأیید</h2>
+        <button type="button" class="icon-btn" data-close-modal aria-label="بستن">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p id="confirm-message" style="margin:0; font-size:13px; color:var(--text-2); line-height:1.8;"></p>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" id="confirm-cancel">انصراف</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok">تأیید</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
+    "use strict";
 
-    const SYNC_LABELS = {
-      poll_15m: "ساده · هر ۱۵ دقیقه",
-      poll_5m: "سریع · هر ۵ دقیقه",
-      instant_webhook: "فوری · Webhook لحظه‌ای"
+    const APP_VERSION = "1.2.0";
+    const STORAGE = {
+      agents: "hub:agents",
+      tasks: "hub:tasks",
+      theme: "hub:theme",
+      tab: "hub:tab",
+      cloud: "hub:cloud",
+      cloudMeta: "hub:cloud-meta"
+    };
+
+    const ICONS = {
+      check: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
+      refresh: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>',
+      copy: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+      download: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+      trash: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
+      chevron: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>',
+      play: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>',
+      plus: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+      sun: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
+      moon: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+      eye: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+      eyeOff: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>',
+      graph: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>'
+    };
+
+    const ADAPTER_ORDER = ["muse_bridge", "github_bridge", "http_queue", "telegram_bot", "openai_api", "manual_prompt"];
+    const SYNC_ORDER = ["poll_15m", "poll_5m", "instant_webhook"];
+
+    const SYNC_MODES = {
+      poll_15m: {
+        label: "ساده و امن · هر ۱۵ دقیقه",
+        short: "ساده · هر ۱۵ دقیقه",
+        desc: "چک خودکار هر ۱۵ دقیقه — پیشنهادی، بدون Secret",
+        css: "sync-poll_15m"
+      },
+      poll_5m: {
+        label: "سریع و ساده · هر ۵ دقیقه",
+        short: "سریع · هر ۵ دقیقه",
+        desc: "چک خودکار هر ۵ دقیقه — بدون Secret",
+        css: "sync-poll_5m"
+      },
+      instant_webhook: {
+        label: "فوری و لحظه‌ای · Webhook / MuseKnock",
+        short: "فوری · Webhook لحظه‌ای",
+        desc: "روی کلادفلر — خط‌چین متحرک روی نقشه",
+        css: "sync-instant_webhook"
+      }
+    };
+
+    const STATUS = {
+      queued: { label: "در صف", css: "status-queued" },
+      running: { label: "در حال اجرا", css: "status-running" },
+      done: { label: "انجام‌شده", css: "status-done" }
     };
 
     function buildSetupGuide(agent) {
       const repo = agent.endpoint || "owner/agent-hub";
       const sync = agent.syncMode || "poll_15m";
+      const syncShort = (SYNC_MODES[sync] || SYNC_MODES.poll_15m).short;
       if (agent.adapter === "muse_bridge" || agent.adapter === "github_bridge") {
         if (sync === "instant_webhook") {
           return {
@@ -543,27 +1110,82 @@
           prompt: `توی مخزن ${repo} یک کار زمان‌بندی‌شده هر ${mins} دقیقه بساز که پوشهٔ tasks/ را برای فایل‌های -${agent.id}.md با status: queued چک کند، کارهای بی‌خطر (بدون حذف/پرداخت/اطلاعات خصوصی) را انجام دهد و نتیجه را در results/ ذخیره کند.`
         };
       }
-      return null;
+      if (agent.adapter === "http_queue") {
+        const endpoint = agent.endpoint || "http://127.0.0.1:8787";
+        return {
+          title: `اتصال HTTP Queue (${syncShort})`,
+          steps: [
+            `۱. سرویس صف محلی را روی نشانی ${endpoint} اجرا کن (مثلاً Hermes / ZeroClaw / Altare).`,
+            "۲. متن آمادهٔ پایین را برای ایجنت بفرست تا تسک‌ها را از /tasks بردارد و نتیجه را ثبت کند.",
+            "۳. برای حالت لحظه‌ای، Webhook همان سرویس را فعال کن؛ در غیر این صورت چک خودکار کافی است."
+          ],
+          prompt: `یک شنوندهٔ صف روی ${endpoint}/tasks راه‌اندازی کن که تسک‌های Agent Hub را با متد POST دریافت کند، هر کار بی‌خطر را انجام دهد و نتیجه را در ${endpoint}/results/{subtask_id} برگرداند. سرعت همگام‌سازی: ${syncShort}.`
+        };
+      }
+      if (agent.adapter === "telegram_bot") {
+        const target = agent.endpoint || "@your_bot";
+        return {
+          title: `اتصال ربات تلگرام ${target} (${syncShort})`,
+          steps: [
+            `۱. ربات تلگرامی ${target} را بساز یا انتخاب کن و آن را روی دستگاه/VPS خودت اجرا کن.`,
+            "۲. متن آمادهٔ پایین را به ربات بده تا فرمان /task را پردازش کند.",
+            "۳. نتیجهٔ هر کار را با دکمهٔ «تکمیل» در همین برنامه ثبت کن."
+          ],
+          prompt: `ربات تلگرامی ${target} را طوری تنظیم کن که پیام‌های /task <id> را دریافت کند، کار را انجام دهد و نتیجه را کوتاه برگرداند. سرعت همگام‌سازی: ${syncShort}.`
+        };
+      }
+      if (agent.adapter === "openai_api") {
+        const endpoint = agent.endpoint || "https://api.example.com/v1";
+        return {
+          title: "اتصال API سازگار با OpenAI",
+          steps: [
+            `۱. نشانی سرویس را بررسی کن: ${endpoint}`,
+            "۲. کلید API را فقط در متغیر محیطی ENV_API_KEY نگه دار؛ هرگز در این برنامه ذخیره نکن.",
+            "۳. متن آمادهٔ پایین را برای سرویس/دستیار بفرست تا درخواست‌های chat/completions را پردازش کند."
+          ],
+          prompt: `برای مدل ${agent.name} یک فراخوانی chat/completions روی ${endpoint}/chat/completions بساز که پیام کاربر را پردازش و خروجی ساختاریافته برگرداند. کلید را از متغیر محیطی ENV_API_KEY بخوان.`
+        };
+      }
+      return {
+        title: "پرامپت دستی (سرویس‌های بدون API)",
+        steps: [
+          "۱. متن آمادهٔ پایین را کپی کن.",
+          "۲. آن را در چت سرویس مقصد (مثلاً Muse) بفرست.",
+          "۳. نتیجه را در همین برنامه با دکمهٔ «تکمیل» ثبت کن."
+        ],
+        prompt: `[${agent.name}] لطفاً تسک‌های ارسال‌شدهٔ Agent Hub را انجام بده و نتیجهٔ هر کدام را کوتاه برگردان. سرعت همگام‌سازی: ${syncShort}.`
+      };
     }
 
     const ADAPTERS = {
       muse_bridge: {
         label: "Meta Muse",
-        badgeClass: "tag-amber",
         desc: "اتصال آسان به Muse با انتخاب بین چک هر ۵/۱۵ دقیقه یا Webhook لحظه‌ای",
         build: (task, sub, agent) => ({
           protocol: "muse_github_bridge/v1",
+          status: sub.status || "queued",
           sync_mode: agent.syncMode || "poll_15m",
           repo: agent.endpoint || "owner/agent-hub",
           task_path: `tasks/${task.id}-${agent.id}.md`,
           expected_result_path: `results/${task.id}-${agent.id}.md`,
           setup_prompt: (buildSetupGuide(agent) || {}).prompt || "",
-          markdown: `# Task ${task.id}\n- **Agent:** ${agent.name}\n- **Sync:** ${agent.syncMode || "poll_15m"}\n- **Instruction:** ${sub.label}\n- **Status:** queued\n`
+          markdown: `# Task ${task.id}\n- **Agent:** ${agent.name}\n- **Sync:** ${agent.syncMode || "poll_15m"}\n- **Instruction:** ${sub.label}\n- **Status:** ${sub.status || "queued"}\n`
+        })
+      },
+      github_bridge: {
+        label: "GitHub Bridge",
+        desc: "ثبت فایل تسک و خواندن نتیجه در مخزن خصوصی گیت‌هاب (مناسب Pickle)",
+        build: (task, sub, agent) => ({
+          protocol: "github_bridge/v1",
+          status: sub.status || "queued",
+          repo: agent.endpoint || "owner/agent-hub",
+          task_path: `tasks/${task.id}-${agent.id}.md`,
+          expected_result_path: `results/${task.id}-${agent.id}.md`,
+          markdown: `# Task ${task.id}\n- **Agent:** ${agent.name}\n- **Instruction:** ${sub.label}\n- **Status:** ${sub.status || "queued"}\n`
         })
       },
       http_queue: {
         label: "HTTP Queue",
-        badgeClass: "tag-green",
         desc: "ارسال/برداشت تسک از صف محلی یا سرور (مناسب Hermes / ZeroClaw)",
         build: (task, sub, agent) => ({
           protocol: "http_queue/v1",
@@ -574,25 +1196,13 @@
             subtask_id: sub.id,
             agent: agent.id,
             instruction: sub.label,
-            parallel: true
+            parallel: true,
+            status: sub.status || "queued"
           }
-        })
-      },
-      github_bridge: {
-        label: "GitHub Bridge",
-        badgeClass: "tag-blue",
-        desc: "ثبت فایل تسک و خواندن نتیجه در مخزن خصوصی گیت‌هاب (مناسب Pickle)",
-        build: (task, sub, agent) => ({
-          protocol: "github_bridge/v1",
-          repo: agent.endpoint || "owner/agent-hub",
-          task_path: `tasks/${task.id}-${agent.id}.md`,
-          expected_result_path: `results/${task.id}-${agent.id}.md`,
-          markdown: `# Task ${task.id}\n- **Agent:** ${agent.name}\n- **Instruction:** ${sub.label}\n- **Status:** queued\n`
         })
       },
       telegram_bot: {
         label: "Telegram Bot",
-        badgeClass: "tag-blue",
         desc: "قالب دستور آماده برای ارسال به ربات تلگرامی",
         build: (task, sub, agent) => ({
           protocol: "telegram_bot/v1",
@@ -602,7 +1212,6 @@
       },
       openai_api: {
         label: "OpenAI API",
-        badgeClass: "tag-green",
         desc: "ساخت بدنه استاندارد chat/completions (کلید API هرگز اینجا ذخیره نمی‌شود)",
         build: (task, sub, agent) => ({
           protocol: "openai_chat/v1",
@@ -619,7 +1228,6 @@
       },
       manual_prompt: {
         label: "Manual Prompt",
-        badgeClass: "tag-amber",
         desc: "پرامپت آماده برای سرویس‌های بسته بدون API (مثل Muse)",
         build: (task, sub, agent) => ({
           protocol: "manual_prompt/v1",
@@ -630,58 +1238,240 @@
     };
 
     const DEFAULT_AGENTS = [
-      { id: "coord-1", name: "هماهنگ‌کننده اصلی", adapter: "github_bridge", endpoint: "owner/agent-hub", keywords: ["ایمیل", "گیت", "مرورگر", "تقویم", "ارسال"], enabled: true },
-      { id: "worker-code", name: "ایجنت کد (Hermes)", adapter: "http_queue", endpoint: "http://127.0.0.1:8787", keywords: ["کد", "باگ", "اسکریپت", "سرور", "بیلد", "python"], enabled: true },
-      { id: "worker-fast", name: "ایجنت سریع (ZeroClaw)", adapter: "http_queue", endpoint: "http://127.0.0.1:8787", keywords: ["سریع", "خلاصه", "چک", "تست", "وضعیت"], enabled: true },
-      { id: "bot-ext", name: "ربات تلگرام کمکی", adapter: "telegram_bot", endpoint: "@my_helper_bot", keywords: ["تلگرام", "یادآور", "پیام"], enabled: true },
+      { id: "coord-1", name: "هماهنگ‌کننده اصلی", adapter: "github_bridge", syncMode: "poll_15m", endpoint: "owner/agent-hub", keywords: ["ایمیل", "گیت", "مرورگر", "تقویم", "ارسال"], enabled: true },
+      { id: "worker-code", name: "ایجنت کد (Hermes)", adapter: "http_queue", syncMode: "instant_webhook", endpoint: "http://127.0.0.1:8787", keywords: ["کد", "باگ", "اسکریپت", "سرور", "بیلد", "python"], enabled: true },
+      { id: "worker-fast", name: "ایجنت سریع (ZeroClaw)", adapter: "http_queue", syncMode: "poll_5m", endpoint: "http://127.0.0.1:8787", keywords: ["سریع", "خلاصه", "چک", "تست", "وضعیت"], enabled: true },
+      { id: "bot-ext", name: "ربات تلگرام کمکی", adapter: "telegram_bot", syncMode: "poll_5m", endpoint: "@my_helper_bot", keywords: ["تلگرام", "یادآور", "پیام"], enabled: true },
       { id: "closed-ai", name: "Meta Muse", adapter: "muse_bridge", syncMode: "poll_15m", endpoint: "owner/agent-hub", keywords: ["متا", "اینستاگرام", "فیسبوک", "muse"], enabled: true }
     ];
 
     let mode = "auto";
     let filter = "all";
-    let manualSet = new Set();
-    let previewAgentId = null;
+    const manualSet = new Set();
+    const openDrawers = new Set();
+    let activeTab = "dispatch";
+    let selectedGraphId = "hub";
+    let detailAgentId = null;
+    let cloudBusy = false;
+    let confirmResolver = null;
+    const wizard = { step: 1, editingId: null };
 
+    /* ---------- tiny helpers ---------- */
+    function $(id) { return document.getElementById(id); }
+    function setText(id, text) { const el = $(id); if (el) el.textContent = text; }
+    function faNum(n) {
+      const num = Number(n);
+      if (!isFinite(num)) return "۰";
+      try { return num.toLocaleString("fa-IR"); } catch (_) { return String(num); }
+    }
+    function nowMs() {
+      return (typeof performance !== "undefined" && performance && typeof performance.now === "function") ? performance.now() : Date.now();
+    }
+    function escapeHtml(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+    function initialOf(name) {
+      const chars = Array.from(String(name || "").trim());
+      return chars.length ? chars[0] : "؟";
+    }
+    function truncate(str, max) {
+      const chars = Array.from(String(str || ""));
+      return chars.length > max ? chars.slice(0, max - 1).join("") + "…" : chars.join("");
+    }
+    function formatDateTime(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return "—";
+      try {
+        return new Intl.DateTimeFormat("fa-IR", { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(d);
+      } catch (_) {
+        return d.toLocaleString();
+      }
+    }
+    function closestAct(e) {
+      let t = e.target;
+      if (t && t.nodeType !== 1) t = t.parentElement;
+      if (!t || typeof t.closest !== "function") return null;
+      return t.closest("[data-act]");
+    }
+
+    /* ---------- toast ---------- */
     function toast(msg) {
-      const el = document.getElementById("toast");
+      const el = $("toast");
+      if (!el) return;
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.remove("show"), 2000);
+      toast._t = setTimeout(function () { el.classList.remove("show"); }, 2400);
     }
 
+    /* ---------- theme ---------- */
+    function getStoredTheme() {
+      try {
+        const t = localStorage.getItem(STORAGE.theme);
+        return (t === "light" || t === "dark") ? t : null;
+      } catch (_) { return null; }
+    }
+    function getEffectiveTheme() {
+      return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    }
+    function applyTheme(theme, persist) {
+      const eff = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", eff);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", eff === "dark" ? "#0F1013" : "#F6F7F9");
+      if (persist) {
+        try { localStorage.setItem(STORAGE.theme, eff); } catch (_) {}
+      }
+      updateThemeButtons();
+    }
+    function updateThemeButtons() {
+      const eff = getEffectiveTheme();
+      const nextLabel = eff === "dark" ? "تغییر به تم روشن" : "تغییر به تم تاریک";
+      document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
+        btn.setAttribute("aria-label", nextLabel);
+        btn.setAttribute("title", nextLabel);
+        const ico = btn.querySelector(".theme-ico");
+        if (ico) ico.innerHTML = eff === "dark" ? ICONS.sun : ICONS.moon;
+        const lbl = btn.querySelector(".theme-label");
+        if (lbl) lbl.textContent = eff === "dark" ? "تم روشن" : "تم تاریک";
+      });
+    }
+    function toggleTheme() {
+      const next = getEffectiveTheme() === "dark" ? "light" : "dark";
+      applyTheme(next, true);
+      toast(next === "dark" ? "تم تاریک فعال شد" : "تم روشن فعال شد");
+    }
+    function setupThemeWatcher() {
+      if (!window.matchMedia) return;
+      try {
+        const mq = window.matchMedia("(prefers-color-scheme: dark)");
+        const handler = function (ev) {
+          if (!getStoredTheme()) applyTheme(ev.matches ? "dark" : "light", false);
+        };
+        if (typeof mq.addEventListener === "function") mq.addEventListener("change", handler);
+        else if (typeof mq.addListener === "function") mq.addListener(handler);
+      } catch (_) {}
+    }
+
+    /* ---------- data: agents ---------- */
+    function normalizeAgent(raw) {
+      const a = (raw && typeof raw === "object") ? raw : {};
+      const adapter = Object.prototype.hasOwnProperty.call(ADAPTERS, a.adapter) ? a.adapter : "manual_prompt";
+      const syncMode = Object.prototype.hasOwnProperty.call(SYNC_MODES, a.syncMode) ? a.syncMode : "poll_15m";
+      let keywords = [];
+      if (Array.isArray(a.keywords)) {
+        keywords = a.keywords.map(function (k) { return String(k).trim(); }).filter(Boolean);
+      } else if (typeof a.keywords === "string") {
+        keywords = a.keywords.split(/[,،]/).map(function (k) { return k.trim(); }).filter(Boolean);
+      }
+      let id = a.id != null ? String(a.id) : "";
+      if (!id) id = "ag-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const name = String(a.name != null ? a.name : "ایجنت بدون نام").trim() || "ایجنت بدون نام";
+      return {
+        id: id,
+        name: name,
+        adapter: adapter,
+        syncMode: syncMode,
+        endpoint: typeof a.endpoint === "string" ? a.endpoint.trim() : "",
+        keywords: keywords,
+        enabled: a.enabled !== false
+      };
+    }
     function getAgents() {
       try {
-        const raw = localStorage.getItem("hub:agents");
-        if (raw) {
+        const raw = localStorage.getItem(STORAGE.agents);
+        if (raw !== null) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) return parsed;
+          if (Array.isArray(parsed)) return parsed.map(normalizeAgent);
         }
       } catch (_) {}
-      return DEFAULT_AGENTS.slice();
+      return DEFAULT_AGENTS.map(normalizeAgent);
     }
-
     function saveAgents(list) {
-      localStorage.setItem("hub:agents", JSON.stringify(list));
+      try { localStorage.setItem(STORAGE.agents, JSON.stringify((list || []).map(normalizeAgent))); } catch (_) {}
     }
 
+    /* ---------- data: tasks ---------- */
+    function normalizeSubtask(raw, index) {
+      const s = (raw && typeof raw === "object") ? raw : {};
+      let status = s.status;
+      if (!Object.prototype.hasOwnProperty.call(STATUS, status)) status = s.done ? "done" : "queued";
+      const adapter = Object.prototype.hasOwnProperty.call(ADAPTERS, s.adapter) ? s.adapter : "manual_prompt";
+      const syncMode = Object.prototype.hasOwnProperty.call(SYNC_MODES, s.syncMode) ? s.syncMode : "poll_15m";
+      const created = s.createdAt || new Date().toISOString();
+      return {
+        id: s.id != null ? String(s.id) : ("s" + (index + 1)),
+        agentId: s.agentId != null ? String(s.agentId) : "",
+        agentName: String(s.agentName || s.agentId || "ایجنت"),
+        adapter: adapter,
+        syncMode: syncMode,
+        endpoint: typeof s.endpoint === "string" ? s.endpoint : "",
+        label: String(s.label || ""),
+        status: status,
+        done: status === "done",
+        createdAt: created,
+        updatedAt: s.updatedAt || created
+      };
+    }
+    function normalizeTask(raw) {
+      const t = (raw && typeof raw === "object") ? raw : {};
+      const id = t.id != null ? String(t.id) : ("t-" + Date.now().toString(36));
+      const created = t.createdAt || new Date().toISOString();
+      const subs = Array.isArray(t.subtasks) ? t.subtasks.map(normalizeSubtask) : [];
+      return {
+        id: id,
+        title: String(t.title || ""),
+        createdAt: created,
+        updatedAt: t.updatedAt || created,
+        subtasks: subs
+      };
+    }
     function getTasks() {
       try {
-        const raw = localStorage.getItem("hub:tasks");
-        if (raw) {
+        const raw = localStorage.getItem(STORAGE.tasks);
+        if (raw !== null) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) return parsed;
+          if (Array.isArray(parsed)) return parsed.map(normalizeTask);
         }
       } catch (_) {}
       return [];
     }
-
     function saveTasks(list) {
-      localStorage.setItem("hub:tasks", JSON.stringify(list));
+      try { localStorage.setItem(STORAGE.tasks, JSON.stringify((list || []).map(normalizeTask))); } catch (_) {}
+    }
+    function resolveSubAgent(sub, agents) {
+      const found = agents.find(function (a) { return a.id === sub.agentId; });
+      if (found) return found;
+      return {
+        id: sub.agentId || "unknown",
+        name: sub.agentName || sub.agentId || "ایجنت",
+        adapter: sub.adapter || "manual_prompt",
+        endpoint: sub.endpoint || "",
+        syncMode: sub.syncMode || "poll_15m",
+        keywords: [],
+        enabled: false
+      };
+    }
+    function buildPayload(task, sub, agents) {
+      const ag = resolveSubAgent(sub, agents);
+      const ad = ADAPTERS[ag.adapter] || ADAPTERS.manual_prompt;
+      return ad.build(task, sub, ag);
+    }
+    function buildSampleProtocol(agent) {
+      const ad = ADAPTERS[agent.adapter] || ADAPTERS.manual_prompt;
+      return ad.build(
+        { id: "t-demo-001" },
+        { id: "s1", label: "نمونه درخواست برای این ایجنت", status: "queued" },
+        agent
+      );
     }
 
-    function downloadJson(filename, obj) {
-      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json;charset=utf-8" });
+    /* ---------- file helpers ---------- */
+    function downloadText(filename, text, mime) {
+      const blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -689,314 +1479,1646 @@
       document.body.appendChild(a);
       a.click();
       a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 500);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 500);
+    }
+    function downloadJson(filename, obj) {
+      downloadText(filename, JSON.stringify(obj, null, 2), "application/json;charset=utf-8");
+    }
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function" && window.isSecureContext !== false) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (_) {}
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        if (typeof ta.setSelectionRange === "function") ta.setSelectionRange(0, 999999);
+        const ok = document.execCommand ? document.execCommand("copy") : false;
+        ta.remove();
+        return !!ok;
+      } catch (_) {
+        return false;
+      }
+    }
+    function copyWithToast(text, okMsg) {
+      copyText(String(text || "")).then(function (ok) {
+        toast(ok ? okMsg : "کپی نشد؛ متن را دستی انتخاب و کپی کن");
+      });
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    /* ---------- modals ---------- */
+    function openModal(id) {
+      const el = $(id);
+      if (!el) return;
+      el.classList.remove("hidden");
+      updateBodyModalState();
+    }
+    function closeModal(id) {
+      const el = $(id);
+      if (!el) return;
+      el.classList.add("hidden");
+      updateBodyModalState();
+    }
+    function updateBodyModalState() {
+      const anyOpen = !!document.querySelector(".modal-backdrop:not(.hidden)");
+      document.body.classList.toggle("modal-open", anyOpen);
+    }
+    function confirmAction(title, message, confirmLabel, isDanger) {
+      return new Promise(function (resolve) {
+        confirmResolver = resolve;
+        setText("confirm-title", title || "تأیید");
+        setText("confirm-message", message || "");
+        const okBtn = $("confirm-ok");
+        if (okBtn) {
+          okBtn.textContent = confirmLabel || "تأیید";
+          okBtn.className = "btn " + (isDanger === false ? "btn-primary" : "btn-danger");
+        }
+        openModal("confirm-modal");
+        setTimeout(function () { if (okBtn) okBtn.focus(); }, 30);
+      });
+    }
+    function settleConfirm(value) {
+      const r = confirmResolver;
+      confirmResolver = null;
+      closeModal("confirm-modal");
+      if (typeof r === "function") r(value);
     }
 
+    /* ---------- rendering: stats ---------- */
     function renderStats() {
       const agents = getAgents();
       const tasks = getTasks();
-      document.getElementById("stat-agents").textContent = agents.filter(a => a.enabled).length;
-      document.getElementById("stat-open").textContent = tasks.filter(t => t.subtasks.some(s => !s.done)).length;
-      document.getElementById("stat-done").textContent = tasks.reduce((acc, t) => acc + t.subtasks.filter(s => s.done).length, 0);
+      const activeCount = agents.filter(function (a) { return a.enabled; }).length;
+      const openCount = tasks.filter(function (t) { return t.subtasks.some(function (s) { return s.status !== "done"; }); }).length;
+      const doneCount = tasks.reduce(function (acc, t) {
+        return acc + t.subtasks.filter(function (s) { return s.status === "done"; }).length;
+      }, 0);
+      setText("stat-agents", faNum(activeCount));
+      setText("stat-open", faNum(openCount));
+      setText("stat-done", faNum(doneCount));
+      document.querySelectorAll('[data-badge="open-tasks"]').forEach(function (el) { el.textContent = faNum(openCount); });
+      document.querySelectorAll('[data-badge="agents"]').forEach(function (el) { el.textContent = faNum(agents.length); });
     }
 
-    function renderPreview(agent) {
-      const label = document.getElementById("adapter-preview-label");
-      const box = document.getElementById("adapter-preview");
-      if (!agent) {
-        label.textContent = "هیچ ایجنتی انتخاب نشده";
-        box.textContent = "";
-        return;
-      }
-      const ad = ADAPTERS[agent.adapter] || ADAPTERS.manual_prompt;
-      label.textContent = `${agent.name} · ${ad.label}`;
-      const sample = ad.build(
-        { id: "t-demo-001" },
-        { id: "s1", label: "نمونه درخواست برای این ایجنت" },
-        agent
-      );
-      box.textContent = JSON.stringify(sample, null, 2);
-    }
-
-    function renderAgents() {
-      const agents = getAgents();
-      const box = document.getElementById("agent-list");
-      box.innerHTML = "";
-      if (!previewAgentId && agents.length) previewAgentId = agents[0].id;
-      agents.forEach(agent => {
-        const ad = ADAPTERS[agent.adapter] || ADAPTERS.manual_prompt;
-        const syncBadge = (agent.adapter === "muse_bridge" || agent.adapter === "github_bridge")
-          ? `<span class="tag tag-amber">${SYNC_LABELS[agent.syncMode || "poll_15m"]}</span>`
-          : "";
-        const guide = buildSetupGuide(agent);
-        const guideHtml = guide ? `
-          <div class="sub-card hidden" data-box="guide" style="margin-top:4px;">
-            <div style="font-size:12px; font-weight:700;">${escapeHtml(guide.title)}</div>
-            <div class="agent-meta">${guide.steps.map(s => escapeHtml(s)).join("<br/>")}</div>
-            <pre class="code-box" style="font-family:inherit; direction:rtl; text-align:right;">${escapeHtml(guide.prompt)}</pre>
-          </div>
-        ` : "";
-        const item = document.createElement("div");
-        item.className = "agent-item";
-        item.innerHTML = `
-          <div class="agent-top">
-            <div class="agent-name">
-              <span class="dot ${agent.enabled ? "dot-green" : "dot-red"}"></span>
-              <span>${escapeHtml(agent.name)}</span>
-            </div>
-            <div style="display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end;">
-              ${syncBadge}
-              <span class="tag ${ad.badgeClass}">${ad.label}</span>
-            </div>
-          </div>
-          <div class="agent-meta">${escapeHtml(ad.desc)}${agent.keywords.length ? " · کلیدواژه: " + escapeHtml(agent.keywords.join("، ")) : ""}</div>
-          <div class="actions" style="margin-top:0;">
-            ${guide ? '<button type="button" class="btn btn-primary btn-small" data-act="guide">راهنمای اتصال</button>' : ""}
-            <button type="button" class="btn btn-secondary btn-small" data-act="preview">پروتکل</button>
-            <button type="button" class="btn btn-secondary btn-small" data-act="toggle">${agent.enabled ? "غیرفعال" : "فعال"}</button>
-            <button type="button" class="btn btn-danger btn-small" data-act="del">حذف</button>
-          </div>
-          ${guideHtml}
-        `;
-        const guideBtn = item.querySelector('[data-act="guide"]');
-        if (guideBtn) {
-          guideBtn.onclick = () => {
-            item.querySelector('[data-box="guide"]').classList.toggle("hidden");
-          };
-        }
-        item.querySelector('[data-act="preview"]').onclick = () => {
-          previewAgentId = agent.id;
-          renderPreview(agent);
-        };
-        item.querySelector('[data-act="toggle"]').onclick = () => {
-          const all = getAgents();
-          const t = all.find(x => x.id === agent.id);
-          if (t) t.enabled = !t.enabled;
-          saveAgents(all);
-          renderAgents();
-          renderManualChips();
-          renderStats();
-        };
-        item.querySelector('[data-act="del"]').onclick = () => {
-          const all = getAgents().filter(x => x.id !== agent.id);
-          saveAgents(all);
-          if (previewAgentId === agent.id) previewAgentId = all[0] ? all[0].id : null;
-          renderAgents();
-          renderManualChips();
-          renderStats();
-          toast("ایجنت حذف شد");
-        };
-        box.appendChild(item);
-      });
-      renderPreview(agents.find(a => a.id === previewAgentId) || agents[0] || null);
-      renderStats();
-    }
-
+    /* ---------- rendering: manual chips ---------- */
     function renderManualChips() {
-      const box = document.getElementById("manual-chips");
+      const box = $("manual-chips");
+      if (!box) return;
+      const active = getAgents().filter(function (a) { return a.enabled; });
       box.innerHTML = "";
-      const active = getAgents().filter(a => a.enabled);
-      active.forEach(a => {
+      active.forEach(function (a) {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "chip";
+        b.className = "chip ad-" + a.adapter;
         b.setAttribute("aria-pressed", manualSet.has(a.id) ? "true" : "false");
         b.textContent = a.name;
-        b.onclick = () => {
+        b.onclick = function () {
           if (manualSet.has(a.id)) manualSet.delete(a.id);
           else manualSet.add(a.id);
           renderManualChips();
         };
         box.appendChild(b);
       });
-    }
-
-    function routeAgents(text) {
-      const active = getAgents().filter(a => a.enabled);
-      if (mode === "manual") {
-        return active.filter(a => manualSet.has(a.id));
+      if (!active.length) {
+        box.innerHTML = '<span class="composer-hint">هیچ ایجنت فعالی نیست؛ از بخش «ایجنت‌ها» اضافه کن.</span>';
       }
-      const low = text.toLowerCase();
-      const matched = active.filter(a => a.keywords.some(kw => kw && low.includes(kw.toLowerCase())));
-      return matched.length ? matched : active.slice(0, 3);
     }
 
+    /* ---------- rendering: tasks ---------- */
     function renderTasks() {
-      const box = document.getElementById("task-list");
-      const tasks = getTasks().filter(t => {
-        const allDone = t.subtasks.every(s => s.done);
+      const box = $("task-list");
+      if (!box) return;
+      const allTasks = getTasks();
+      const agents = getAgents();
+      const tasks = allTasks.filter(function (t) {
+        const allDone = t.subtasks.length > 0 && t.subtasks.every(function (s) { return s.status === "done"; });
         if (filter === "open") return !allDone;
         if (filter === "done") return allDone;
         return true;
       });
       box.innerHTML = "";
       if (!tasks.length) {
-        box.innerHTML = `<div class="empty">هنوز تسکی ثبت نشده. از بالا یک درخواست بنویس تا بین ایجنت‌ها پخش و پروتکل هر کدام ساخته شود.</div>`;
-        renderStats();
+        box.innerHTML = `
+          <div class="empty-state">
+            ${ICONS.graph}
+            <strong>${allTasks.length ? "تسکی با این فیلتر پیدا نشد" : "هنوز تسکی ثبت نشده است"}</strong>
+            <p>${allTasks.length ? "فیلتر دیگری را انتخاب کن." : "از کادر پایین یک درخواست بنویس تا بین ایجنت‌ها پخش شود و پروتکل هر کدام ساخته شود."}</p>
+          </div>`;
         return;
       }
-      const agents = getAgents();
-      tasks.forEach(task => {
-        const card = document.createElement("div");
-        card.className = "task-card";
-        const doneCount = task.subtasks.filter(s => s.done).length;
-        card.innerHTML = `
-          <div class="task-top">
-            <p class="task-title">${escapeHtml(task.title)}</p>
-            <span class="tag ${doneCount === task.subtasks.length ? "tag-green" : "tag-amber"}">${doneCount}/${task.subtasks.length}</span>
-          </div>
-        `;
-        const list = document.createElement("div");
-        list.className = "list";
-        task.subtasks.forEach(sub => {
-          const ag = agents.find(a => a.id === sub.agentId) || { id: sub.agentId, name: sub.agentName || sub.agentId, adapter: sub.adapter || "manual_prompt", endpoint: "" };
-          const ad = ADAPTERS[ag.adapter] || ADAPTERS.manual_prompt;
-          const payload = ad.build(task, sub, ag);
-          const sc = document.createElement("div");
-          sc.className = "sub-card";
-          sc.setAttribute("data-done", sub.done ? "true" : "false");
-          sc.innerHTML = `
-            <div class="sub-head">
-              <span class="chk">${sub.done ? "✓" : ""}</span>
-              <span class="sub-text"><strong>${escapeHtml(ag.name)}</strong> (${ad.label}) — ${escapeHtml(sub.label)}</span>
-            </div>
-            <pre class="code-box hidden">${escapeHtml(JSON.stringify(payload, null, 2))}</pre>
-            <div class="actions" style="margin-top:0;">
-              <button type="button" class="btn btn-secondary btn-small" data-act="proto">نمایش پروتکل</button>
-              <button type="button" class="btn btn-secondary btn-small" data-act="dl">دانلود بسته</button>
-            </div>
-          `;
-          sc.querySelector(".sub-head").onclick = () => {
-            const all = getTasks();
-            const tt = all.find(x => x.id === task.id);
-            const ss = tt && tt.subtasks.find(x => x.id === sub.id);
-            if (ss) ss.done = !ss.done;
-            saveTasks(all);
-            renderTasks();
-          };
-          const pre = sc.querySelector("pre");
-          sc.querySelector('[data-act="proto"]').onclick = () => {
-            pre.classList.toggle("hidden");
-          };
-          sc.querySelector('[data-act="dl"]').onclick = () => {
-            downloadJson(`${task.id}-${ag.id}.json`, payload);
-            toast("بسته پروتکل دانلود شد");
-          };
-          list.appendChild(sc);
+      tasks.forEach(function (task) {
+        const total = task.subtasks.length;
+        const doneCount = task.subtasks.filter(function (s) { return s.status === "done"; }).length;
+        const allDone = total > 0 && doneCount === total;
+        const pct = total ? Math.round((doneCount / total) * 100) : 0;
+
+        const attributionMap = new Map();
+        task.subtasks.forEach(function (s) {
+          if (!attributionMap.has(s.agentId)) {
+            const ag = resolveSubAgent(s, agents);
+            attributionMap.set(s.agentId, { name: ag.name, adapter: ag.adapter, syncMode: ag.syncMode || "poll_15m" });
+          }
         });
-        card.appendChild(list);
+        const attributionHtml = Array.from(attributionMap.values()).map(function (a) {
+          const ad = ADAPTERS[a.adapter] || ADAPTERS.manual_prompt;
+          return `<span class="attr-chip ad-${a.adapter}"><span class="dot"></span>${escapeHtml(a.name)}<em>${escapeHtml(ad.label)}</em></span>`;
+        }).join("");
+
+        const card = document.createElement("article");
+        card.className = "task-card" + (allDone ? " is-done" : "");
+        card.setAttribute("data-task-id", task.id);
+
+        const subHtml = task.subtasks.map(function (sub) {
+          const ag = resolveSubAgent(sub, agents);
+          const ad = ADAPTERS[ag.adapter] || ADAPTERS.manual_prompt;
+          const sm = SYNC_MODES[ag.syncMode || "poll_15m"] || SYNC_MODES.poll_15m;
+          const st = STATUS[sub.status] || STATUS.queued;
+          const payload = buildPayload(task, sub, agents);
+          const drawerKey = task.id + ":" + sub.id;
+          const isOpen = openDrawers.has(drawerKey);
+          const completeLabel = sub.status === "done" ? "بازگشایی" : "تکمیل";
+          const retryLabel = sub.status === "queued" ? "اجرا" : (sub.status === "running" ? "تلاش مجدد" : "اجرا مجدد");
+          return `
+            <article class="subtask-card ad-${sub.adapter}${isOpen ? " is-open" : ""}" data-sub-id="${escapeHtml(sub.id)}" data-status="${escapeHtml(sub.status)}">
+              <div class="subtask-head">
+                <span class="role-chip"><span class="dot"></span>${escapeHtml(ad.label)}</span>
+                <span class="status-pill ${st.css}" title="${escapeHtml(sub.status)}"><span class="status-dot"></span>${escapeHtml(st.label)}</span>
+              </div>
+              <div class="subtask-agent">
+                <span class="agent-avatar">${escapeHtml(initialOf(ag.name))}</span>
+                <div style="min-width:0">
+                  <div class="subtask-agent-name">${escapeHtml(ag.name)}</div>
+                  <div class="subtask-agent-meta">${escapeHtml(sm.short)}</div>
+                </div>
+              </div>
+              <p class="subtask-label">${escapeHtml(sub.label)}</p>
+              <div class="subtask-actions">
+                <button type="button" class="btn btn-mini btn-primary" data-act="complete">${completeLabel}</button>
+                <button type="button" class="btn btn-mini btn-secondary" data-act="retry">${retryLabel}</button>
+                <button type="button" class="btn btn-mini btn-secondary" data-act="toggle-detail" aria-expanded="${isOpen ? "true" : "false"}">جزئیات ${ICONS.chevron}</button>
+                <button type="button" class="btn btn-mini btn-danger-ghost" data-act="del-sub">حذف</button>
+              </div>
+              <div class="subtask-drawer${isOpen ? "" : " hidden"}">
+                <div class="drawer-actions">
+                  <button type="button" class="btn btn-mini btn-secondary" data-act="copy-protocol">${ICONS.copy} کپی پروتکل</button>
+                  <button type="button" class="btn btn-mini btn-secondary" data-act="dl">${ICONS.download} دانلود بسته</button>
+                </div>
+                <pre class="code-box">${escapeHtml(JSON.stringify(payload, null, 2))}</pre>
+              </div>
+            </article>`;
+        }).join("");
+
+        card.innerHTML = `
+          <div class="task-summary">
+            <div class="task-summary-main">
+              <div class="task-title-row">
+                <span class="task-dot${allDone ? " is-done" : ""}"></span>
+                <h3 class="task-title">${escapeHtml(task.title)}</h3>
+              </div>
+              <div class="task-meta">
+                <span>${escapeHtml(formatDateTime(task.createdAt))}</span>
+                <span>·</span>
+                <span>${faNum(doneCount)} از ${faNum(total)} زیرتسک</span>
+                ${total ? `<span>·</span><span>${faNum(total)} ایجنت</span>` : ""}
+              </div>
+              <div class="attribution-row">${attributionHtml}</div>
+            </div>
+            <div class="task-summary-side">
+              <span class="progress-pill${allDone ? " is-done" : ""}">${faNum(pct)}٪</span>
+              <button type="button" class="icon-btn danger" data-act="del-task" aria-label="حذف تسک" title="حذف تسک">${ICONS.trash}</button>
+            </div>
+          </div>
+          <div class="progress-bar"><span style="width:${pct}%"></span></div>
+          <div class="subtask-grid">${subHtml}</div>
+        `;
         box.appendChild(card);
       });
-      renderStats();
     }
 
-    document.querySelectorAll("#mode-chips .chip").forEach(b => {
-      b.onclick = () => {
-        mode = b.dataset.mode;
-        document.querySelectorAll("#mode-chips .chip").forEach(c => c.setAttribute("aria-pressed", c === b ? "true" : "false"));
-        document.getElementById("manual-chips").classList.toggle("hidden", mode !== "manual");
-        document.getElementById("route-label").textContent = mode === "auto" ? "انتخاب هوشمند فعال" : "انتخاب دستی فعال";
-      };
-    });
+    /* ---------- rendering: agents ---------- */
+    function renderAdapterStrip() {
+      const box = $("adapter-strip");
+      if (!box) return;
+      const agents = getAgents();
+      const counts = {};
+      ADAPTER_ORDER.forEach(function (k) { counts[k] = 0; });
+      agents.forEach(function (a) { if (counts[a.adapter] !== undefined) counts[a.adapter]++; });
+      box.innerHTML = ADAPTER_ORDER.map(function (key) {
+        const ad = ADAPTERS[key];
+        return `<div class="adapter-tile ad-${key}" title="${escapeHtml(ad.desc)}">
+          <span class="legend-dot"></span>
+          <span class="adapter-tile-name">${escapeHtml(ad.label)}</span>
+          <span class="adapter-tile-count">${faNum(counts[key])}</span>
+        </div>`;
+      }).join("");
+    }
 
-    document.querySelectorAll(".tab").forEach(t => {
-      t.onclick = () => {
-        filter = t.dataset.filter;
-        document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t ? "true" : "false"));
-        renderTasks();
-      };
-    });
+    function renderAgents() {
+      renderAdapterStrip();
+      const box = $("agent-list");
+      if (!box) return;
+      const agents = getAgents();
+      box.innerHTML = "";
+      if (!agents.length) {
+        box.innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1">
+            ${ICONS.graph}
+            <strong>هیچ ایجنتی ثبت نشده است</strong>
+            <p>با دکمهٔ «افزودن ایجنت» اولین ایجنت را با یکی از ۶ آداپتور بساز.</p>
+            <button type="button" class="btn btn-primary btn-small" data-act="add">+ افزودن ایجنت</button>
+          </div>`;
+        return;
+      }
+      agents.forEach(function (agent) {
+        const ad = ADAPTERS[agent.adapter] || ADAPTERS.manual_prompt;
+        const sm = SYNC_MODES[agent.syncMode || "poll_15m"] || SYNC_MODES.poll_15m;
+        const kwHtml = agent.keywords.length
+          ? agent.keywords.map(function (k) { return `<span class="kw-chip">${escapeHtml(k)}</span>`; }).join("")
+          : '<span class="kw-chip">بدون کلیدواژه</span>';
+        const card = document.createElement("article");
+        card.className = "agent-card ad-" + agent.adapter + (agent.enabled ? "" : " is-disabled");
+        card.setAttribute("data-agent-id", agent.id);
+        card.innerHTML = `
+          <div class="agent-card-top">
+            <span class="agent-avatar big">${escapeHtml(initialOf(agent.name))}</span>
+            <div class="agent-card-title">
+              <h3>${escapeHtml(agent.name)}</h3>
+              <div class="agent-card-meta">${agent.enabled ? "فعال" : "غیرفعال"}</div>
+            </div>
+            <button type="button" class="switch" dir="ltr" role="switch" aria-checked="${agent.enabled ? "true" : "false"}" data-act="toggle" aria-label="فعال یا غیرفعال کردن ${escapeHtml(agent.name)}"><span></span></button>
+          </div>
+          <div class="agent-chip-row">
+            <span class="role-chip"><span class="dot"></span>${escapeHtml(ad.label)}</span>
+            <span class="sync-chip ${sm.css}"><span class="dot"></span>${escapeHtml(sm.short)}</span>
+          </div>
+          <p class="agent-desc">${escapeHtml(ad.desc)}</p>
+          <div class="kw-row">${kwHtml}</div>
+          <div class="agent-card-actions">
+            <button type="button" class="btn btn-mini btn-secondary" data-act="guide">راهنمای اتصال</button>
+            <button type="button" class="btn btn-mini btn-secondary" data-act="protocol">پروتکل</button>
+            <button type="button" class="btn btn-mini btn-secondary" data-act="edit">ویرایش</button>
+            <button type="button" class="btn btn-mini btn-danger-ghost" data-act="del">حذف</button>
+          </div>
+        `;
+        box.appendChild(card);
+      });
+    }
 
-    document.getElementById("btn-toggle-add").onclick = () => {
-      document.getElementById("add-form").classList.toggle("hidden");
-    };
-    document.getElementById("btn-cancel-add").onclick = () => {
-      document.getElementById("add-form").classList.add("hidden");
-    };
-    document.getElementById("add-form").onsubmit = (e) => {
-      e.preventDefault();
-      const name = document.getElementById("ag-name").value.trim();
-      const adapter = document.getElementById("ag-adapter").value;
-      const syncMode = document.getElementById("ag-sync").value;
-      const endpoint = document.getElementById("ag-endpoint").value.trim();
-      const keywords = document.getElementById("ag-keywords").value.split(/[,،]/).map(s => s.trim()).filter(Boolean);
-      if (!name) return;
+    /* ---------- rendering: graph ---------- */
+    function renderLegend() {
+      const box = $("graph-legend");
+      if (!box) return;
+      const adapterItems = ADAPTER_ORDER.map(function (key) {
+        return `<span class="legend-item"><span class="legend-dot ad-${key}"></span>${escapeHtml(ADAPTERS[key].label)}</span>`;
+      }).join("");
+      box.innerHTML = `
+        ${adapterItems}
+        <span class="legend-item"><span class="legend-line instant"></span>لحظه‌ای</span>
+        <span class="legend-item"><span class="legend-line poll5"></span>هر ۵ دقیقه</span>
+        <span class="legend-item"><span class="legend-line"></span>هر ۱۵ دقیقه</span>
+      `;
+    }
+
+    function graphNodeMarkup(agent, x, y, cx, cy) {
+      const ad = ADAPTERS[agent.adapter] || ADAPTERS.manual_prompt;
+      const syncKey = SYNC_MODES[agent.syncMode] ? agent.syncMode : "poll_15m";
+      const sm = SYNC_MODES[syncKey];
+      const r = 24;
+      const selected = selectedGraphId === agent.id;
+      const aria = `${agent.name} — ${ad.label} — ${sm.short}${agent.enabled ? "" : " — غیرفعال"}`;
+      return `
+        <line class="edge ad-${agent.adapter} edge-${sm.css}${agent.enabled ? "" : " is-disabled"}" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"></line>
+        <g class="graph-node ad-${agent.adapter} ${sm.css}${selected ? " is-selected" : ""}${agent.enabled ? "" : " is-disabled"}" data-agent-id="${escapeHtml(agent.id)}" tabindex="0" role="button" aria-label="${escapeHtml(aria)}">
+          <circle class="node-halo" cx="${x}" cy="${y}" r="${r + 7}" fill="var(--ac-soft)"></circle>
+          <circle class="node-ring" cx="${x}" cy="${y}" r="${r + 6}" fill="none" stroke="var(--ac)" stroke-width="2" stroke-dasharray="4 4"></circle>
+          <circle class="node-core" cx="${x}" cy="${y}" r="${r}" fill="var(--surface)" stroke="var(--ac)" stroke-width="3"></circle>
+          <text class="node-initial" x="${x}" y="${y + 4.5}" text-anchor="middle">${escapeHtml(initialOf(agent.name))}</text>
+          <circle class="node-sync-badge" cx="${x - r + 5}" cy="${y - r + 5}" r="5" fill="var(--sync)" stroke="var(--surface-2)" stroke-width="2"></circle>
+          <text class="node-label" x="${x}" y="${y + r + 20}" text-anchor="middle">${escapeHtml(truncate(agent.name, 18))}</text>
+          <text class="node-sub" x="${x}" y="${y + r + 35}" text-anchor="middle">${escapeHtml(ad.label)}</text>
+        </g>`;
+    }
+
+    function renderGraph() {
+      const agents = getAgents();
+      const summaryEl = $("graph-summary");
+      if (summaryEl) {
+        const enabledCount = agents.filter(function (a) { return a.enabled; }).length;
+        const instantCount = agents.filter(function (a) { return a.enabled && (a.syncMode || "poll_15m") === "instant_webhook"; }).length;
+        summaryEl.textContent = `${faNum(agents.length)} ایجنت · ${faNum(enabledCount)} فعال · ${faNum(instantCount)} اتصال لحظه‌ای`;
+      }
+      if (selectedGraphId !== "hub" && !agents.some(function (a) { return a.id === selectedGraphId; })) {
+        selectedGraphId = "hub";
+      }
+
+      const stage = $("graph-stage");
+      if (stage) {
+        if (!agents.length) {
+          stage.innerHTML = `
+            <div class="empty-state" style="border:0;background:transparent">
+              ${ICONS.graph}
+              <strong>نقشه خالی است</strong>
+              <p>اولین ایجنت را اضافه کن تا روی نقشه به مرکز فرماندهی وصل شود.</p>
+              <button type="button" class="btn btn-primary btn-small" data-stage-act="add">+ افزودن ایجنت</button>
+            </div>`;
+        } else {
+          const compact = (typeof window !== "undefined" && window.innerWidth && window.innerWidth < 720);
+          const W = compact ? 440 : 840;
+          const H = compact ? 540 : 600;
+          const cx = W / 2;
+          const cy = compact ? 262 : 292;
+          const rx = compact ? 158 : 300;
+          const ry = compact ? 188 : 214;
+          const n = agents.length;
+          const nodes = [];
+          agents.forEach(function (agent, i) {
+            const angle = (-Math.PI / 2) + (i * 2 * Math.PI) / n;
+            const x = Math.round(cx + rx * Math.cos(angle));
+            const y = Math.round(cy + ry * Math.sin(angle));
+            nodes.push(graphNodeMarkup(agent, x, y, cx, cy));
+          });
+          const activeCount = agents.filter(function (a) { return a.enabled; }).length;
+          const hub = `
+            <g class="graph-node graph-hub${selectedGraphId === "hub" ? " is-selected" : ""}" data-hub="1" tabindex="0" role="button" aria-label="مرکز فرماندهی Agent Hub">
+              <circle class="node-halo" cx="${cx}" cy="${cy}" r="64" fill="var(--accent-soft)"></circle>
+              <circle class="node-ring" cx="${cx}" cy="${cy}" r="58" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 5"></circle>
+              <circle class="node-core" cx="${cx}" cy="${cy}" r="46" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5"></circle>
+              <text class="hub-count" x="${cx}" y="${cy - 2}" text-anchor="middle">${faNum(activeCount)}</text>
+              <text class="hub-caption" x="${cx}" y="${cy + 16}" text-anchor="middle">ایجنت فعال</text>
+              <text class="node-label" x="${cx}" y="${cy + 76}" text-anchor="middle">مرکز فرماندهی</text>
+            </g>`;
+          stage.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="نقشهٔ اتصال ایجنت‌ها به مرکز فرماندهی">${nodes.join("")}${hub}</svg>`;
+        }
+      }
+      renderGraphPanel();
+    }
+
+    function renderGraphPanel() {
+      const panel = $("graph-panel");
+      if (!panel) return;
+      const agents = getAgents();
+      const selectedAgent = selectedGraphId !== "hub" ? agents.find(function (a) { return a.id === selectedGraphId; }) : null;
+
+      if (selectedGraphId === "hub" || !selectedAgent) {
+        const activeCount = agents.filter(function (a) { return a.enabled; }).length;
+        const adapterCounts = {};
+        ADAPTER_ORDER.forEach(function (k) { adapterCounts[k] = 0; });
+        agents.forEach(function (a) { if (adapterCounts[a.adapter] !== undefined) adapterCounts[a.adapter]++; });
+        const adapterChips = ADAPTER_ORDER.filter(function (k) { return adapterCounts[k] > 0; }).map(function (k) {
+          return `<span class="role-chip ad-${k}"><span class="dot"></span>${escapeHtml(ADAPTERS[k].label)} · ${faNum(adapterCounts[k])}</span>`;
+        }).join("") || '<span class="sec-meta">هنوز آداپتوری ثبت نشده</span>';
+        const syncCounts = {};
+        SYNC_ORDER.forEach(function (k) { syncCounts[k] = 0; });
+        agents.forEach(function (a) { const k = SYNC_MODES[a.syncMode] ? a.syncMode : "poll_15m"; syncCounts[k]++; });
+        const syncChips = SYNC_ORDER.map(function (k) {
+          return `<span class="sync-chip ${SYNC_MODES[k].css}"><span class="dot"></span>${escapeHtml(SYNC_MODES[k].short)} · ${faNum(syncCounts[k])}</span>`;
+        }).join("");
+
+        panel.innerHTML = `
+          <div class="panel-head">
+            <span class="agent-avatar big" style="color:var(--accent);background:var(--accent-soft)">${ICONS.graph}</span>
+            <div>
+              <h3 class="panel-title">مرکز فرماندهی</h3>
+              <div class="panel-sub">Agent Hub v${APP_VERSION}</div>
+            </div>
+          </div>
+          <p class="agent-desc">هر ایجنت با یک خط به مرکز وصل است. رنگ گره‌ها نوع آداپتور و الگوی خط، سرعت همگام‌سازی را نشان می‌دهد؛ خط‌چین متحرک یعنی همگام‌سازی لحظه‌ای (Webhook).</p>
+          <div class="chips-wrap">
+            <span class="stat-pill"><strong>${faNum(agents.length)}</strong><span>کل ایجنت‌ها</span></span>
+            <span class="stat-pill"><strong>${faNum(activeCount)}</strong><span>فعال</span></span>
+            <span class="stat-pill"><strong>${faNum(agents.length - activeCount)}</strong><span>غیرفعال</span></span>
+          </div>
+          <div class="panel-block">
+            <div class="panel-section-title">توزیع آداپتورها</div>
+            <div class="chips-wrap">${adapterChips}</div>
+          </div>
+          <div class="panel-block">
+            <div class="panel-section-title">سرعت همگام‌سازی</div>
+            <div class="chips-wrap">${syncChips}</div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn-primary btn-small" data-panel-act="add-agent">+ افزودن ایجنت</button>
+            <button type="button" class="btn btn-secondary btn-small" data-panel-act="goto-cloud">رفتن به ابری من</button>
+          </div>
+        `;
+        return;
+      }
+
+      const ag = selectedAgent;
+      const ad = ADAPTERS[ag.adapter] || ADAPTERS.manual_prompt;
+      const sm = SYNC_MODES[ag.syncMode || "poll_15m"] || SYNC_MODES.poll_15m;
+      const guide = buildSetupGuide(ag);
+      const kwHtml = ag.keywords.length
+        ? ag.keywords.map(function (k) { return `<span class="kw-chip">${escapeHtml(k)}</span>`; }).join("")
+        : '<span class="kw-chip">بدون کلیدواژه</span>';
+      const stepsHtml = guide.steps.map(function (s, i) {
+        return `<div class="guide-step"><span class="guide-num">${faNum(i + 1)}</span><span>${escapeHtml(s)}</span></div>`;
+      }).join("");
+
+      panel.innerHTML = `
+        <div class="panel-head ad-${ag.adapter}">
+          <span class="agent-avatar big">${escapeHtml(initialOf(ag.name))}</span>
+          <div style="min-width:0;flex:1">
+            <h3 class="panel-title">${escapeHtml(ag.name)}</h3>
+            <div class="panel-sub">${ag.enabled ? "فعال" : "غیرفعال"}</div>
+          </div>
+          <button type="button" class="switch" dir="ltr" role="switch" aria-checked="${ag.enabled ? "true" : "false"}" data-panel-act="toggle" aria-label="فعال یا غیرفعال کردن ${escapeHtml(ag.name)}"><span></span></button>
+        </div>
+        <div class="chips-wrap">
+          <span class="role-chip"><span class="dot"></span>${escapeHtml(ad.label)}</span>
+          <span class="sync-chip ${sm.css}"><span class="dot"></span>${escapeHtml(sm.short)}</span>
+        </div>
+        ${ag.endpoint ? `<div class="panel-block"><div class="panel-section-title">نشانی / شناسه</div><pre class="code-box">${escapeHtml(ag.endpoint)}</pre></div>` : ""}
+        <div class="panel-block">
+          <div class="panel-section-title">کلیدواژه‌ها</div>
+          <div class="kw-row">${kwHtml}</div>
+        </div>
+        <div class="panel-block">
+          <div class="panel-section-title">راهنمای اتصال (۳ مرحله)</div>
+          <div class="guide-card ad-${ag.adapter}">
+            <h4 class="guide-title">${escapeHtml(guide.title)}</h4>
+            ${stepsHtml}
+          </div>
+        </div>
+        <div class="panel-block">
+          <div class="panel-section-title">پرامپت اتصال</div>
+          <pre class="code-box rtl" id="graph-prompt">${escapeHtml(guide.prompt)}</pre>
+          <div class="actions" style="margin-top:2px">
+            <button type="button" class="btn btn-primary btn-small" data-panel-act="copy-prompt">${ICONS.copy} کپی پرامپت اتصال</button>
+            <button type="button" class="btn btn-secondary btn-small" data-panel-act="edit">ویرایش ایجنت</button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ---------- wizard ---------- */
+    function buildWizardOptions() {
+      const adapterBox = $("adapter-options");
+      if (adapterBox) {
+        adapterBox.innerHTML = ADAPTER_ORDER.map(function (key) {
+          const ad = ADAPTERS[key];
+          return `<label class="option-card ad-${key}">
+            <input type="radio" name="agent-adapter" value="${key}" />
+            <span class="option-card-title"><span class="legend-dot"></span>${escapeHtml(ad.label)}</span>
+            <span class="option-card-desc">${escapeHtml(ad.desc)}</span>
+          </label>`;
+        }).join("");
+        adapterBox.addEventListener("change", function (e) {
+          if (e.target && e.target.name === "agent-adapter") {
+            syncOptionCards();
+            if (wizard.step === 3) renderWizardGuide();
+          }
+        });
+      }
+      const syncBox = $("sync-options");
+      if (syncBox) {
+        syncBox.innerHTML = SYNC_ORDER.map(function (key) {
+          const sm = SYNC_MODES[key];
+          return `<label class="option-card ${sm.css}">
+            <input type="radio" name="agent-sync" value="${key}" />
+            <span class="option-card-title"><span class="legend-dot"></span>${escapeHtml(sm.label)}</span>
+            <span class="option-card-desc">${escapeHtml(sm.desc)}</span>
+          </label>`;
+        }).join("");
+        syncBox.addEventListener("change", function (e) {
+          if (e.target && e.target.name === "agent-sync") {
+            syncOptionCards();
+            if (wizard.step === 3) renderWizardGuide();
+          }
+        });
+      }
+    }
+    function syncOptionCards() {
+      document.querySelectorAll("#agent-modal .option-card").forEach(function (card) {
+        const input = card.querySelector("input");
+        card.classList.toggle("is-checked", !!(input && input.checked));
+      });
+    }
+    function getRadio(name) {
+      const el = document.querySelector('#agent-modal input[name="' + name + '"]:checked');
+      return el ? el.value : "";
+    }
+    function setRadio(name, value) {
+      const inputs = Array.from(document.querySelectorAll('#agent-modal input[name="' + name + '"]'));
+      if (!inputs.length) return;
+      let found = inputs.find(function (i) { return i.value === value; });
+      if (!found) found = inputs[0];
+      inputs.forEach(function (i) { i.checked = (i === found); });
+    }
+    function readWizardDraft() {
+      const nameInput = $("ag-name");
+      const name = (nameInput && nameInput.value.trim()) || "ایجنت جدید";
+      const adapter = getRadio("agent-adapter") || "manual_prompt";
+      const syncMode = getRadio("agent-sync") || "poll_15m";
+      const endpointInput = $("ag-endpoint");
+      const keywordsInput = $("ag-keywords");
+      const endpoint = endpointInput ? endpointInput.value.trim() : "";
+      const keywords = keywordsInput
+        ? keywordsInput.value.split(/[,،]/).map(function (s) { return s.trim(); }).filter(Boolean)
+        : [];
+      return {
+        id: wizard.editingId || "preview",
+        name: name,
+        adapter: adapter,
+        syncMode: syncMode,
+        endpoint: endpoint,
+        keywords: keywords,
+        enabled: true
+      };
+    }
+    function renderWizardGuide() {
+      const box = $("wizard-guide");
+      if (!box) return;
+      const draft = readWizardDraft();
+      const ad = ADAPTERS[draft.adapter] || ADAPTERS.manual_prompt;
+      const sm = SYNC_MODES[draft.syncMode] || SYNC_MODES.poll_15m;
+      const guide = buildSetupGuide(draft);
+      box.className = "guide-card ad-" + draft.adapter;
+      const stepsHtml = guide.steps.map(function (s, i) {
+        return `<div class="guide-step"><span class="guide-num">${faNum(i + 1)}</span><span>${escapeHtml(s)}</span></div>`;
+      }).join("");
+      box.innerHTML = `
+        <div class="chips-wrap">
+          <span class="role-chip"><span class="dot"></span>${escapeHtml(ad.label)}</span>
+          <span class="sync-chip ${sm.css}"><span class="dot"></span>${escapeHtml(sm.short)}</span>
+        </div>
+        <h4 class="guide-title">${escapeHtml(guide.title)}</h4>
+        ${stepsHtml}
+        <pre class="code-box rtl" id="wiz-guide-prompt">${escapeHtml(guide.prompt)}</pre>
+        <div class="actions" style="margin-top:0">
+          <button type="button" class="btn btn-primary btn-small" data-wiz-act="copy-prompt">${ICONS.copy} کپی پرامپت اتصال</button>
+          <button type="button" class="btn btn-secondary btn-small" data-wiz-act="copy-json">کپی پروتکل نمونه</button>
+        </div>
+      `;
+    }
+    function renderWizardStep() {
+      document.querySelectorAll("#agent-modal .wiz-pane").forEach(function (pane) {
+        pane.classList.toggle("hidden", Number(pane.getAttribute("data-pane")) !== wizard.step);
+      });
+      document.querySelectorAll("#wizard-steps .step-dot").forEach(function (dot) {
+        const n = Number(dot.getAttribute("data-step"));
+        dot.classList.toggle("active", n === wizard.step);
+        dot.classList.toggle("done", n < wizard.step);
+        dot.setAttribute("aria-current", n === wizard.step ? "step" : "false");
+      });
+      const prevBtn = $("wiz-prev");
+      const nextBtn = $("wiz-next");
+      const saveBtn = $("wiz-save");
+      if (prevBtn) prevBtn.classList.toggle("hidden", wizard.step === 1);
+      if (nextBtn) nextBtn.classList.toggle("hidden", wizard.step === 3);
+      if (saveBtn) saveBtn.classList.toggle("hidden", wizard.step !== 3);
+      if (wizard.step === 3) renderWizardGuide();
+    }
+    function openWizard(agentId) {
+      wizard.editingId = agentId || null;
+      wizard.step = 1;
+      const agent = agentId ? getAgents().find(function (a) { return a.id === agentId; }) : null;
+      setText("agent-modal-title", agent ? "ویرایش ایجنت" : "افزودن ایجنت");
+      const saveBtn = $("wiz-save");
+      if (saveBtn) saveBtn.textContent = agent ? "ذخیره تغییرات" : "ذخیره ایجنت";
+      $("ag-name").value = agent ? agent.name : "";
+      $("ag-endpoint").value = agent ? agent.endpoint : "";
+      $("ag-keywords").value = agent ? agent.keywords.join("، ") : "";
+      setRadio("agent-adapter", agent ? agent.adapter : "muse_bridge");
+      setRadio("agent-sync", agent ? agent.syncMode : "poll_15m");
+      syncOptionCards();
+      renderWizardStep();
+      openModal("agent-modal");
+      setTimeout(function () {
+        if (wizard.step === 1 && $("ag-name") && typeof $("ag-name").focus === "function") $("ag-name").focus();
+      }, 30);
+    }
+    function goWizardNext() {
+      if (wizard.step === 1) {
+        const name = $("ag-name").value.trim();
+        if (!name) {
+          toast("نام ایجنت را بنویس");
+          $("ag-name").focus();
+          return;
+        }
+      }
+      if (wizard.step < 3) {
+        wizard.step++;
+        renderWizardStep();
+      }
+    }
+    function goWizardPrev() {
+      if (wizard.step > 1) {
+        wizard.step--;
+        renderWizardStep();
+      }
+    }
+    function saveWizard() {
+      const nameVal = $("ag-name").value.trim();
+      if (!nameVal) {
+        wizard.step = 1;
+        renderWizardStep();
+        toast("نام ایجنت را بنویس");
+        $("ag-name").focus();
+        return;
+      }
+      const draft = readWizardDraft();
       const all = getAgents();
-      const id = "ag-" + Date.now().toString(36);
-      const newAgent = { id, name, adapter, syncMode, endpoint, keywords, enabled: true };
-      all.push(newAgent);
+      let savedId = wizard.editingId;
+      if (wizard.editingId) {
+        const idx = all.findIndex(function (a) { return a.id === wizard.editingId; });
+        if (idx >= 0) {
+          all[idx] = Object.assign({}, all[idx], {
+            name: draft.name,
+            adapter: draft.adapter,
+            syncMode: draft.syncMode,
+            endpoint: draft.endpoint,
+            keywords: draft.keywords
+          });
+        }
+        toast("تغییرات ایجنت ذخیره شد");
+      } else {
+        savedId = "ag-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        all.push({
+          id: savedId,
+          name: draft.name,
+          adapter: draft.adapter,
+          syncMode: draft.syncMode,
+          endpoint: draft.endpoint,
+          keywords: draft.keywords,
+          enabled: true
+        });
+        toast("ایجنت و پروتکل مخصوصش اضافه شد");
+      }
       saveAgents(all);
-      previewAgentId = id;
-      e.target.reset();
-      document.getElementById("add-form").classList.add("hidden");
-      renderAgents();
-      renderManualChips();
-      toast("ایجنت و پروتکل مخصوصش اضافه شد");
-    };
+      if (savedId) selectedGraphId = savedId;
+      closeModal("agent-modal");
+      renderAll();
+    }
 
-    document.getElementById("btn-dispatch").onclick = () => {
-      const inp = document.getElementById("prompt-input");
+    /* ---------- agent detail modal ---------- */
+    function openAgentDetail(agentId) {
+      const ag = getAgents().find(function (a) { return a.id === agentId; });
+      if (!ag) { toast("ایجنت پیدا نشد"); return; }
+      detailAgentId = agentId;
+      const ad = ADAPTERS[ag.adapter] || ADAPTERS.manual_prompt;
+      const sm = SYNC_MODES[ag.syncMode || "poll_15m"] || SYNC_MODES.poll_15m;
+      const guide = buildSetupGuide(ag);
+      const sample = buildSampleProtocol(ag);
+      const stepsHtml = guide.steps.map(function (s, i) {
+        return `<div class="guide-step"><span class="guide-num">${faNum(i + 1)}</span><span>${escapeHtml(s)}</span></div>`;
+      }).join("");
+      const body = $("agent-detail-body");
+      if (!body) return;
+      body.className = "detail-body ad-" + ag.adapter;
+      body.innerHTML = `
+        <div class="detail-head">
+          <span class="agent-avatar big">${escapeHtml(initialOf(ag.name))}</span>
+          <div style="min-width:0;flex:1">
+            <h3 class="panel-title">${escapeHtml(ag.name)}</h3>
+            <div class="chips-wrap" style="margin-top:5px">
+              <span class="role-chip"><span class="dot"></span>${escapeHtml(ad.label)}</span>
+              <span class="sync-chip ${sm.css}"><span class="dot"></span>${escapeHtml(sm.short)}</span>
+              <span class="sec-meta">${ag.enabled ? "فعال" : "غیرفعال"}</span>
+            </div>
+          </div>
+        </div>
+        <div class="guide-card">
+          <h4 class="guide-title">${escapeHtml(guide.title)}</h4>
+          ${stepsHtml}
+          <pre class="code-box rtl">${escapeHtml(guide.prompt)}</pre>
+          <div class="actions" style="margin-top:0">
+            <button type="button" class="btn btn-primary btn-small" data-detail-act="copy-prompt">${ICONS.copy} کپی پرامپت اتصال</button>
+          </div>
+        </div>
+        <div class="panel-block">
+          <div class="panel-section-title">پیش‌نمایش پروتکل پویا</div>
+          <pre class="code-box">${escapeHtml(JSON.stringify(sample, null, 2))}</pre>
+          <div class="actions" style="margin-top:2px">
+            <button type="button" class="btn btn-secondary btn-small" data-detail-act="copy-protocol">${ICONS.copy} کپی پروتکل نمونه</button>
+            <button type="button" class="btn btn-secondary btn-small" data-detail-act="dl-protocol">${ICONS.download} دانلود نمونه</button>
+            <button type="button" class="btn btn-secondary btn-small" data-detail-act="edit">ویرایش ایجنت</button>
+          </div>
+        </div>
+      `;
+      openModal("agent-detail-modal");
+    }
+
+    /* ---------- cloud sync ---------- */
+    function getCloudConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE.cloud);
+        if (raw) {
+          const c = JSON.parse(raw);
+          if (c && typeof c === "object") {
+            return {
+              url: typeof c.url === "string" ? c.url.trim() : "",
+              token: typeof c.token === "string" ? c.token.trim() : ""
+            };
+          }
+        }
+      } catch (_) {}
+      return { url: "", token: "" };
+    }
+    function saveCloudConfig(url, token) {
+      try {
+        localStorage.setItem(STORAGE.cloud, JSON.stringify({ url: String(url || "").trim(), token: String(token || "").trim() }));
+      } catch (_) {}
+    }
+    function getCloudMeta() {
+      try {
+        const raw = localStorage.getItem(STORAGE.cloudMeta);
+        if (raw) {
+          const m = JSON.parse(raw);
+          if (m && typeof m === "object") return m;
+        }
+      } catch (_) {}
+      return {};
+    }
+    function updateCloudMeta(patch) {
+      const m = Object.assign(getCloudMeta(), patch || {});
+      try { localStorage.setItem(STORAGE.cloudMeta, JSON.stringify(m)); } catch (_) {}
+      renderCloudSummary();
+    }
+    function normalizeWorkerUrl(raw) {
+      let u = String(raw || "").trim().replace(/\/+$/, "");
+      if (!u) return "";
+      if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+      return u;
+    }
+    function syncCloudInputsToStorage() {
+      const urlEl = $("cloud-url");
+      const tokenEl = $("cloud-token");
+      if (!urlEl || !tokenEl) return;
+      const prev = getCloudConfig();
+      const nextUrl = urlEl.value.trim();
+      const nextToken = tokenEl.value.trim();
+      if (prev.url !== nextUrl || prev.token !== nextToken) {
+        saveCloudConfig(nextUrl, nextToken);
+        const meta = getCloudMeta();
+        if (meta.lastStatus) updateCloudMeta({ lastStatus: null });
+        else renderCloudSummary();
+      }
+    }
+    function renderCloudSummary() {
+      const cfg = getCloudConfig();
+      const meta = getCloudMeta();
+      const badge = $("cloud-status-badge");
+      const label = badge ? badge.querySelector("[data-cloud-label]") : null;
+      let stateClass = "";
+      let stateText = "تنظیم‌نشده";
+      if (normalizeWorkerUrl(cfg.url)) {
+        if (!cfg.token) { stateClass = "is-ready"; stateText = "بدون توکن"; }
+        else if (meta.lastStatus === "ok") { stateClass = "is-ok"; stateText = "متصل"; }
+        else if (meta.lastStatus === "error") { stateClass = "is-error"; stateText = "خطا در اتصال"; }
+        else { stateClass = "is-ready"; stateText = "آمادهٔ تست"; }
+      }
+      if (badge) {
+        badge.classList.remove("is-ok", "is-error", "is-ready");
+        if (stateClass) badge.classList.add(stateClass);
+        if (label) label.textContent = stateText;
+      }
+      document.querySelectorAll("[data-cloud-dot]").forEach(function (dot) {
+        dot.classList.remove("is-ok", "is-error", "is-ready");
+        if (stateClass) dot.classList.add(stateClass);
+      });
+      const metaEl = $("cloud-meta");
+      if (metaEl) {
+        metaEl.innerHTML = `<span>آخرین تست: ${escapeHtml(formatDateTime(meta.lastTestAt))}</span><span>آخرین ارسال: ${escapeHtml(formatDateTime(meta.lastPushAt))}</span><span>آخرین دریافت: ${escapeHtml(formatDateTime(meta.lastPullAt))}</span>`;
+      }
+      const sumEl = $("cloud-local-summary");
+      if (sumEl) {
+        const agents = getAgents();
+        const tasks = getTasks();
+        const doneSubs = tasks.reduce(function (acc, t) { return acc + t.subtasks.filter(function (s) { return s.done; }).length; }, 0);
+        const allSubs = tasks.reduce(function (acc, t) { return acc + t.subtasks.length; }, 0);
+        sumEl.innerHTML = `
+          <span class="stat-pill"><strong>${faNum(agents.length)}</strong><span>ایجنت</span></span>
+          <span class="stat-pill"><strong>${faNum(tasks.length)}</strong><span>تسک</span></span>
+          <span class="stat-pill"><strong>${faNum(doneSubs)}/${faNum(allSubs)}</strong><span>زیرتسک انجام‌شده</span></span>
+        `;
+      }
+    }
+    function buildCloudState() {
+      return {
+        app: "agent-hub",
+        version: APP_VERSION,
+        schema: 1,
+        exported_at: new Date().toISOString(),
+        agents: getAgents(),
+        tasks: getTasks(),
+        settings: {
+          theme: getStoredTheme()
+        }
+      };
+    }
+    function mergeCloudState(cloud) {
+      if (!cloud || typeof cloud !== "object" || Array.isArray(cloud) || (!Array.isArray(cloud.agents) && !Array.isArray(cloud.tasks))) {
+        throw new Error("ساختار دادهٔ ابر معتبر نیست.");
+      }
+      let hasLocalAgentsKey = true;
+      try { hasLocalAgentsKey = localStorage.getItem(STORAGE.agents) !== null; } catch (_) { hasLocalAgentsKey = true; }
+      const localAgents = hasLocalAgentsKey ? getAgents() : [];
+      const agentMap = new Map();
+      localAgents.forEach(function (a) { agentMap.set(a.id, a); });
+      let newAgents = 0;
+      (Array.isArray(cloud.agents) ? cloud.agents : []).forEach(function (raw) {
+        if (!raw || typeof raw !== "object" || !raw.id || !raw.name) return;
+        const a = normalizeAgent(raw);
+        if (!agentMap.has(a.id)) newAgents++;
+        agentMap.set(a.id, a);
+      });
+      const taskMap = new Map();
+      getTasks().forEach(function (t) { taskMap.set(t.id, t); });
+      let newTasks = 0;
+      (Array.isArray(cloud.tasks) ? cloud.tasks : []).forEach(function (raw) {
+        if (!raw || typeof raw !== "object" || !raw.id) return;
+        const t = normalizeTask(raw);
+        if (!taskMap.has(t.id)) {
+          newTasks++;
+          taskMap.set(t.id, t);
+        } else {
+          const local = taskMap.get(t.id);
+          if (String(t.updatedAt || t.createdAt || "") > String(local.updatedAt || local.createdAt || "")) {
+            taskMap.set(t.id, t);
+          }
+        }
+      });
+      const agents = Array.from(agentMap.values());
+      const tasks = Array.from(taskMap.values()).sort(function (a, b) {
+        return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+      });
+      return { agents: agents, tasks: tasks, stats: { newAgents: newAgents, newTasks: newTasks } };
+    }
+    async function readJsonSafe(res) {
+      try { return await res.json(); } catch (_) { return null; }
+    }
+    function friendlyCloudError(err) {
+      const msg = String((err && err.message) || err || "خطای ناشناخته");
+      if (err && err.name === "AbortError") return "زمان اتصال به پایان رسید؛ دوباره تلاش کن.";
+      if (/Failed to fetch|NetworkError|Load failed|fetch failed|ENOTFOUND|ECONNREFUSED|Network request failed/i.test(msg)) {
+        return "به Worker وصل نشدیم؛ نشانی Worker و اتصال اینترنت را بررسی کن.";
+      }
+      return msg;
+    }
+    function setCloudResult(kind, text) {
+      const box = $("cloud-result");
+      const txt = $("cloud-result-text");
+      if (box) {
+        box.classList.remove("is-ok", "is-error", "is-pending", "is-info");
+        if (kind) box.classList.add("is-" + kind);
+      }
+      if (txt) txt.textContent = text;
+    }
+    function setCloudBusy(busy) {
+      cloudBusy = !!busy;
+      ["btn-cloud-test", "btn-cloud-push", "btn-cloud-pull"].forEach(function (id) {
+        const b = $(id);
+        if (b) b.disabled = !!busy;
+      });
+    }
+    async function cloudFetch(path, opts) {
+      opts = opts || {};
+      const cfg = getCloudConfig();
+      const base = normalizeWorkerUrl(cfg.url);
+      if (!base) throw new Error("اول نشانی Worker را وارد کن.");
+      if (opts.auth !== false && !cfg.token) throw new Error("اول توکن Bearer (SYNC_TOKEN) را وارد کن.");
+      const headers = Object.assign({ "Accept": "application/json" }, opts.headers || {});
+      if (opts.auth !== false) headers["Authorization"] = "Bearer " + cfg.token;
+      let controller = null;
+      let timer = null;
+      if (typeof AbortController !== "undefined") {
+        controller = new AbortController();
+        timer = setTimeout(function () { controller.abort(); }, opts.timeout || 12000);
+      }
+      const fetchOpts = {
+        method: opts.method || "GET",
+        headers: headers,
+        body: opts.body,
+        cache: "no-store"
+      };
+      if (controller) fetchOpts.signal = controller.signal;
+      try {
+        return await fetch(base + path, fetchOpts);
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+    function cloudStateSummary(state) {
+      const a = state && Array.isArray(state.agents) ? state.agents.length : 0;
+      const t = state && Array.isArray(state.tasks) ? state.tasks.length : 0;
+      return `${faNum(a)} ایجنت و ${faNum(t)} تسک`;
+    }
+    async function testCloudConnection() {
+      if (cloudBusy) return;
+      const cfg = getCloudConfig();
+      if (!normalizeWorkerUrl(cfg.url)) {
+        setCloudResult("error", "اول نشانی Worker را وارد کن.");
+        toast("نشانی Worker خالی است");
+        return;
+      }
+      setCloudBusy(true);
+      setCloudResult("pending", "در حال تست اتصال به Worker...");
+      const t0 = nowMs();
+      try {
+        const res = await cloudFetch("/health", { auth: false, timeout: 10000 });
+        const data = await readJsonSafe(res);
+        if (!res.ok || !data || data.ok !== true) throw new Error(`پاسخ سلامت نامعتبر بود (کد ${res.status})`);
+        const ms = Math.round(nowMs() - t0);
+        let message = `Worker در دسترس است · ${data.service || "agent-hub-sync"} v${data.version || "?"} · ${faNum(ms)} میلی‌ثانیه`;
+        if (!cfg.token) {
+          message += " — برای تأیید توکن، آن را وارد کن.";
+          updateCloudMeta({ lastTestAt: new Date().toISOString(), lastStatus: null });
+          setCloudResult("info", message);
+          return;
+        }
+        const authRes = await cloudFetch("/state", { timeout: 10000 });
+        if (authRes.status === 401) throw new Error("توکن نامعتبر است (۴۰۱). مقدار SYNC_TOKEN را دوباره بررسی کن.");
+        if (authRes.status === 404) {
+          updateCloudMeta({ lastTestAt: new Date().toISOString(), lastStatus: "ok" });
+          setCloudResult("ok", message + " · توکن تأیید شد · هنوز نسخه‌ای در ابر ذخیره نشده است.");
+          return;
+        }
+        if (!authRes.ok) {
+          const errData = await readJsonSafe(authRes);
+          throw new Error((errData && errData.error) ? `خطای سرور: ${errData.error}` : `پاسخ نامنتظره از سرور (${authRes.status})`);
+        }
+        const state = await readJsonSafe(authRes);
+        message += ` · توکن تأیید شد · ابر دارای ${cloudStateSummary(state)} است`;
+        if (state && state.updated_at) message += ` (آخرین به‌روزرسانی: ${formatDateTime(state.updated_at)})`;
+        updateCloudMeta({ lastTestAt: new Date().toISOString(), lastStatus: "ok" });
+        setCloudResult("ok", message + ".");
+      } catch (err) {
+        updateCloudMeta({ lastTestAt: new Date().toISOString(), lastStatus: "error" });
+        setCloudResult("error", "اتصال ناموفق: " + friendlyCloudError(err));
+      } finally {
+        setCloudBusy(false);
+      }
+    }
+    async function cloudPush() {
+      if (cloudBusy) return;
+      const cfg = getCloudConfig();
+      if (!normalizeWorkerUrl(cfg.url)) { setCloudResult("error", "اول نشانی Worker را وارد کن."); toast("نشانی Worker خالی است"); return; }
+      if (!cfg.token) { setCloudResult("error", "اول توکن Bearer را وارد کن."); toast("توکن Bearer خالی است"); return; }
+      setCloudBusy(true);
+      setCloudResult("pending", "در حال ارسال به ابر...");
+      try {
+        const payload = buildCloudState();
+        const body = JSON.stringify(payload);
+        const res = await cloudFetch("/state", { method: "PUT", headers: { "Content-Type": "application/json" }, body: body, timeout: 15000 });
+        const data = await readJsonSafe(res);
+        if (!res.ok) {
+          if (res.status === 401) throw new Error("توکن نامعتبر است (۴۰۱).");
+          if (res.status === 413) throw new Error("حجم داده بیش از حد مجاز سرور است (حداکثر ۵۱۲ کیلوبایت).");
+          throw new Error((data && data.error) ? `خطای سرور: ${data.error}` : `خطای سرور (${res.status})`);
+        }
+        updateCloudMeta({ lastPushAt: new Date().toISOString(), lastStatus: "ok" });
+        setCloudResult("ok", `به ابر ارسال شد · ${cloudStateSummary(payload)}${data && data.updated_at ? " · زمان سرور: " + formatDateTime(data.updated_at) : ""}.`);
+        toast("همگام‌سازی ابری انجام شد");
+      } catch (err) {
+        updateCloudMeta({ lastStatus: "error" });
+        setCloudResult("error", "ارسال ناموفق: " + friendlyCloudError(err));
+        toast("ارسال به ابر ناموفق بود");
+      } finally {
+        setCloudBusy(false);
+      }
+    }
+    async function cloudPull() {
+      if (cloudBusy) return;
+      const cfg = getCloudConfig();
+      if (!normalizeWorkerUrl(cfg.url) || !cfg.token) {
+        setCloudResult("error", "نشانی Worker و توکن Bearer را وارد کن.");
+        toast("تنظیمات ابر کامل نیست");
+        return;
+      }
+      setCloudBusy(true);
+      setCloudResult("pending", "در حال دریافت از ابر...");
+      try {
+        const res = await cloudFetch("/state", { timeout: 12000 });
+        if (res.status === 401) throw new Error("توکن نامعتبر است (۴۰۱).");
+        if (res.status === 404) {
+          setCloudResult("info", "هنوز نسخه‌ای در ابر ذخیره نشده است؛ اول «ارسال به ابر (Push)» را بزن.");
+          return;
+        }
+        if (!res.ok) {
+          const errData = await readJsonSafe(res);
+          throw new Error((errData && errData.error) ? `خطای سرور: ${errData.error}` : `خطای سرور (${res.status})`);
+        }
+        const cloudState = await readJsonSafe(res);
+        if (!cloudState || typeof cloudState !== "object" || Array.isArray(cloudState)) throw new Error("ساختار دادهٔ ابر معتبر نیست.");
+        const cAgents = Array.isArray(cloudState.agents) ? cloudState.agents.length : 0;
+        const cTasks = Array.isArray(cloudState.tasks) ? cloudState.tasks.length : 0;
+        const ok = await confirmAction(
+          "دریافت از ابر",
+          `در ابر ${faNum(cAgents)} ایجنت و ${faNum(cTasks)} تسک موجود است${cloudState.updated_at ? " (آخرین به‌روزرسانی: " + formatDateTime(cloudState.updated_at) + ")" : ""}. با تأیید، داده‌های ابر با داده‌های محلی ادغام می‌شوند و موارد محلیِ بدون همتا حفظ می‌شوند.`,
+          "ادغام و بازیابی",
+          false
+        );
+        if (!ok) { setCloudResult("info", "دریافت از ابر لغو شد."); return; }
+        setCloudResult("pending", "در حال ادغام داده‌ها...");
+        const merged = mergeCloudState(cloudState);
+        saveAgents(merged.agents);
+        saveTasks(merged.tasks);
+        if (cloudState.settings && (cloudState.settings.theme === "light" || cloudState.settings.theme === "dark")) {
+          applyTheme(cloudState.settings.theme, true);
+        }
+        updateCloudMeta({ lastPullAt: new Date().toISOString(), lastStatus: "ok" });
+        renderAll();
+        setCloudResult("ok", `دریافت شد · ${cloudStateSummary({ agents: merged.agents, tasks: merged.tasks })} پس از ادغام (${faNum(merged.stats.newAgents)} ایجنت جدید، ${faNum(merged.stats.newTasks)} تسک جدید).`);
+        toast("داده‌های ابر بازیابی و ادغام شد");
+      } catch (err) {
+        updateCloudMeta({ lastStatus: "error" });
+        setCloudResult("error", "دریافت ناموفق: " + friendlyCloudError(err));
+        toast("دریافت از ابر ناموفق بود");
+      } finally {
+        setCloudBusy(false);
+      }
+    }
+
+    /* ---------- navigation ---------- */
+    function setTab(tab) {
+      const tabs = ["dispatch", "graph", "agents", "cloud"];
+      if (tabs.indexOf(tab) === -1) tab = "dispatch";
+      activeTab = tab;
+      document.querySelectorAll(".view").forEach(function (v) {
+        v.classList.toggle("hidden", v.id !== "view-" + tab);
+      });
+      document.querySelectorAll("[data-tab-btn]").forEach(function (b) {
+        const on = b.getAttribute("data-tab-btn") === tab;
+        b.classList.toggle("active", on);
+        if (on) b.setAttribute("aria-current", "page");
+        else b.removeAttribute("aria-current");
+      });
+      try { localStorage.setItem(STORAGE.tab, tab); } catch (_) {}
+      if (tab === "dispatch") renderTasks();
+      if (tab === "graph") renderGraph();
+      if (tab === "agents") renderAgents();
+      if (tab === "cloud") renderCloudSummary();
+    }
+    function renderAll() {
+      renderStats();
+      renderManualChips();
+      renderTasks();
+      renderAgents();
+      renderGraph();
+      renderCloudSummary();
+    }
+
+    /* ---------- routing & dispatch ---------- */
+    function routeAgents(text) {
+      const active = getAgents().filter(function (a) { return a.enabled; });
+      if (mode === "manual") {
+        return active.filter(function (a) { return manualSet.has(a.id); });
+      }
+      const low = String(text || "").toLowerCase();
+      const matched = active.filter(function (a) {
+        return a.keywords.some(function (kw) { return kw && low.indexOf(kw.toLowerCase()) !== -1; });
+      });
+      return matched.length ? matched : active.slice(0, 3);
+    }
+    function dispatchTask() {
+      const inp = $("prompt-input");
+      if (!inp) return;
       const text = inp.value.trim();
-      if (!text) { toast("اول درخواستت را بنویس"); return; }
+      if (!text) { toast("اول درخواستت را بنویس"); inp.focus(); return; }
       const chosen = routeAgents(text);
-      if (!chosen.length) { toast("حداقل یک ایجنت فعال انتخاب کن"); return; }
+      if (!chosen.length) {
+        toast(mode === "manual" ? "حداقل یک ایجنت فعال انتخاب کن" : "هیچ ایجنت فعالی وجود ندارد؛ از بخش «ایجنت‌ها» اضافه کن");
+        return;
+      }
       const now = new Date();
+      const iso = now.toISOString();
       const task = {
-        id: "t-" + now.getTime().toString(36),
+        id: "t-" + now.getTime().toString(36) + Math.random().toString(36).slice(2, 4),
         title: text,
-        createdAt: now.toISOString(),
-        subtasks: chosen.map((ag, i) => ({
-          id: "s" + (i + 1),
-          agentId: ag.id,
-          agentName: ag.name,
-          adapter: ag.adapter,
-          label: text,
-          done: false
-        }))
+        createdAt: iso,
+        updatedAt: iso,
+        subtasks: chosen.map(function (ag, i) {
+          return {
+            id: "s" + (i + 1),
+            agentId: ag.id,
+            agentName: ag.name,
+            adapter: ag.adapter,
+            syncMode: ag.syncMode || "poll_15m",
+            endpoint: ag.endpoint || "",
+            label: text,
+            status: "queued",
+            done: false,
+            createdAt: iso,
+            updatedAt: iso
+          };
+        })
       };
       const all = getTasks();
       all.unshift(task);
       saveTasks(all);
       inp.value = "";
-      renderTasks();
-      toast(`تسک بین ${chosen.length} ایجنت پخش و پروتکل ساخته شد`);
-    };
+      if (filter !== "all") {
+        filter = "all";
+        document.querySelectorAll(".tab[data-filter]").forEach(function (x) {
+          x.setAttribute("aria-selected", x.getAttribute("data-filter") === "all" ? "true" : "false");
+        });
+      }
+      renderAll();
+      toast(`تسک بین ${faNum(chosen.length)} ایجنت پخش و پروتکل ساخته شد`);
+    }
 
-    document.getElementById("btn-export-all").onclick = () => {
-      downloadJson("agent-hub-tasks.json", { exported_at: new Date().toISOString(), tasks: getTasks() });
-      toast("خروجی کل تسک‌ها دانلود شد");
-    };
-    document.getElementById("btn-export-agents").onclick = () => {
-      downloadJson("agent-hub-registry.json", { exported_at: new Date().toISOString(), agents: getAgents() });
-      toast("لیست ایجنت‌ها دانلود شد");
-    };
-    document.getElementById("import-agents").onchange = (e) => {
-      const file = e.target.files[0];
+    /* ---------- event handlers: task list ---------- */
+    function handleTaskListClick(e) {
+      const btn = closestAct(e);
+      if (!btn) return;
+      const taskEl = btn.closest("[data-task-id]");
+      if (!taskEl) return;
+      const taskId = taskEl.getAttribute("data-task-id");
+      const subEl = btn.closest("[data-sub-id]");
+      const subId = subEl ? subEl.getAttribute("data-sub-id") : null;
+      const act = btn.getAttribute("data-act");
+
+      if (act === "toggle-detail" && subEl && subId) {
+        const key = taskId + ":" + subId;
+        const drawer = subEl.querySelector(".subtask-drawer");
+        if (openDrawers.has(key)) openDrawers.delete(key); else openDrawers.add(key);
+        const open = openDrawers.has(key);
+        if (drawer) drawer.classList.toggle("hidden", !open);
+        subEl.classList.toggle("is-open", open);
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        return;
+      }
+
+      if (act === "del-task") {
+        confirmAction("حذف تسک", "این تسک و همهٔ زیرتسک‌هایش حذف می‌شوند. مطمئنی؟", "حذف تسک").then(function (ok) {
+          if (!ok) return;
+          saveTasks(getTasks().filter(function (t) { return t.id !== taskId; }));
+          renderAll();
+          toast("تسک حذف شد");
+        });
+        return;
+      }
+
+      if (!subId) return;
+
+      const all = getTasks();
+      const task = all.find(function (t) { return t.id === taskId; });
+      if (!task) return;
+      const sub = task.subtasks.find(function (s) { return s.id === subId; });
+      if (!sub) return;
+      const stamp = new Date().toISOString();
+
+      if (act === "complete") {
+        sub.status = sub.status === "done" ? "queued" : "done";
+        sub.done = sub.status === "done";
+        sub.updatedAt = stamp;
+        task.updatedAt = stamp;
+        saveTasks(all);
+        renderAll();
+        toast(sub.status === "done" ? "زیرتسک تکمیل شد" : "زیرتسک به صف بازگشت");
+        return;
+      }
+      if (act === "retry") {
+        sub.status = "running";
+        sub.done = false;
+        sub.updatedAt = stamp;
+        task.updatedAt = stamp;
+        saveTasks(all);
+        renderAll();
+        toast("اجرای زیرتسک آغاز شد");
+        return;
+      }
+      if (act === "del-sub") {
+        task.subtasks = task.subtasks.filter(function (s) { return s.id !== subId; });
+        task.updatedAt = stamp;
+        openDrawers.delete(taskId + ":" + subId);
+        let removedTask = false;
+        if (!task.subtasks.length) {
+          removedTask = true;
+          saveTasks(all.filter(function (t) { return t.id !== taskId; }));
+        } else {
+          saveTasks(all);
+        }
+        renderAll();
+        toast(removedTask ? "زیرتسک و تسک خالی حذف شد" : "زیرتسک حذف شد");
+        return;
+      }
+      if (act === "copy-protocol") {
+        const payload = buildPayload(task, sub, getAgents());
+        copyWithToast(JSON.stringify(payload, null, 2), "پروتکل زیرتسک کپی شد");
+        return;
+      }
+      if (act === "dl") {
+        const payload = buildPayload(task, sub, getAgents());
+        downloadJson(task.id + "-" + (sub.agentId || "agent") + ".json", payload);
+        toast("بستهٔ پروتکل دانلود شد");
+        return;
+      }
+    }
+
+    /* ---------- event handlers: agent list ---------- */
+    function handleAgentListClick(e) {
+      const btn = closestAct(e);
+      if (!btn) return;
+      const act = btn.getAttribute("data-act");
+      if (act === "add") { openWizard(null); return; }
+      const card = btn.closest("[data-agent-id]");
+      if (!card) return;
+      const agentId = card.getAttribute("data-agent-id");
+      const agents = getAgents();
+      const agent = agents.find(function (a) { return a.id === agentId; });
+      if (!agent) return;
+
+      if (act === "guide" || act === "protocol") {
+        openAgentDetail(agentId);
+        return;
+      }
+      if (act === "edit") {
+        openWizard(agentId);
+        return;
+      }
+      if (act === "toggle") {
+        const target = agents.find(function (a) { return a.id === agentId; });
+        if (target) target.enabled = !target.enabled;
+        saveAgents(agents);
+        renderAll();
+        toast(target && target.enabled ? "ایجنت فعال شد" : "ایجنت غیرفعال شد");
+        return;
+      }
+      if (act === "del") {
+        confirmAction("حذف ایجنت", `ایجنت «${agent.name}» حذف شود؟ تسک‌های قبلی دست‌نخورده می‌مانند.`, "حذف ایجنت").then(function (ok) {
+          if (!ok) return;
+          saveAgents(getAgents().filter(function (a) { return a.id !== agentId; }));
+          manualSet.delete(agentId);
+          if (selectedGraphId === agentId) selectedGraphId = "hub";
+          renderAll();
+          toast("ایجنت حذف شد");
+        });
+      }
+    }
+
+    /* ---------- event handlers: graph ---------- */
+    function selectGraphNode(id) {
+      selectedGraphId = id;
+      renderGraph();
+    }
+    function handleGraphStageClick(e) {
+      let t = e.target;
+      if (t && t.nodeType !== 1) t = t.parentElement;
+      if (!t || typeof t.closest !== "function") return;
+      const stageBtn = t.closest("[data-stage-act]");
+      if (stageBtn && stageBtn.getAttribute("data-stage-act") === "add") { openWizard(null); return; }
+      const node = t.closest("[data-agent-id], [data-hub]");
+      if (!node) return;
+      if (node.hasAttribute("data-hub")) selectGraphNode("hub");
+      else selectGraphNode(node.getAttribute("data-agent-id"));
+    }
+    function handleGraphStageKeydown(e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      let t = e.target;
+      if (t && t.nodeType !== 1) t = t.parentElement;
+      if (!t || typeof t.closest !== "function") return;
+      const node = t.closest("[data-agent-id], [data-hub]");
+      if (!node) return;
+      e.preventDefault();
+      if (node.hasAttribute("data-hub")) selectGraphNode("hub");
+      else selectGraphNode(node.getAttribute("data-agent-id"));
+    }
+    function handleGraphPanelClick(e) {
+      let t = e.target;
+      if (t && t.nodeType !== 1) t = t.parentElement;
+      if (!t || typeof t.closest !== "function") return;
+      const btn = t.closest("[data-panel-act]");
+      if (!btn) return;
+      const act = btn.getAttribute("data-panel-act");
+      if (act === "add-agent") { openWizard(null); return; }
+      if (act === "goto-cloud") { setTab("cloud"); return; }
+      if (selectedGraphId === "hub") return;
+      const agents = getAgents();
+      const agent = agents.find(function (a) { return a.id === selectedGraphId; });
+      if (!agent) return;
+      if (act === "toggle") {
+        agent.enabled = !agent.enabled;
+        saveAgents(agents);
+        renderAll();
+        toast(agent.enabled ? "ایجنت فعال شد" : "ایجنت غیرفعال شد");
+        return;
+      }
+      if (act === "edit") {
+        openWizard(agent.id);
+        return;
+      }
+      if (act === "copy-prompt") {
+        copyWithToast(buildSetupGuide(agent).prompt, "پرامپت اتصال کپی شد");
+      }
+    }
+
+    /* ---------- event handlers: wizard & detail ---------- */
+    function handleWizardGuideClick(e) {
+      let t = e.target;
+      if (t && t.nodeType !== 1) t = t.parentElement;
+      if (!t || typeof t.closest !== "function") return;
+      const btn = t.closest("[data-wiz-act]");
+      if (!btn) return;
+      const act = btn.getAttribute("data-wiz-act");
+      const draft = readWizardDraft();
+      if (act === "copy-prompt") {
+        copyWithToast(buildSetupGuide(draft).prompt, "پرامپت اتصال کپی شد");
+      } else if (act === "copy-json") {
+        copyWithToast(JSON.stringify(buildSampleProtocol(draft), null, 2), "پروتکل نمونه کپی شد");
+      }
+    }
+    function handleDetailClick(e) {
+      let t = e.target;
+      if (t && t.nodeType !== 1) t = t.parentElement;
+      if (!t || typeof t.closest !== "function") return;
+      const btn = t.closest("[data-detail-act]");
+      if (!btn) return;
+      const act = btn.getAttribute("data-detail-act");
+      const ag = getAgents().find(function (a) { return a.id === detailAgentId; });
+      if (!ag) return;
+      if (act === "copy-prompt") copyWithToast(buildSetupGuide(ag).prompt, "پرامپت اتصال کپی شد");
+      else if (act === "copy-protocol") copyWithToast(JSON.stringify(buildSampleProtocol(ag), null, 2), "پروتکل نمونه کپی شد");
+      else if (act === "dl-protocol") { downloadJson("protocol-" + ag.id + ".json", buildSampleProtocol(ag)); toast("پروتکل نمونه دانلود شد"); }
+      else if (act === "edit") { closeModal("agent-detail-modal"); openWizard(ag.id); }
+    }
+
+    /* ---------- event handlers: cloud ---------- */
+    function handleImportAgentsFile(e) {
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = function () {
         try {
           const data = JSON.parse(String(reader.result));
           const list = Array.isArray(data) ? data : data.agents;
           if (!Array.isArray(list)) throw new Error("invalid");
-          saveAgents(list);
-          renderAgents();
-          renderManualChips();
+          const normalized = list.map(normalizeAgent).filter(function (a) { return a && a.name; });
+          saveAgents(normalized);
+          renderAll();
           toast("لیست ایجنت‌ها با موفقیت وارد شد");
         } catch (_) {
           toast("فایل JSON معتبر نبود");
         }
       };
       reader.readAsText(file);
-    };
+      e.target.value = "";
+    }
+    function handleImportBackupFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        try {
+          const data = JSON.parse(String(reader.result));
+          const hasAgents = data && Array.isArray(data.agents);
+          const hasTasks = data && Array.isArray(data.tasks);
+          if (!hasAgents && !hasTasks) throw new Error("invalid");
+          confirmAction(
+            "بازیابی از فایل پشتیبان",
+            `این فایل شامل ${faNum(hasAgents ? data.agents.length : 0)} ایجنت و ${faNum(hasTasks ? data.tasks.length : 0)} تسک است. داده‌های فایل با داده‌های محلی ادغام می‌شوند؛ ادامه؟`,
+            "ادغام و بازیابی",
+            false
+          ).then(function (ok) {
+            if (!ok) { toast("بازیابی لغو شد"); return; }
+            try {
+              const merged = mergeCloudState(data);
+              saveAgents(merged.agents);
+              saveTasks(merged.tasks);
+              if (data.settings && (data.settings.theme === "light" || data.settings.theme === "dark")) applyTheme(data.settings.theme, true);
+              renderAll();
+              toast("پشتیبان با موفقیت بازیابی و ادغام شد");
+            } catch (_) {
+              toast("ساختار فایل پشتیبان معتبر نبود");
+            }
+          });
+        } catch (_) {
+          toast("فایل JSON معتبر نبود");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
 
-    renderAgents();
-    renderManualChips();
-    renderTasks();
+    /* ---------- static bindings ---------- */
+    function bindStaticEvents() {
+      // Navigation
+      document.querySelectorAll("[data-tab-btn]").forEach(function (b) {
+        b.addEventListener("click", function () { setTab(b.getAttribute("data-tab-btn")); });
+      });
+      // Theme
+      document.querySelectorAll("[data-theme-toggle]").forEach(function (b) {
+        b.addEventListener("click", toggleTheme);
+      });
+      // Mode chips
+      document.querySelectorAll("#mode-chips .chip").forEach(function (b) {
+        b.addEventListener("click", function () {
+          mode = b.getAttribute("data-mode");
+          document.querySelectorAll("#mode-chips .chip").forEach(function (c) {
+            c.setAttribute("aria-pressed", c === b ? "true" : "false");
+          });
+          const manualBox = $("manual-chips");
+          if (manualBox) manualBox.classList.toggle("hidden", mode !== "manual");
+          setText("route-label", mode === "auto" ? "انتخاب هوشمند فعال" : "انتخاب دستی فعال");
+        });
+      });
+      // Filters
+      document.querySelectorAll(".tab[data-filter]").forEach(function (t) {
+        t.addEventListener("click", function () {
+          filter = t.getAttribute("data-filter");
+          document.querySelectorAll(".tab[data-filter]").forEach(function (x) {
+            x.setAttribute("aria-selected", x === t ? "true" : "false");
+          });
+          renderTasks();
+        });
+      });
+      // Composer
+      const composer = $("composer");
+      if (composer) composer.addEventListener("submit", function (e) { e.preventDefault(); dispatchTask(); });
+      const promptInput = $("prompt-input");
+      if (promptInput) {
+        promptInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); dispatchTask(); }
+        });
+      }
+      const exportAll = $("btn-export-all");
+      if (exportAll) exportAll.addEventListener("click", function () {
+        downloadJson("agent-hub-tasks.json", { exported_at: new Date().toISOString(), version: APP_VERSION, tasks: getTasks() });
+        toast("خروجی کل تسک‌ها دانلود شد");
+      });
+      // Tasks delegation
+      const taskList = $("task-list");
+      if (taskList) taskList.addEventListener("click", handleTaskListClick);
+      // Agent list delegation
+      const agentList = $("agent-list");
+      if (agentList) agentList.addEventListener("click", handleAgentListClick);
+      // Agents head buttons
+      const addBtn = $("btn-add-agent");
+      if (addBtn) addBtn.addEventListener("click", function () { openWizard(null); });
+      const exportAgents = $("btn-export-agents");
+      if (exportAgents) exportAgents.addEventListener("click", function () {
+        downloadJson("agent-hub-registry.json", { exported_at: new Date().toISOString(), version: APP_VERSION, agents: getAgents() });
+        toast("لیست ایجنت‌ها دانلود شد");
+      });
+      const importAgents = $("import-agents");
+      if (importAgents) importAgents.addEventListener("change", handleImportAgentsFile);
+      // Graph delegation
+      const graphStage = $("graph-stage");
+      if (graphStage) {
+        graphStage.addEventListener("click", handleGraphStageClick);
+        graphStage.addEventListener("keydown", handleGraphStageKeydown);
+      }
+      const graphPanel = $("graph-panel");
+      if (graphPanel) graphPanel.addEventListener("click", handleGraphPanelClick);
+      // Wizard
+      const modalClose = $("agent-modal-close");
+      if (modalClose) modalClose.addEventListener("click", function () { closeModal("agent-modal"); });
+      const wizPrev = $("wiz-prev");
+      if (wizPrev) wizPrev.addEventListener("click", goWizardPrev);
+      const wizNext = $("wiz-next");
+      if (wizNext) wizNext.addEventListener("click", goWizardNext);
+      const wizSave = $("wiz-save");
+      if (wizSave) wizSave.addEventListener("click", saveWizard);
+      document.querySelectorAll("#wizard-steps .step-dot").forEach(function (dot) {
+        dot.addEventListener("click", function () {
+          wizard.step = Math.min(3, Math.max(1, Number(dot.getAttribute("data-step")) || 1));
+          renderWizardStep();
+        });
+      });
+      const wizardGuide = $("wizard-guide");
+      if (wizardGuide) wizardGuide.addEventListener("click", handleWizardGuideClick);
+      const agentModal = $("agent-modal");
+      if (agentModal) {
+        agentModal.addEventListener("keydown", function (e) {
+          if (e.key !== "Enter") return;
+          const tag = e.target && e.target.tagName;
+          if (tag !== "INPUT") return;
+          e.preventDefault();
+          if (wizard.step < 3) goWizardNext(); else saveWizard();
+        });
+      }
+      // Detail modal
+      const detailBody = $("agent-detail-body");
+      if (detailBody) detailBody.addEventListener("click", handleDetailClick);
+      const detailClose = $("agent-detail-close");
+      if (detailClose) detailClose.addEventListener("click", function () { closeModal("agent-detail-modal"); });
+      // Confirm modal
+      const confirmOk = $("confirm-ok");
+      if (confirmOk) confirmOk.addEventListener("click", function () { settleConfirm(true); });
+      const confirmCancel = $("confirm-cancel");
+      if (confirmCancel) confirmCancel.addEventListener("click", function () { settleConfirm(false); });
+      // Backdrops & generic close buttons
+      document.querySelectorAll(".modal-backdrop").forEach(function (backdrop) {
+        backdrop.addEventListener("click", function (e) {
+          if (e.target !== backdrop) return;
+          if (backdrop.id === "confirm-modal") settleConfirm(false);
+          else closeModal(backdrop.id);
+        });
+      });
+      document.querySelectorAll("[data-close-modal]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const backdrop = btn.closest(".modal-backdrop");
+          if (!backdrop) return;
+          if (backdrop.id === "confirm-modal") settleConfirm(false);
+          else closeModal(backdrop.id);
+        });
+      });
+      // Escape key
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape") return;
+        const confirmEl = $("confirm-modal");
+        if (confirmEl && !confirmEl.classList.contains("hidden")) { settleConfirm(false); return; }
+        const openModals = Array.from(document.querySelectorAll(".modal-backdrop:not(.hidden)"));
+        if (openModals.length) closeModal(openModals[openModals.length - 1].id);
+      });
+      // Cloud inputs
+      const cloudUrl = $("cloud-url");
+      const cloudToken = $("cloud-token");
+      if (cloudUrl) cloudUrl.addEventListener("input", syncCloudInputsToStorage);
+      if (cloudToken) cloudToken.addEventListener("input", syncCloudInputsToStorage);
+      const toggleToken = $("btn-toggle-token");
+      if (toggleToken && cloudToken) {
+        toggleToken.addEventListener("click", function () {
+          const show = cloudToken.type === "password";
+          cloudToken.type = show ? "text" : "password";
+          toggleToken.setAttribute("aria-pressed", show ? "true" : "false");
+          toggleToken.setAttribute("aria-label", show ? "پنهان کردن توکن" : "نمایش توکن");
+          toggleToken.setAttribute("title", show ? "پنهان کردن توکن" : "نمایش توکن");
+          toggleToken.innerHTML = show ? ICONS.eyeOff : ICONS.eye;
+        });
+      }
+      const btnTest = $("btn-cloud-test");
+      if (btnTest) btnTest.addEventListener("click", testCloudConnection);
+      const btnPush = $("btn-cloud-push");
+      if (btnPush) btnPush.addEventListener("click", cloudPush);
+      const btnPull = $("btn-cloud-pull");
+      if (btnPull) btnPull.addEventListener("click", cloudPull);
+      const btnCopyWorker = $("btn-copy-worker");
+      if (btnCopyWorker) btnCopyWorker.addEventListener("click", function () {
+        const src = $("worker-source");
+        copyWithToast(src ? src.textContent.trim() : "", "کد Worker کپی شد");
+      });
+      const btnViewWorker = $("btn-view-worker");
+      if (btnViewWorker) btnViewWorker.addEventListener("click", function () {
+        const preview = $("worker-code-preview");
+        const src = $("worker-source");
+        if (!preview || !src) return;
+        if (!preview.textContent.trim()) preview.textContent = src.textContent.trim();
+        preview.classList.toggle("hidden");
+      });
+      const btnDownloadWorker = $("btn-download-worker");
+      if (btnDownloadWorker) btnDownloadWorker.addEventListener("click", function () {
+        const src = $("worker-source");
+        downloadText("worker.js", src ? src.textContent.trim() + "\n" : "", "text/javascript;charset=utf-8");
+        toast("فایل worker.js دانلود شد");
+      });
+      const btnExportBackup = $("btn-export-backup");
+      if (btnExportBackup) btnExportBackup.addEventListener("click", function () {
+        downloadJson("agent-hub-backup-v" + APP_VERSION + ".json", buildCloudState());
+        toast("پشتیبان کامل دانلود شد");
+      });
+      const importBackup = $("import-backup");
+      if (importBackup) importBackup.addEventListener("change", handleImportBackupFile);
+      // Re-render the topology map on viewport changes (compact mobile <-> desktop layout)
+      let resizeTimer = null;
+      window.addEventListener("resize", function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+          if (activeTab === "graph") renderGraph();
+        }, 160);
+      });
+    }
+
+    /* ---------- init ---------- */
+    function init() {
+      if ("serviceWorker" in navigator) {
+        try { navigator.serviceWorker.register("./sw.js").catch(function () {}); } catch (_) {}
+      }
+      const storedTheme = getStoredTheme();
+      applyTheme(storedTheme || getEffectiveTheme(), false);
+      setupThemeWatcher();
+
+      buildWizardOptions();
+      renderLegend();
+
+      const cfg = getCloudConfig();
+      const urlEl = $("cloud-url");
+      const tokenEl = $("cloud-token");
+      if (urlEl) urlEl.value = cfg.url;
+      if (tokenEl) tokenEl.value = cfg.token;
+
+      bindStaticEvents();
+
+      let savedTab = "dispatch";
+      try {
+        const t = localStorage.getItem(STORAGE.tab);
+        if (t === "dispatch" || t === "graph" || t === "agents" || t === "cloud") savedTab = t;
+      } catch (_) {}
+      setTab(savedTab);
+      renderAll();
+    }
+
+    init();
   </script>
 </body>
 </html>

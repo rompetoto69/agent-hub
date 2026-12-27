@@ -1,6 +1,6 @@
 {
   "name": "agent-hub",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Interactive multi-agent orchestration app",
   "author": "Agent Hub",
   "main": "electron/main.js",

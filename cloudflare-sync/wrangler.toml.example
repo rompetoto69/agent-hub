@@ -1,0 +1,20 @@
+# Agent Hub — Cloudflare Sync Worker (v1.2.0)
+# 1) Copy this file to `wrangler.toml`
+# 2) Replace REPLACE_WITH_YOUR_KV_NAMESPACE_ID with your own KV namespace id
+# 3) Deploy & set the secret:
+#      npx wrangler kv namespace create AGENT_HUB_KV
+#      npx wrangler secret put SYNC_TOKEN
+#      npx wrangler deploy
+
+name = "agent-hub-sync"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "AGENT_HUB_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+# Optional: restrict CORS to a single origin. Default is "*".
+# [vars]
+# ALLOWED_ORIGIN = "https://your-agent-hub.example"
