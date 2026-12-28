@@ -1,25 +1,25 @@
 {
-  "version": "1.4.1",
+  "version": "1.5.0",
   "released_at": "2026-12-28",
-  "notes": "توپولوژی خالی و تمیز برای شروع: هیچ ایجنت پیش‌فرضی وجود ندارد و فقط گره مرکزی «مرکز فرماندهی» با پیام راهنما نمایش داده می‌شود؛ هر ایجنتی که اضافه یا از حساب همگام شود خودکار روی نقشه ظاهر می‌شود. ایجنت بدون endpoint یا غیرفعال با خط خاکستری خط‌چین و برچسب «آماده اتصال» نمایش داده می‌شود و فقط ایجنت کامل‌وصل‌شده پالس زنده می‌گیرد.",
+  "notes": "اجرای زندهٔ HTTP Queue: دکمهٔ «اجرا» روی زیرتسک‌های http_queue واقعاً تسک را با POST به <endpoint>/tasks می‌فرستد، هر ۳ ثانیه وضعیت را از GET <endpoint>/tasks پیگیری می‌کند (در صف ← در حال اجرا ← انجام شد ✅ یا خطا) و خروجی واقعی ایجنت را با کپی و جهت‌دهی خودکار داخل همان کارت زیرتسک نمایش می‌دهد. توکن HTTP Queue فقط در localStorage همین دستگاه (hub:http-queue-token) ذخیره می‌شود و در کارت «ابری من» با نمایش/مخفی‌سازی، ذخیره/پاک کردن و تست /health در دسترس است.",
   "url": "https://github.com/rompetoto69/agent-hub/releases/latest",
   "android_url": "https://github.com/rompetoto69/agent-hub/releases/latest",
   "windows_url": "https://github.com/rompetoto69/agent-hub/releases/latest",
   "pwa_reload": true,
   "delta": {
-    "base_version": "1.4.0",
+    "base_version": "1.4.1",
     "patch_url": "",
-    "patch_size": 357925,
+    "patch_size": 383811,
     "changed_files": [
       {
         "path": "index.html",
-        "sha256": "037766ee9b65836066c28de33643c6b385dfb8606461704ea24a59892307a7df",
-        "size": 355538,
+        "sha256": "2c4083c275e1580efee1328b08c2b747c12c897f477e138a6a107d38d59b7882",
+        "size": 381424,
         "url": "./index.html"
       },
       {
         "path": "sw.js",
-        "sha256": "5e17d8aa44fc42835196b1dc85e550c5cf2951c46032cf5490275092c65243c7",
+        "sha256": "dc94ef08ac3da33ef466abf0ae52bded1de935d46a4e52fe1a8019bc6c576103",
         "size": 2387,
         "url": "./sw.js"
       }

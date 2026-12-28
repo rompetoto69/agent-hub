@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#F6F7F9" />
-  <meta name="description" content="Agent Hub v1.4.1 — مرکز فرماندهی ایجنت‌ها با توپولوژی پویا و خالی در شروع، نقشهٔ جریان تعاملی، آداپتورهای پویا، همگام‌سازی خودکار و ورود اجباری امن با ایمیل" />
+  <meta name="description" content="Agent Hub v1.5.0 — مرکز فرماندهی ایجنت‌ها با اجرای زندهٔ HTTP Queue و نمایش خروجی واقعی ایجنت‌ها، توپولوژی پویا و خالی در شروع، نقشهٔ جریان تعاملی، آداپتورهای پویا، همگام‌سازی خودکار و ورود اجباری امن با ایمیل" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Agent Hub — مرکز فرماندهی ایجنت‌ها</title>
@@ -307,6 +307,22 @@
     .status-running { background: var(--blue-bg); color: var(--blue); }
     .status-running .status-dot { animation: pulse-dot 1.2s ease-in-out infinite; }
     .status-done { background: var(--green-bg); color: var(--green); }
+    .status-error { background: var(--red-bg); color: var(--red); }
+    .subtask-badges { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .remote-tag { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-3); background: var(--surface); white-space: nowrap; }
+    .remote-tag.is-real { color: var(--green); border-color: var(--green); background: var(--green-bg); }
+    .remote-live { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding: 8px 10px; border-radius: 10px; background: var(--blue-bg); color: var(--blue); font-size: 11.5px; font-weight: 600; line-height: 1.6; }
+    .remote-live .live-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse-dot 1.2s ease-in-out infinite; flex: none; }
+    .remote-live code { font-family: var(--mono); font-size: 10.5px; opacity: 0.85; }
+    .remote-error { display: flex; align-items: flex-start; gap: 7px; padding: 9px 10px; border-radius: 10px; background: var(--red-bg); color: var(--red); font-size: 11.5px; line-height: 1.7; font-weight: 600; word-break: break-word; }
+    .remote-error .ico { width: 15px; height: 15px; flex: none; margin-top: 2px; }
+    .remote-result { border: 1px solid var(--border); border-radius: 12px; background: var(--bg-soft); overflow: hidden; }
+    .remote-result-head { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; background: var(--green-bg); color: var(--green); font-size: 11.5px; font-weight: 700; }
+    .remote-result-head::-webkit-details-marker { display: none; }
+    .remote-result-title { display: inline-flex; align-items: center; gap: 5px; }
+    .remote-result-title .ico { width: 14px; height: 14px; }
+    .remote-result-actions { display: flex; justify-content: flex-end; padding: 7px 9px 0; }
+    .remote-result-body { margin: 0; padding: 9px 11px 11px; font-family: var(--font); font-size: 12.5px; line-height: 1.85; color: var(--text); white-space: pre-wrap; word-break: break-word; text-align: start; max-height: 260px; overflow-y: auto; user-select: text; -webkit-user-select: text; }
     @keyframes pulse-dot { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.15); } }
     .subtask-agent { display: flex; align-items: center; gap: 9px; }
     .agent-avatar { width: 32px; height: 32px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: var(--ac); background: var(--ac-soft); border: 1px solid var(--border); flex: none; }
@@ -1050,7 +1066,7 @@
         </div>
 
         <div class="auth-card-foot">
-          <span class="auth-version-pill brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.4.1 — بررسی به‌روزرسانی" title="نسخه v1.4.1 — بررسی به‌روزرسانی">v1.4.1<i class="ver-dot" aria-hidden="true"></i></span>
+          <span class="auth-version-pill brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.5.0 — بررسی به‌روزرسانی" title="نسخه v1.5.0 — بررسی به‌روزرسانی">v1.5.0<i class="ver-dot" aria-hidden="true"></i></span>
           <span class="auth-secure"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> اتصال امن · بدون رمز عبور</span>
         </div>
       </section>
@@ -1066,7 +1082,7 @@
           <div class="brand-name">Agent Hub</div>
           <div class="brand-sub">مرکز فرماندهی ایجنت‌ها</div>
         </div>
-        <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.4.1 — بررسی به‌روزرسانی" title="نسخه v1.4.1 — بررسی به‌روزرسانی">v1.4.1<i class="ver-dot" aria-hidden="true"></i></span>
+        <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.5.0 — بررسی به‌روزرسانی" title="نسخه v1.5.0 — بررسی به‌روزرسانی">v1.5.0<i class="ver-dot" aria-hidden="true"></i></span>
       </div>
 
       <div class="live-pill is-online" id="live-pill-desktop" role="status" aria-live="polite" title="وضعیت اتصال">
@@ -1120,7 +1136,7 @@
         <div class="brand-mini">
           <img src="./icon.svg" alt="" />
           <span>Agent Hub</span>
-          <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.4.1 — بررسی به‌روزرسانی" title="نسخه v1.4.1 — بررسی به‌روزرسانی">v1.4.1<i class="ver-dot" aria-hidden="true"></i></span>
+          <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.5.0 — بررسی به‌روزرسانی" title="نسخه v1.5.0 — بررسی به‌روزرسانی">v1.5.0<i class="ver-dot" aria-hidden="true"></i></span>
         </div>
         <div class="topbar-right">
           <span class="live-pill is-online" id="live-pill-mobile" role="status" aria-live="polite" title="وضعیت اتصال">
@@ -1279,11 +1295,42 @@
                 </div>
               </div>
               <p class="field-hint">
-                این دو مقدار فقط در مرورگر خودت ذخیره می‌شود و برای ورود بدون رمز (کد یکبار مصرف ایمیلی) و ذخیرهٔ حالت هر کاربر در جدول <code dir="ltr">user_hub_states</code> استفاده می‌شود. فقط <strong>Anon Key</strong> عمومی را وارد کن؛ هرگز کلید <code dir="ltr">service_role</code> را در برنامه نگذار. ساخت جدول و فعال‌سازی کد یکبار مصرف در <code dir="ltr">supabase/README.md</code> و <code dir="ltr">supabase/schema.sql</code> توضیح داده شده است.
+                این دو مقدار فقط در مرورگر خودت ذخیره می‌شود و برای ورود بدون رمز (کد یکبار مصرف ایمیلی) و ذخیرهٔ حالت هر کاربر در جدول <code dir="ltr">user_hub_states</code> استفاده می‌شود. فقط <strong>Anon Key</strong> عمومی را وارد کن؛ هرگز کلید مخفی سرور (Secret Key) را در برنامه نگذار. ساخت جدول و فعال‌سازی کد یکبار مصرف در <code dir="ltr">supabase/README.md</code> و <code dir="ltr">supabase/schema.sql</code> توضیح داده شده است.
               </p>
               <div class="actions" style="margin-top:10px">
                 <button type="button" class="btn btn-primary btn-small" data-goto-account>رفتن به حساب کاربری</button>
                 <span class="auth-inline-meta" id="supabase-hint">هنوز تنظیم نشده است؛ پس از ذخیرهٔ URL و Anon Key، ورود با کد یکبار مصرف فعال می‌شود.</span>
+              </div>
+            </section>
+
+            <section class="card cloud-form-card http-queue-card" id="http-queue-card">
+              <div class="sec-head">
+                <h2 class="sec-title">توکن اجرای واقعی HTTP Queue (اختیاری)</h2>
+                <span class="cloud-status-badge" id="hq-badge">
+                  <span class="dot"></span>
+                  <span data-hq-label>تنظیم‌نشده</span>
+                </span>
+              </div>
+              <div class="form-grid">
+                <div>
+                  <label class="label" for="http-queue-token">توکن Bearer صف HTTP</label>
+                  <div class="secret-field">
+                    <input id="http-queue-token" type="password" dir="ltr" placeholder="توکن صف HTTP (مثلاً توکن محلی Hermes / ZeroClaw)" autocomplete="off" spellcheck="false" />
+                    <button type="button" class="icon-btn" id="btn-toggle-http-queue-token" aria-label="نمایش توکن" aria-pressed="false" title="نمایش توکن">
+                      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+                  <p class="field-hint">این توکن فقط در مرورگر همین دستگاه ذخیره می‌شود و در ابر یا مخزن عمومی ارسال نمی‌شود. با ذخیرهٔ آن، دکمهٔ «اجرا» روی زیرتسک‌های <code dir="ltr">http_queue</code> واقعاً تسک را به <code dir="ltr">POST &lt;endpoint&gt;/tasks</code> می‌فرستد و خروجی واقعی ایجنت را داخل همان کارت نشان می‌دهد.</p>
+                </div>
+              </div>
+              <div class="actions cloud-actions">
+                <button type="button" class="btn btn-primary btn-small" id="btn-http-queue-save">ذخیره</button>
+                <button type="button" class="btn btn-secondary btn-small" id="btn-http-queue-clear">پاک کردن</button>
+                <button type="button" class="btn btn-secondary btn-small" id="btn-http-queue-test">تست اتصال /health</button>
+              </div>
+              <div class="cloud-result" id="http-queue-result" aria-live="polite">
+                <span class="result-dot"></span>
+                <span id="http-queue-result-text">هنوز تستی انجام نشده است.</span>
               </div>
             </section>
 
@@ -1715,10 +1762,10 @@ export default {
   <script>
     "use strict";
 
-    const APP_VERSION = "1.4.1";
+    const APP_VERSION = "1.5.0";
     // Public client config for the default Agent Hub Supabase project.
     // The anon key is a PUBLIC client key protected by Row Level Security (RLS);
-    // it is safe to ship in the web app. Never place a service_role / secret key here.
+    // it is safe to ship in the web app. Never place a secret/server key here.
     const DEFAULT_SUPABASE_CONFIG = {
       url: "https://tyyknewtovasavszrejn.supabase.co",
       anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR5eWtuZXd0b3Zhc2F2c3pyZWpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NDg2MDMsImV4cCI6MjExNDAyNDYwM30.LJnFRYnVL93gTlO0eKyFejl9rayiFBOZ3HsdtIlBk6E"
@@ -1736,7 +1783,8 @@ export default {
       pkce: "hub:pkce-verifier",
       updateUrl: "hub:update-url",
       updateSeen: "hub:update-seen",
-      updateDismissed: "hub:update-dismissed"
+      updateDismissed: "hub:update-dismissed",
+      httpQueueToken: "hub:http-queue-token"
     };
 
     const ICONS = {
@@ -1822,7 +1870,8 @@ export default {
     const STATUS = {
       queued: { label: "در صف", css: "status-queued" },
       running: { label: "در حال اجرا", css: "status-running" },
-      done: { label: "انجام‌شده", css: "status-done" }
+      done: { label: "انجام‌شده", css: "status-done" },
+      error: { label: "خطا", css: "status-error" }
     };
 
     function buildSetupGuide(agent) {
@@ -1942,14 +1991,13 @@ export default {
         build: (task, sub, agent) => ({
           protocol: "http_queue/v1",
           method: "POST",
-          endpoint: (agent.endpoint || "http://127.0.0.1:8787") + "/tasks",
+          endpoint: normalizeQueueEndpoint(agent.endpoint || "http://127.0.0.1:8787") + "/tasks",
+          headers: { "Authorization": "Bearer <HTTP_QUEUE_TOKEN>", "Content-Type": "application/json" },
           body: {
-            task_id: task.id,
-            subtask_id: sub.id,
-            agent: agent.id,
-            instruction: sub.label,
-            parallel: true,
-            status: sub.status || "queued"
+            title: task.title,
+            subtasks: [
+              { id: "s1", agent: agent.id, instruction: sub.label, status: "queued" }
+            ]
           }
         })
       },
@@ -2203,6 +2251,12 @@ export default {
         label: String(s.label || ""),
         status: status,
         done: status === "done",
+        remoteTaskId: s.remoteTaskId != null ? String(s.remoteTaskId) : "",
+        remoteSubtaskId: s.remoteSubtaskId != null && String(s.remoteSubtaskId) ? String(s.remoteSubtaskId) : "s1",
+        remoteEndpoint: typeof s.remoteEndpoint === "string" ? s.remoteEndpoint : "",
+        remoteStatus: typeof s.remoteStatus === "string" ? s.remoteStatus : "",
+        remoteError: typeof s.remoteError === "string" ? s.remoteError : "",
+        remoteResult: typeof s.remoteResult === "string" ? s.remoteResult : "",
         createdAt: created,
         updatedAt: s.updatedAt || created
       };
@@ -2259,6 +2313,347 @@ export default {
         { id: "s1", label: "نمونه درخواست برای این ایجنت", status: "queued" },
         agent
       );
+    }
+
+    /* ---------- v1.5.0: local-only HTTP Queue token + live execution ---------- */
+    // The HTTP Queue token lives ONLY in this browser's localStorage (hub:http-queue-token).
+    // It is NEVER part of buildCloudState(), Supabase upserts or backups.
+    const HQ_POLL_INTERVAL_MS = 3000;
+    const HQ_POLL_MAX_MS = 5 * 60 * 1000;
+    const hqPollers = new Map();
+
+    function getHttpQueueToken() {
+      try { return String(localStorage.getItem(STORAGE.httpQueueToken) || "").trim(); } catch (_) { return ""; }
+    }
+    function storeHttpQueueToken(token) {
+      const v = String(token || "").trim();
+      try {
+        if (v) localStorage.setItem(STORAGE.httpQueueToken, v);
+        else localStorage.removeItem(STORAGE.httpQueueToken);
+      } catch (_) {}
+      renderHttpQueueCard();
+    }
+    function normalizeQueueEndpoint(url) {
+      return String(url || "").trim().replace(/\/+$/, "");
+    }
+    function firstHttpQueueEndpoint(agents) {
+      const list = agents || getAgents();
+      for (let i = 0; i < list.length; i++) {
+        const a = list[i];
+        if (a && a.adapter === "http_queue" && hasRealEndpoint(a)) {
+          return normalizeQueueEndpoint(a.endpoint);
+        }
+      }
+      return "";
+    }
+    function resolveSubHttpQueueEndpoint(sub, agents) {
+      const ag = resolveSubAgent(sub, agents || getAgents());
+      const ep = String((ag && ag.endpoint) || (sub && sub.endpoint) || "").trim();
+      if (!ep || PLACEHOLDER_ENDPOINT_RE.test(ep)) return "";
+      return normalizeQueueEndpoint(ep);
+    }
+    function renderHttpQueueCard() {
+      const input = $("http-queue-token");
+      const token = getHttpQueueToken();
+      if (input && document.activeElement !== input) input.value = token;
+      const badge = $("hq-badge");
+      const label = badge ? badge.querySelector("[data-hq-label]") : null;
+      if (badge) {
+        badge.classList.remove("is-ok", "is-ready", "is-error");
+        if (token) badge.classList.add("is-ok");
+        if (label) label.textContent = token ? "ذخیره‌شده (فقط محلی)" : "تنظیم‌نشده";
+      }
+    }
+    function setHttpQueueResult(kind, text) {
+      const box = $("http-queue-result");
+      const txt = $("http-queue-result-text");
+      if (box) {
+        box.classList.remove("is-ok", "is-error", "is-pending", "is-info");
+        if (kind) box.classList.add("is-" + kind);
+      }
+      if (txt) txt.textContent = text;
+    }
+    async function testHttpQueueHealth() {
+      const input = $("http-queue-token");
+      const token = (input && input.value.trim()) || getHttpQueueToken();
+      const endpoint = firstHttpQueueEndpoint();
+      if (!endpoint) {
+        setHttpQueueResult("error", "هیچ ایجنت http_queue با endpoint واقعی تنظیم نشده است.");
+        toast("ابتدا نشانی endpoint یک ایجنت http_queue را تنظیم کن");
+        return;
+      }
+      if (!token) {
+        setHttpQueueResult("error", "اول توکن HTTP Queue را وارد کن.");
+        toast("توکن HTTP Queue خالی است");
+        return;
+      }
+      setHttpQueueResult("pending", "در حال تست اتصال به " + endpoint + "/health ...");
+      const t0 = nowMs();
+      try {
+        const res = await fetch(endpoint + "/health", {
+          method: "GET",
+          headers: { "Authorization": "Bearer " + token, "Accept": "application/json" },
+          cache: "no-store"
+        });
+        const data = await readJsonSafe(res);
+        const ms = Math.round(nowMs() - t0);
+        if (!res.ok) {
+          if (res.status === 401 || res.status === 403) throw new Error("توکن نامعتبر است (کد " + res.status + ")");
+          throw new Error("پاسخ نامعتبر (کد " + res.status + ")");
+        }
+        const svc = data && (data.service || data.name) ? String(data.service || data.name) : "";
+        const ver = data && data.version ? " v" + data.version : "";
+        setHttpQueueResult("ok", "اتصال برقرار شد" + (svc ? " · " + svc : "") + ver + " · " + faNum(ms) + " میلی‌ثانیه");
+        toast("اتصال HTTP Queue برقرار است");
+      } catch (err) {
+        const msg = String((err && err.message) || err || "خطای ناشناخته");
+        const friendly = /Failed to fetch|NetworkError|Load failed|fetch failed/i.test(msg) ? "به سرور وصل نشدیم؛ نشانی endpoint و اتصال را بررسی کن." : msg;
+        setHttpQueueResult("error", "اتصال ناموفق: " + friendly);
+        toast("تست اتصال HTTP Queue ناموفق بود");
+      }
+    }
+    function hqKey(taskId, subId) { return taskId + ":" + subId; }
+    function stopHttpQueuePolling(taskId, subId) {
+      const key = hqKey(taskId, subId);
+      const p = hqPollers.get(key);
+      if (p) {
+        if (p.timer) clearTimeout(p.timer);
+        hqPollers.delete(key);
+      }
+    }
+    function stopHttpQueuePollingForTask(taskId) {
+      Array.from(hqPollers.keys()).forEach(function (key) {
+        if (key.indexOf(taskId + ":") === 0) {
+          const p = hqPollers.get(key);
+          if (p && p.timer) clearTimeout(p.timer);
+          hqPollers.delete(key);
+        }
+      });
+    }
+    function patchSubtaskRemote(taskId, subId, patch, opts) {
+      const all = getTasks();
+      const task = all.find(function (t) { return t.id === taskId; });
+      if (!task) return false;
+      const sub = task.subtasks.find(function (s) { return s.id === subId; });
+      if (!sub) return false;
+      const stamp = new Date().toISOString();
+      Object.assign(sub, patch || {});
+      sub.updatedAt = stamp;
+      task.updatedAt = stamp;
+      saveTasks(all);
+      if (!opts || opts.render !== false) renderAll();
+      return true;
+    }
+    function markHttpQueueDone(taskId, subId, resultText) {
+      stopHttpQueuePolling(taskId, subId);
+      patchSubtaskRemote(taskId, subId, {
+        remoteStatus: "done",
+        remoteError: "",
+        remoteResult: resultText == null ? "" : String(resultText),
+        status: "done",
+        done: true
+      });
+      toast("نتیجهٔ واقعی ایجنت دریافت شد ✅");
+    }
+    function markHttpQueueError(taskId, subId, message) {
+      stopHttpQueuePolling(taskId, subId);
+      patchSubtaskRemote(taskId, subId, {
+        remoteStatus: "error",
+        remoteError: String(message || "اجرای این زیرتسک با خطا مواجه شد"),
+        status: "error",
+        done: false
+      });
+      toast("اجرای HTTP Queue با خطا مواجه شد");
+    }
+    async function pollHttpQueueOnce(taskId, subId) {
+      const all = getTasks();
+      const task = all.find(function (t) { return t.id === taskId; });
+      if (!task) return false;
+      const sub = task.subtasks.find(function (s) { return s.id === subId; });
+      if (!sub) return false;
+      const agents = getAgents();
+      const ag = resolveSubAgent(sub, agents);
+      if (ag.adapter !== "http_queue") return false;
+      if (!sub.remoteTaskId) return false;
+      const token = getHttpQueueToken();
+      const endpoint = normalizeQueueEndpoint(sub.remoteEndpoint || resolveSubHttpQueueEndpoint(sub, agents));
+      if (!token || !endpoint) return false;
+      const res = await fetch(endpoint + "/tasks", {
+        method: "GET",
+        headers: { "Authorization": "Bearer " + token, "Accept": "application/json" },
+        cache: "no-store"
+      });
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) {
+          markHttpQueueError(taskId, subId, "توکن HTTP Queue نامعتبر یا رد شد (کد " + res.status + ")");
+          return false;
+        }
+        return true;
+      }
+      const data = await readJsonSafe(res);
+      let list = [];
+      if (Array.isArray(data)) list = data;
+      else if (data && Array.isArray(data.tasks)) list = data.tasks;
+      else if (data && data.task) list = [data.task];
+      else if (data && (data.task_id != null || data.id != null)) list = [data];
+      const target = list.find(function (t) {
+        if (!t || typeof t !== "object") return false;
+        const id = t.task_id != null ? t.task_id : (t.id != null ? t.id : t.taskId);
+        return String(id) === String(sub.remoteTaskId);
+      });
+      if (!target) return true;
+      const remoteSubId = String(sub.remoteSubtaskId || "s1");
+      const rsub = (Array.isArray(target.subtasks) ? target.subtasks : []).find(function (s) {
+        return s && String(s.id) === remoteSubId;
+      });
+      if (!rsub) return true;
+      const rawStatus = String(rsub.status || target.status || "").toLowerCase();
+      const resultRaw = rsub.result != null ? rsub.result : (target.result != null ? target.result : (rsub.output != null ? rsub.output : null));
+      const resultText = resultRaw == null ? "" : String(resultRaw);
+      const errRaw = rsub.error || target.error || "";
+      let next = sub.remoteStatus || "queued";
+      if (["done", "completed", "success", "succeeded", "finished"].indexOf(rawStatus) !== -1) next = "done";
+      else if (["error", "failed", "failure", "canceled", "cancelled"].indexOf(rawStatus) !== -1) next = "error";
+      else if (["running", "in_progress", "processing", "started"].indexOf(rawStatus) !== -1) next = "running";
+      else if (["queued", "pending", "waiting"].indexOf(rawStatus) !== -1) next = "queued";
+      else if (resultText.trim() !== "") next = "done";
+      if (next === "done") {
+        markHttpQueueDone(taskId, subId, resultText);
+        return false;
+      }
+      if (next === "error") {
+        markHttpQueueError(taskId, subId, errRaw ? String(errRaw) : "اجرای تسک در سرور با خطا مواجه شد");
+        return false;
+      }
+      const changed = sub.remoteStatus !== next || (resultText !== "" && resultText !== String(sub.remoteResult || ""));
+      if (changed) {
+        patchSubtaskRemote(taskId, subId, {
+          remoteStatus: next,
+          remoteError: "",
+          remoteResult: resultText || String(sub.remoteResult || ""),
+          status: next === "queued" ? "queued" : "running",
+          done: false
+        });
+      }
+      return true;
+    }
+    function startHttpQueuePolling(taskId, subId) {
+      const key = hqKey(taskId, subId);
+      if (hqPollers.has(key)) return;
+      const entry = { timer: null, startedAt: Date.now() };
+      hqPollers.set(key, entry);
+      const tick = async function () {
+        if (!hqPollers.has(key)) return;
+        let keep = false;
+        try {
+          keep = await pollHttpQueueOnce(taskId, subId);
+        } catch (_) {
+          keep = true;
+        }
+        if (!hqPollers.has(key)) return;
+        if (!keep) { hqPollers.delete(key); return; }
+        if (Date.now() - entry.startedAt >= HQ_POLL_MAX_MS) {
+          hqPollers.delete(key);
+          markHttpQueueError(taskId, subId, "پس از ۵ دقیقه پاسخی از سرور نرسید");
+          return;
+        }
+        entry.timer = setTimeout(tick, HQ_POLL_INTERVAL_MS);
+      };
+      entry.timer = setTimeout(tick, 400);
+    }
+    function resumeHttpQueuePolling() {
+      if (!getHttpQueueToken()) return;
+      const agents = getAgents();
+      getTasks().forEach(function (t) {
+        t.subtasks.forEach(function (s) {
+          const ag = resolveSubAgent(s, agents);
+          if (ag.adapter !== "http_queue") return;
+          if (!s.remoteTaskId) return;
+          if (s.remoteStatus === "queued" || s.remoteStatus === "running") {
+            startHttpQueuePolling(t.id, s.id);
+          }
+        });
+      });
+    }
+    async function startHttpQueueExecution(taskId, subId) {
+      const all = getTasks();
+      const task = all.find(function (t) { return t.id === taskId; });
+      if (!task) return;
+      const sub = task.subtasks.find(function (s) { return s.id === subId; });
+      if (!sub) return;
+      const agents = getAgents();
+      const ag = resolveSubAgent(sub, agents);
+      const endpoint = resolveSubHttpQueueEndpoint(sub, agents);
+      if (!endpoint) {
+        toast("ابتدا نشانی endpoint این ایجنت را تنظیم کن");
+        return;
+      }
+      const token = getHttpQueueToken();
+      if (!token) {
+        toast("توکن HTTP Queue را در تب «ابری من» وارد کن");
+        confirmAction(
+          "اجرای واقعی HTTP Queue",
+          "برای اجرای واقعی این زیرتسک، توکن HTTP Queue را در تب «ابری من» وارد کن. این توکن فقط در مرورگر همین دستگاه ذخیره می‌شود و در ابر یا مخزن عمومی ارسال نمی‌شود.",
+          "رفتن به «ابری من»",
+          false
+        ).then(function (ok) { if (ok) setTab("cloud"); });
+        return;
+      }
+      const stamp = new Date().toISOString();
+      sub.remoteEndpoint = endpoint;
+      sub.remoteSubtaskId = "s1";
+      sub.remoteTaskId = "";
+      sub.remoteStatus = "queued";
+      sub.remoteError = "";
+      sub.status = "queued";
+      sub.done = false;
+      sub.updatedAt = stamp;
+      task.updatedAt = stamp;
+      saveTasks(all);
+      renderAll();
+      toast("در حال ارسال به صف HTTP...");
+      try {
+        const body = {
+          title: task.title,
+          subtasks: [{ id: "s1", agent: ag.id, instruction: sub.label, status: "queued" }]
+        };
+        const res = await fetch(endpoint + "/tasks", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(body),
+          cache: "no-store"
+        });
+        const data = await readJsonSafe(res);
+        if (!res.ok) {
+          let detail = "";
+          if (data && data.error) detail = typeof data.error === "string" ? data.error : JSON.stringify(data.error);
+          if (res.status === 401 || res.status === 403) detail = detail || "توکن نامعتبر است";
+          throw new Error("کد " + res.status + (detail ? " — " + detail : ""));
+        }
+        const remoteId = data && (data.task_id != null ? data.task_id : (data.id != null ? data.id : (data.taskId != null ? data.taskId : (data.task && (data.task.task_id != null ? data.task.task_id : data.task.id)))));
+        if (remoteId == null || String(remoteId).trim() === "") throw new Error("پاسخ سرور شناسهٔ تسک (task_id) نداشت");
+        const ok = patchSubtaskRemote(taskId, subId, {
+          remoteTaskId: String(remoteId),
+          remoteSubtaskId: "s1",
+          remoteEndpoint: endpoint,
+          remoteStatus: "queued",
+          remoteError: "",
+          remoteResult: "",
+          status: "queued",
+          done: false
+        });
+        if (!ok) return;
+        toast("به صف HTTP ارسال شد — در انتظار اجرا");
+        startHttpQueuePolling(taskId, subId);
+      } catch (err) {
+        let msg = String((err && err.message) || err || "خطای ناشناخته");
+        if (/Failed to fetch|NetworkError|Load failed|fetch failed/i.test(msg)) msg = "به سرور وصل نشدیم؛ نشانی endpoint و اتصال را بررسی کن.";
+        markHttpQueueError(taskId, subId, "ارسال به صف ناموفق بود: " + msg);
+      }
     }
 
     /* ---------- file helpers ---------- */
@@ -2447,17 +2842,34 @@ export default {
           const ag = resolveSubAgent(sub, agents);
           const ad = ADAPTERS[ag.adapter] || ADAPTERS.manual_prompt;
           const sm = SYNC_MODES[ag.syncMode || "poll_15m"] || SYNC_MODES.poll_15m;
-          const st = STATUS[sub.status] || STATUS.queued;
+          const isHttpQueue = ag.adapter === "http_queue";
+          const remoteDone = sub.remoteStatus === "done";
+          const remoteError = sub.remoteStatus === "error" || sub.status === "error";
+          const remoteLive = isHttpQueue && !remoteDone && !remoteError && !!sub.remoteTaskId && (sub.remoteStatus === "queued" || sub.remoteStatus === "running" || sub.status === "running");
+          const st = remoteDone
+            ? { label: "انجام شد ✅", css: "status-done" }
+            : (remoteError ? { label: "خطا", css: "status-error" } : (STATUS[sub.status] || STATUS.queued));
+          const doneTag = remoteDone
+            ? '<span class="remote-tag is-real">خروجی واقعی</span>'
+            : (sub.status === "done" && !remoteError ? '<span class="remote-tag">تکمیل دستی</span>' : "");
           const payload = buildPayload(task, sub, agents);
           const drawerKey = task.id + ":" + sub.id;
           const isOpen = openDrawers.has(drawerKey);
-          const completeLabel = sub.status === "done" ? "بازگشایی" : "تکمیل";
+          const completeLabel = sub.status === "done" ? "بازگشایی" : (isHttpQueue ? "تکمیل دستی" : "تکمیل");
           const retryLabel = sub.status === "queued" ? "اجرا" : (sub.status === "running" ? "تلاش مجدد" : "اجرا مجدد");
+          const liveLabel = sub.remoteStatus === "running" ? "در حال اجرا روی سرور" : "در صف سرور — در انتظار اجرا";
+          const resultHtml = sub.remoteResult
+            ? `<details class="remote-result" data-remote-result open>
+                <summary class="remote-result-head"><span class="remote-result-title">${ICONS.check} خروجی واقعی ایجنت</span><span>${ICONS.chevron}</span></summary>
+                <div class="remote-result-actions"><button type="button" class="btn btn-mini btn-secondary" data-act="copy-result">${ICONS.copy} کپی خروجی</button></div>
+                <pre class="remote-result-body" dir="auto">${escapeHtml(sub.remoteResult)}</pre>
+              </details>`
+            : "";
           return `
-            <article class="subtask-card ad-${sub.adapter}${isOpen ? " is-open" : ""}" data-sub-id="${escapeHtml(sub.id)}" data-status="${escapeHtml(sub.status)}">
+            <article class="subtask-card ad-${sub.adapter}${isOpen ? " is-open" : ""}" data-sub-id="${escapeHtml(sub.id)}" data-status="${escapeHtml(sub.status)}" data-remote-status="${escapeHtml(sub.remoteStatus || "")}">
               <div class="subtask-head">
                 <span class="role-chip"><span class="dot"></span>${escapeHtml(ad.label)}</span>
-                <span class="status-pill ${st.css}" title="${escapeHtml(sub.status)}"><span class="status-dot"></span>${escapeHtml(st.label)}</span>
+                <span class="subtask-badges">${doneTag}<span class="status-pill ${st.css}" title="${escapeHtml(sub.remoteStatus || sub.status)}"><span class="status-dot"></span>${escapeHtml(st.label)}</span></span>
               </div>
               <div class="subtask-agent">
                 <span class="agent-avatar">${escapeHtml(initialOf(ag.name))}</span>
@@ -2467,6 +2879,9 @@ export default {
                 </div>
               </div>
               <p class="subtask-label">${escapeHtml(sub.label)}</p>
+              ${remoteLive ? `<div class="remote-live" data-remote-live><span class="live-dot"></span><span>${liveLabel}</span><code dir="ltr">#${escapeHtml(sub.remoteTaskId)}</code></div>` : ""}
+              ${remoteError ? `<div class="remote-error" data-remote-error>${ICONS.alert}<span>${escapeHtml(sub.remoteError || "اجرای این زیرتسک با خطا مواجه شد")}</span></div>` : ""}
+              ${resultHtml}
               <div class="subtask-actions">
                 <button type="button" class="btn btn-mini btn-primary" data-act="complete">${completeLabel}</button>
                 <button type="button" class="btn btn-mini btn-secondary" data-act="retry">${retryLabel}</button>
@@ -4707,6 +5122,8 @@ export default {
       updateAutoSyncUI();
       updateLiveStatus();
       setTab(activeTab || "dispatch");
+      renderHttpQueueCard();
+      resumeHttpQueuePolling();
       if (reason === "restore" && isAutoSyncEnabled()) {
         setTimeout(function () { scheduleAutoPull("open"); }, 500);
       }
@@ -5180,6 +5597,7 @@ export default {
       if (act === "del-task") {
         confirmAction("حذف تسک", "این تسک و همهٔ زیرتسک‌هایش حذف می‌شوند. مطمئنی؟", "حذف تسک").then(function (ok) {
           if (!ok) return;
+          stopHttpQueuePollingForTask(taskId);
           saveTasks(getTasks().filter(function (t) { return t.id !== taskId; }));
           renderAll();
           toast("تسک حذف شد");
@@ -5197,16 +5615,29 @@ export default {
       const stamp = new Date().toISOString();
 
       if (act === "complete") {
-        sub.status = sub.status === "done" ? "queued" : "done";
-        sub.done = sub.status === "done";
+        const nextStatus = sub.status === "done" ? "queued" : "done";
+        sub.status = nextStatus;
+        sub.done = nextStatus === "done";
+        stopHttpQueuePolling(taskId, subId);
+        if (nextStatus === "done") {
+          if (sub.remoteStatus !== "done") sub.remoteStatus = "manual";
+          sub.remoteError = "";
+        } else if (sub.remoteStatus === "manual" || sub.remoteStatus === "done") {
+          sub.remoteStatus = "";
+        }
         sub.updatedAt = stamp;
         task.updatedAt = stamp;
         saveTasks(all);
         renderAll();
-        toast(sub.status === "done" ? "زیرتسک تکمیل شد" : "زیرتسک به صف بازگشت");
+        toast(nextStatus === "done" ? "زیرتسک به‌صورت دستی تکمیل شد" : "زیرتسک به صف بازگشت");
         return;
       }
       if (act === "retry") {
+        const retryAgent = resolveSubAgent(sub, getAgents());
+        if (retryAgent.adapter === "http_queue") {
+          startHttpQueueExecution(taskId, subId);
+          return;
+        }
         sub.status = "running";
         sub.done = false;
         sub.updatedAt = stamp;
@@ -5217,6 +5648,7 @@ export default {
         return;
       }
       if (act === "del-sub") {
+        stopHttpQueuePolling(taskId, subId);
         task.subtasks = task.subtasks.filter(function (s) { return s.id !== subId; });
         task.updatedAt = stamp;
         openDrawers.delete(taskId + ":" + subId);
@@ -5229,6 +5661,10 @@ export default {
         }
         renderAll();
         toast(removedTask ? "زیرتسک و تسک خالی حذف شد" : "زیرتسک حذف شد");
+        return;
+      }
+      if (act === "copy-result") {
+        copyWithToast(sub.remoteResult || "", "خروجی ایجنت کپی شد");
         return;
       }
       if (act === "copy-protocol") {
@@ -5588,6 +6024,37 @@ export default {
       }
       const btnTest = $("btn-cloud-test");
       if (btnTest) btnTest.addEventListener("click", testCloudConnection);
+      // v1.5.0: local-only HTTP Queue token card
+      const hqInput = $("http-queue-token");
+      const hqToggle = $("btn-toggle-http-queue-token");
+      if (hqToggle && hqInput) {
+        hqToggle.addEventListener("click", function () {
+          const show = hqInput.type === "password";
+          hqInput.type = show ? "text" : "password";
+          hqToggle.setAttribute("aria-pressed", show ? "true" : "false");
+          hqToggle.setAttribute("aria-label", show ? "پنهان کردن توکن" : "نمایش توکن");
+          hqToggle.setAttribute("title", show ? "پنهان کردن توکن" : "نمایش توکن");
+          hqToggle.innerHTML = show ? ICONS.eyeOff : ICONS.eye;
+        });
+      }
+      const hqSave = $("btn-http-queue-save");
+      if (hqSave) hqSave.addEventListener("click", function () {
+        const val = hqInput ? hqInput.value.trim() : "";
+        if (!val) { toast("اول توکن HTTP Queue را وارد کن"); if (hqInput) hqInput.focus(); return; }
+        storeHttpQueueToken(val);
+        setHttpQueueResult("info", "توکن در مرورگر همین دستگاه ذخیره شد (فقط محلی، بدون ارسال به ابر).");
+        toast("توکن HTTP Queue ذخیره شد (فقط در همین مرورگر)");
+        resumeHttpQueuePolling();
+      });
+      const hqClear = $("btn-http-queue-clear");
+      if (hqClear) hqClear.addEventListener("click", function () {
+        if (hqInput) hqInput.value = "";
+        storeHttpQueueToken("");
+        setHttpQueueResult("info", "توکن HTTP Queue از این مرورگر پاک شد.");
+        toast("توکن HTTP Queue پاک شد");
+      });
+      const hqTest = $("btn-http-queue-test");
+      if (hqTest) hqTest.addEventListener("click", testHttpQueueHealth);
       const btnPush = $("btn-cloud-push");
       if (btnPush) btnPush.addEventListener("click", cloudPush);
       const btnPull = $("btn-cloud-pull");
@@ -6153,7 +6620,7 @@ export default {
         if (typeof caches !== "undefined") {
           try {
             const keys = await caches.keys();
-            const cacheName = keys.filter(function (k) { return /^agent-hub-v/i.test(k); })[0] || keys[0] || "agent-hub-v1.4.1";
+            const cacheName = keys.filter(function (k) { return /^agent-hub-v/i.test(k); })[0] || keys[0] || "agent-hub-v1.5.0";
             cache = await caches.open(cacheName);
           } catch (_) { cache = null; }
         }
@@ -6302,6 +6769,10 @@ export default {
       const supaAnonEl = $("supa-anon");
       if (supaUrlEl) supaUrlEl.value = supaCfg.url;
       if (supaAnonEl) supaAnonEl.value = supaCfg.anonKey;
+
+      const hqTokenEl = $("http-queue-token");
+      if (hqTokenEl) hqTokenEl.value = getHttpQueueToken();
+      renderHttpQueueCard();
 
       bindStaticEvents();
 
