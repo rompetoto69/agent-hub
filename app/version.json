@@ -1,25 +1,25 @@
 {
-  "version": "1.6.0",
+  "version": "1.7.0",
   "released_at": "2026-12-28",
-  "notes": "اجرای واقعی GitHub Bridge و Muse Bridge از طریق GitHub REST API: دکمهٔ «اجرا» / «ارسال مجدد» فایل تسک یکتا tasks/YYYY-MM-DD-HHMMSS-<4hex>-<safeAgentId>.md را با محتوای Markdown فارسی (UTF-8 → Base64 بدون به‌هم‌ریختگی) در مخزن ثبت می‌کند و نتیجه را از results/<filename> هر ۱۰ ثانیه بدون سقف زمانی پیگیری می‌کند؛ 404 یعنی هنوز در انتظار و 200 یعنی تحویل خروجی واقعی فارسی در کادر سبز با دکمهٔ کپی و مدت اجرا. مرحله‌نمای «۱. ارسال → ۲. ثبت در مخزن → ۳. انتظار پاسخ → ۴. تحویل نتیجه»، تایمر سپری‌شده، لینک باز کردن فایل تسک و مشاهدهٔ کامیت، توقف/ادامهٔ پیگیری بدون ثبت دوبارهٔ فایل، ادامهٔ خودکار پیگیری پس از بارگذاری مجدد، و کارت توکن محلی GitHub Bridge / Muse در «ابری من» (hub:github-bridge-token) با نمایش/مخفی‌سازی، ذخیره، پاک کردن و تست دسترسی مخزن که هرگز در ابر، buildCloudState یا پشتیبان‌گیری ارسال نمی‌شود. همهٔ قابلیت‌های v1.5.2 حفظ شده‌اند.",
+  "notes": "درگاه ابری امن (Cloud Gateway — بدون توکن در مرورگر): کارت تازهٔ «درگاه ابری امن» در «ابری من» با ورودی نشانی درگاه (gatewayUrl)، ذخیره/پاک کردن و «تست درگاه ابری» (GET /health با نمایش وضعیت صف HTTP و GitHub Bridge). با ذخیرهٔ gatewayUrl و ورود با Gmail، درخواست‌های HTTP Queue (POST/GET <gateway>/hub/tasks) و GitHub Bridge / Muse (GET/PUT <gateway>/github/repos/<owner>/<repo>/contents/(tasks|results)/<file>) بدون هیچ توکنی در localStorage و فقط با JWT نشست Supabase (Authorization: Bearer <access_token>) از طریق درگاه امن ارسال می‌شوند. gatewayUrl فقط یک URL است و در buildCloudState() هم در ریشه و هم در settings.gatewayUrl ذخیره شده و در user_hub_states همگام می‌شود تا بعد از ورود روی هر دستگاه دیگری خودکار فعال شود؛ توکن‌های محلی همچنان هرگز در ابر ارسال نمی‌شوند و اگر وارد شوند اولویت دارند. نشان «متصل از طریق درگاه ابری امن (بدون نیاز به توکن محلی)» در کارت درگاه، کارت‌های توکن و کارت زیرتسک‌ها نمایش داده می‌شود. همهٔ قابلیت‌های v1.6.0 حفظ شده‌اند.",
   "url": "https://github.com/rompetoto69/agent-hub/releases/latest",
   "android_url": "https://github.com/rompetoto69/agent-hub/releases/latest",
   "windows_url": "https://github.com/rompetoto69/agent-hub/releases/latest",
   "pwa_reload": true,
   "delta": {
-    "base_version": "1.5.2",
+    "base_version": "1.6.0",
     "patch_url": "",
-    "patch_size": 448718,
+    "patch_size": 469644,
     "changed_files": [
       {
         "path": "index.html",
-        "sha256": "976119b2cf396ad8719157c1a2d741255b64a146465e0a7ae5723eb4732e5a40",
-        "size": 446331,
+        "sha256": "6a89e2c9aac4f212839f40993cbf4231afcc28c1bbcfa84c0ad3eec9f9e6b9ef",
+        "size": 467257,
         "url": "./index.html"
       },
       {
         "path": "sw.js",
-        "sha256": "d6d4ae5d6dcdd94bad038cab373fcffaaa4c5233d20b5045b05848651532256d",
+        "sha256": "6b2b07aa0a92d9c6fa97af0d3f3f90cf2670c640eb6299d0b007ab38d189e973",
         "size": 2387,
         "url": "./sw.js"
       }

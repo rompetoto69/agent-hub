@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#F6F7F9" />
-  <meta name="description" content="Agent Hub v1.6.0 — مرکز فرماندهی ایجنت‌ها با اجرای واقعی GitHub Bridge و Muse Bridge از طریق API گیت‌هاب، ثبت فایل تسک در مخزن و پیگیری فایل نتیجه، پیگیری بدون تایم‌اوت زیرتسک‌های HTTP Queue، توقف و ادامهٔ دستی پیگیری، نوار پیشرفت زنده، تایمر سپری‌شده و مراحل اجرا، تقسیم نقش‌آگاه موازی، اجرای زندهٔ HTTP Queue و نمایش خروجی واقعی ایجنت‌ها، توپولوژی پویا و خالی در شروع، نقشهٔ جریان تعاملی، آداپتورهای پویا، همگام‌سازی خودکار و ورود اجباری امن با ایمیل" />
+  <meta name="description" content="Agent Hub v1.7.0 — مرکز فرماندهی ایجنت‌ها با درگاه ابری امن (Cloud Gateway — بدون توکن در مرورگر) و احراز هویت با JWT نشست Supabase برای اجرای واقعی HTTP Queue و GitHub Bridge / Muse Bridge، همگام‌سازی خودکار نشانی درگاه در user_hub_states، اجرای واقعی GitHub Bridge و Muse Bridge از طریق API گیت‌هاب، پیگیری بدون تایم‌اوت، نوار پیشرفت زنده، تایمر سپری‌شده و مراحل اجرا، تقسیم نقش‌آگاه موازی، توپولوژی پویا، نقشهٔ جریان تعاملی، آداپتورهای پویا، همگام‌سازی خودکار و ورود اجباری امن با ایمیل" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Agent Hub — مرکز فرماندهی ایجنت‌ها</title>
@@ -311,6 +311,7 @@
     .subtask-badges { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .remote-tag { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-3); background: var(--surface); white-space: nowrap; }
     .remote-tag.is-real { color: var(--green); border-color: var(--green); background: var(--green-bg); }
+    .remote-tag.is-gateway { color: var(--blue); border-color: var(--blue); background: var(--blue-bg); }
     .remote-live { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding: 8px 10px; border-radius: 10px; background: var(--blue-bg); color: var(--blue); font-size: 11.5px; font-weight: 600; line-height: 1.6; }
     .remote-live .live-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse-dot 1.2s ease-in-out infinite; flex: none; }
     .remote-live code { font-family: var(--mono); font-size: 10.5px; opacity: 0.85; }
@@ -1117,7 +1118,7 @@
         </div>
 
         <div class="auth-card-foot">
-          <span class="auth-version-pill brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.6.0 — بررسی به‌روزرسانی" title="نسخه v1.6.0 — بررسی به‌روزرسانی">v1.6.0<i class="ver-dot" aria-hidden="true"></i></span>
+          <span class="auth-version-pill brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.7.0 — بررسی به‌روزرسانی" title="نسخه v1.7.0 — بررسی به‌روزرسانی">v1.7.0<i class="ver-dot" aria-hidden="true"></i></span>
           <span class="auth-secure"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> اتصال امن · بدون رمز عبور</span>
         </div>
       </section>
@@ -1133,7 +1134,7 @@
           <div class="brand-name">Agent Hub</div>
           <div class="brand-sub">مرکز فرماندهی ایجنت‌ها</div>
         </div>
-        <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.6.0 — بررسی به‌روزرسانی" title="نسخه v1.6.0 — بررسی به‌روزرسانی">v1.6.0<i class="ver-dot" aria-hidden="true"></i></span>
+        <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.7.0 — بررسی به‌روزرسانی" title="نسخه v1.7.0 — بررسی به‌روزرسانی">v1.7.0<i class="ver-dot" aria-hidden="true"></i></span>
       </div>
 
       <div class="live-pill is-online" id="live-pill-desktop" role="status" aria-live="polite" title="وضعیت اتصال">
@@ -1187,7 +1188,7 @@
         <div class="brand-mini">
           <img src="./icon.svg" alt="" />
           <span>Agent Hub</span>
-          <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.6.0 — بررسی به‌روزرسانی" title="نسخه v1.6.0 — بررسی به‌روزرسانی">v1.6.0<i class="ver-dot" aria-hidden="true"></i></span>
+          <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.7.0 — بررسی به‌روزرسانی" title="نسخه v1.7.0 — بررسی به‌روزرسانی">v1.7.0<i class="ver-dot" aria-hidden="true"></i></span>
         </div>
         <div class="topbar-right">
           <span class="live-pill is-online" id="live-pill-mobile" role="status" aria-live="polite" title="وضعیت اتصال">
@@ -1351,6 +1352,34 @@
               <div class="actions" style="margin-top:10px">
                 <button type="button" class="btn btn-primary btn-small" data-goto-account>رفتن به حساب کاربری</button>
                 <span class="auth-inline-meta" id="supabase-hint">هنوز تنظیم نشده است؛ پس از ذخیرهٔ URL و Anon Key، ورود با کد یکبار مصرف فعال می‌شود.</span>
+              </div>
+            </section>
+
+            <section class="card cloud-form-card gateway-card" id="cloud-gateway-card">
+              <div class="sec-head">
+                <h2 class="sec-title">درگاه ابری امن (Cloud Gateway — بدون توکن در مرورگر)</h2>
+                <span class="cloud-status-badge" id="gw-badge">
+                  <span class="dot"></span>
+                  <span data-gw-label>تنظیم‌نشده</span>
+                </span>
+              </div>
+              <div class="form-grid">
+                <div>
+                  <label class="label" for="gateway-url">نشانی درگاه ابری (gatewayUrl)</label>
+                  <input id="gateway-url" type="url" dir="ltr" inputmode="url" placeholder="https://your-gateway.workers.dev" autocomplete="off" spellcheck="false" />
+                  <p class="field-hint">
+                    این نشانی فقط یک URL است (نه توکن) و همراه تنظیمات حساب در Supabase ذخیره می‌شود؛ بعد از ورود با Gmail، در هر گوشی یا کامپیوتری به‌طور خودکار فعال می‌شود و نیازی به وارد کردن توکن شخصی نیست. درخواست‌های HTTP Queue و GitHub Bridge / Muse با JWT نشست Supabase و از طریق همین درگاه امن ارسال می‌شوند. توکن‌های محلی (اختیاری) همچنان اگر وارد شوند، اولویت دارند.
+                  </p>
+                </div>
+              </div>
+              <div class="actions cloud-actions">
+                <button type="button" class="btn btn-primary btn-small" id="btn-gateway-save">ذخیره</button>
+                <button type="button" class="btn btn-secondary btn-small" id="btn-gateway-clear">پاک کردن</button>
+                <button type="button" class="btn btn-secondary btn-small" id="btn-gateway-test">تست درگاه ابری</button>
+              </div>
+              <div class="cloud-result" id="gateway-result" aria-live="polite">
+                <span class="result-dot"></span>
+                <span id="gateway-result-text">هنوز تستی انجام نشده است.</span>
               </div>
             </section>
 
@@ -1845,7 +1874,7 @@ export default {
   <script>
     "use strict";
 
-    const APP_VERSION = "1.6.0";
+    const APP_VERSION = "1.7.0";
     // Public client config for the default Agent Hub Supabase project.
     // The anon key is a PUBLIC client key protected by Row Level Security (RLS);
     // it is safe to ship in the web app. Never place a secret/server key here.
@@ -1868,7 +1897,8 @@ export default {
       updateSeen: "hub:update-seen",
       updateDismissed: "hub:update-dismissed",
       httpQueueToken: "hub:http-queue-token",
-      githubBridgeToken: "hub:github-bridge-token"
+      githubBridgeToken: "hub:github-bridge-token",
+      gatewayUrl: "hub:gateway-url"
     };
 
     const ICONS = {
@@ -2347,6 +2377,7 @@ export default {
         remoteFailedStage: (s.remoteFailedStage === 0 || s.remoteFailedStage === 1 || s.remoteFailedStage === 2 || s.remoteFailedStage === 3) ? s.remoteFailedStage : -1,
         remotePollingStopped: !!s.remotePollingStopped,
         remoteStoppedAt: toIsoStamp(s.remoteStoppedAt),
+        remoteViaGateway: !!s.remoteViaGateway,
         remoteProvider: typeof s.remoteProvider === "string" ? s.remoteProvider : "",
         remoteRepo: typeof s.remoteRepo === "string" ? s.remoteRepo : "",
         remoteTaskFile: typeof s.remoteTaskFile === "string" ? s.remoteTaskFile : "",
@@ -2409,6 +2440,131 @@ export default {
         { id: "s1", label: "نمونه درخواست برای این ایجنت", status: "queued" },
         agent
       );
+    }
+
+    /* ---------- v1.7.0: secure cloud gateway (zero token in browser) ---------- */
+    // gatewayUrl is a plain URL (NOT a secret). It is stored locally in
+    // localStorage (hub:gateway-url) and synced inside buildCloudState() /
+    // Supabase user_hub_states so every phone/PC receives it after Gmail login.
+    // Local tokens (hub:http-queue-token / hub:github-bridge-token) stay NEVER synced.
+    const GW_BADGE_TEXT = "متصل از طریق درگاه ابری امن (بدون نیاز به توکن محلی)";
+    function getGatewayUrl() {
+      try { return String(localStorage.getItem(STORAGE.gatewayUrl) || "").trim().replace(/\/+$/, ""); } catch (_) { return ""; }
+    }
+    function storeGatewayUrl(url) {
+      const v = String(url || "").trim().replace(/\/+$/, "");
+      try {
+        if (v) localStorage.setItem(STORAGE.gatewayUrl, v);
+        else localStorage.removeItem(STORAGE.gatewayUrl);
+      } catch (_) {}
+      renderGatewayCard();
+      renderHttpQueueCard();
+      renderGithubBridgeCard();
+    }
+    function normalizeGatewayUrl(raw) {
+      let u = String(raw || "").trim().replace(/\/+$/, "");
+      if (u && !/^[a-z][a-z0-9+.-]*:\/\//i.test(u)) u = "https://" + u;
+      return u;
+    }
+    function validateGatewayUrl(raw) {
+      const u = normalizeGatewayUrl(raw);
+      if (!u) return { ok: false, message: "اول نشانی درگاه ابری را وارد کن." };
+      return validateSecureEndpoint(u);
+    }
+    function gatewaySessionValidSync() {
+      return !!getGatewaySessionSync();
+    }
+    function getGatewaySessionSync() {
+      const s = getAuthSession();
+      if (!s || !s.user || !s.access_token) return null;
+      if (!authSessionValid(s)) return null;
+      return s;
+    }
+    async function getGatewayAuth() {
+      const ep = validateGatewayUrl(getGatewayUrl());
+      if (!ep.ok) return null;
+      if (!supabaseConfigured()) return null;
+      let s = getAuthSession();
+      if (!s || !s.user || !s.access_token) return null;
+      if (!authSessionValid(s)) {
+        if (!s.refresh_token) return null;
+        try { s = await supaRefreshSession(); } catch (_) { s = null; }
+        if (!s || !s.access_token || !authSessionValid(s)) return null;
+      }
+      return { url: ep.url, token: String(s.access_token) };
+    }
+    function gatewayBadgeState() {
+      const gw = getGatewayUrl();
+      if (!gw) return { cls: "", label: "تنظیم‌نشده" };
+      const ep = validateGatewayUrl(gw);
+      if (!ep.ok) return { cls: "is-error", label: "نشانی نامعتبر" };
+      if (!supabaseConfigured()) return { cls: "is-ready", label: "ذخیره‌شده (ورود لازم است)" };
+      const s = getAuthSession();
+      if (!s || !s.user || !s.access_token) return { cls: "is-ready", label: "ذخیره‌شده (وارد حساب شو)" };
+      if (!authSessionValid(s)) return { cls: "is-ready", label: "نشست منقضی شده؛ دوباره وارد شو" };
+      return { cls: "is-ok", label: GW_BADGE_TEXT };
+    }
+    function renderGatewayCard() {
+      const input = $("gateway-url");
+      const gw = getGatewayUrl();
+      if (input && document.activeElement !== input) input.value = gw;
+      const st = gatewayBadgeState();
+      const badge = $("gw-badge");
+      const label = badge ? badge.querySelector("[data-gw-label]") : null;
+      if (badge) {
+        badge.classList.remove("is-ok", "is-ready", "is-error");
+        if (st.cls) badge.classList.add(st.cls);
+      }
+      if (label) label.textContent = st.label;
+    }
+    function setGatewayResult(kind, text) {
+      const box = $("gateway-result");
+      const txt = $("gateway-result-text");
+      if (box) {
+        box.classList.remove("is-ok", "is-error", "is-pending", "is-info");
+        if (kind) box.classList.add("is-" + kind);
+      }
+      if (txt) txt.textContent = text;
+    }
+    async function testGatewayHealth() {
+      const input = $("gateway-url");
+      const raw = (input && input.value.trim()) || getGatewayUrl();
+      if (!raw) {
+        setGatewayResult("error", "اول نشانی درگاه ابری را وارد کن.");
+        toast("نشانی درگاه ابری خالی است");
+        return;
+      }
+      const ep = validateGatewayUrl(raw);
+      if (!ep.ok) {
+        setGatewayResult("error", ep.message);
+        toast(ep.message);
+        return;
+      }
+      setGatewayResult("pending", "در حال تست سلامت درگاه " + ep.url + "/health ...");
+      const t0 = nowMs();
+      try {
+        const res = await fetch(ep.url + "/health", {
+          method: "GET",
+          headers: { "Accept": "application/json" },
+          cache: "no-store"
+        });
+        const data = await readJsonSafe(res);
+        const ms = Math.round(nowMs() - t0);
+        if (!res.ok) throw new Error("پاسخ نامعتبر (کد " + res.status + ")");
+        if (!data || data.ok !== true) throw new Error("درگاه پاسخ سلامت معتبر برنگرداند");
+        const svc = data.service ? String(data.service) : "gateway";
+        const ver = data.version ? " v" + data.version : "";
+        const flags = [];
+        flags.push(data.altare ? "صف HTTP متصل" : "صف HTTP تنظیم نشده");
+        flags.push(data.github ? "GitHub Bridge متصل" : "GitHub Bridge تنظیم نشده");
+        setGatewayResult("ok", "درگاه سالم است · " + svc + ver + " · " + flags.join(" · ") + " · " + faNum(ms) + " میلی‌ثانیه");
+        toast("درگاه ابری امن سالم است");
+      } catch (err) {
+        const msg = String((err && err.message) || err || "خطای ناخوشناخته");
+        const friendly = /Failed to fetch|NetworkError|Load failed|fetch failed/i.test(msg) ? "به درگاه وصل نشدیم؛ نشانی درگاه و اتصال اینترنت را بررسی کن." : msg;
+        setGatewayResult("error", "اتصال ناموفق: " + friendly);
+        toast("تست درگاه ابری ناموفق بود");
+      }
     }
 
     /* ---------- v1.5.0: local-only HTTP Queue token + live execution ---------- */
@@ -2623,10 +2779,11 @@ export default {
       if (input && document.activeElement !== input) input.value = token;
       const badge = $("hq-badge");
       const label = badge ? badge.querySelector("[data-hq-label]") : null;
+      const gwOk = !token && gatewayBadgeState().cls === "is-ok";
       if (badge) {
         badge.classList.remove("is-ok", "is-ready", "is-error");
-        if (token) badge.classList.add("is-ok");
-        if (label) label.textContent = token ? "ذخیره‌شده (فقط محلی)" : "تنظیم‌نشده";
+        if (token || gwOk) badge.classList.add("is-ok");
+        if (label) label.textContent = token ? "ذخیره‌شده (فقط محلی)" : (gwOk ? GW_BADGE_TEXT : "تنظیم‌نشده");
       }
     }
     function setHttpQueueResult(kind, text) {
@@ -2641,6 +2798,34 @@ export default {
     async function testHttpQueueHealth() {
       const input = $("http-queue-token");
       const token = (input && input.value.trim()) || getHttpQueueToken();
+      if (!token) {
+        const gw = await getGatewayAuth();
+        if (gw) {
+          setHttpQueueResult("pending", "در حال تست اتصال از طریق درگاه ابری امن ...");
+          const t0 = nowMs();
+          try {
+            const gwRes = await fetch(gw.url + "/hub/health", {
+              method: "GET",
+              headers: { "Authorization": "Bearer " + gw.token, "Accept": "application/json" },
+              cache: "no-store"
+            });
+            const gwMs = Math.round(nowMs() - t0);
+            if (!gwRes.ok) {
+              if (gwRes.status === 401 || gwRes.status === 403) throw new Error("نشست حساب پذیرفته نشد؛ دوباره وارد شو (کد " + gwRes.status + ")");
+              if (gwRes.status === 503) throw new Error("توکن صف HTTP روی درگاه ابری تنظیم نشده است (کد 503)");
+              throw new Error("پاسخ نامعتبر (کد " + gwRes.status + ")");
+            }
+            setHttpQueueResult("ok", "اتصال از طریق درگاه ابری امن برقرار شد · " + faNum(gwMs) + " میلی‌ثانیه");
+            toast("اتصال HTTP Queue از طریق درگاه برقرار است");
+          } catch (err) {
+            const msg = String((err && err.message) || err || "خطای ناشناخته");
+            const friendly = /Failed to fetch|NetworkError|Load failed|fetch failed/i.test(msg) ? "به درگاه وصل نشدیم؛ نشانی درگاه و اتصال را بررسی کن." : msg;
+            setHttpQueueResult("error", "اتصال ناموفق: " + friendly);
+            toast("تست اتصال HTTP Queue ناموفق بود");
+          }
+          return;
+        }
+      }
       const endpoint = firstHttpQueueEndpoint();
       if (!endpoint) {
         setHttpQueueResult("error", "هیچ ایجنت http_queue با endpoint واقعی تنظیم نشده است.");
@@ -2654,7 +2839,7 @@ export default {
         return;
       }
       if (!token) {
-        setHttpQueueResult("error", "اول توکن HTTP Queue را وارد کن.");
+        setHttpQueueResult("error", "اول توکن HTTP Queue را وارد کن یا وارد حساب با درگاه ابری امن شو.");
         toast("توکن HTTP Queue خالی است");
         return;
       }
@@ -2766,17 +2951,34 @@ export default {
       const ag = resolveSubAgent(sub, agents);
       if (ag.adapter !== "http_queue") return false;
       if (!sub.remoteTaskId) return false;
-      const token = getHttpQueueToken();
-      const endpoint = normalizeQueueEndpoint(sub.remoteEndpoint || resolveSubHttpQueueEndpoint(sub, agents));
-      if (!token || !endpoint) return false;
-      const res = await fetch(endpoint + "/tasks", {
+      const localToken = getHttpQueueToken();
+      let requestUrl = "";
+      let authToken = "";
+      let viaGateway = false;
+      if (localToken) {
+        const endpoint = normalizeQueueEndpoint(sub.remoteEndpoint || resolveSubHttpQueueEndpoint(sub, agents));
+        if (!endpoint) return false;
+        requestUrl = endpoint + "/tasks";
+        authToken = localToken;
+      } else {
+        const gw = await getGatewayAuth();
+        if (!gw) return false;
+        requestUrl = gw.url + "/hub/tasks";
+        authToken = gw.token;
+        viaGateway = true;
+      }
+      const res = await fetch(requestUrl, {
         method: "GET",
-        headers: { "Authorization": "Bearer " + token, "Accept": "application/json" },
+        headers: { "Authorization": "Bearer " + authToken, "Accept": "application/json" },
         cache: "no-store"
       });
       if (!res.ok) {
         if (res.status === 401 || res.status === 403) {
-          markHttpQueueError(taskId, subId, "توکن HTTP Queue نامعتبر یا رد شد (کد " + res.status + ")");
+          markHttpQueueError(taskId, subId, viaGateway ? "نشست حساب پذیرفته نشد؛ دوباره وارد شو (کد " + res.status + ")" : "توکن HTTP Queue نامعتبر یا رد شد (کد " + res.status + ")");
+          return false;
+        }
+        if (viaGateway && res.status === 503) {
+          markHttpQueueError(taskId, subId, "درگاه ابری پیکربندی کامل ندارد (کد 503)");
           return false;
         }
         return true;
@@ -2864,7 +3066,7 @@ export default {
       });
     }
     function resumeHttpQueuePolling() {
-      if (!getHttpQueueToken()) return;
+      if (!getHttpQueueToken() && !getGatewayUrl()) return;
       const agents = getAgents();
       getTasks().forEach(function (t) {
         t.subtasks.forEach(function (s) {
@@ -2892,19 +3094,24 @@ export default {
         return;
       }
       if (!getHttpQueueToken()) {
-        toast("توکن HTTP Queue را در تب «ابری من» وارد کن");
-        return;
-      }
-      const rawEndpoint = String(sub.remoteEndpoint || (ag && ag.endpoint) || "").trim();
-      const epCheck = validateSecureEndpoint(rawEndpoint);
-      if (!epCheck.ok) {
-        setHttpQueueResult("error", epCheck.message);
-        toast(epCheck.message);
-        return;
+        if (!getGatewayUrl()) {
+          toast("توکن HTTP Queue را در تب «ابری من» وارد کن یا نشانی درگاه ابری را تنظیم کن");
+          return;
+        }
+        const gwCheck = validateGatewayUrl(getGatewayUrl());
+        if (!gwCheck.ok) {
+          setHttpQueueResult("error", gwCheck.message);
+          toast(gwCheck.message);
+          return;
+        }
+        if (!gatewaySessionValidSync()) {
+          toast("نشست حساب معتبر نیست؛ دوباره با ایمیل وارد شو");
+          return;
+        }
       }
       const legacyErr = isLegacyPollTimeoutError(sub);
       const patch = {
-        remoteEndpoint: epCheck.url,
+        remoteViaGateway: !getHttpQueueToken(),
         remotePollingStopped: false,
         remoteStoppedAt: "",
         remoteError: "",
@@ -2944,19 +3151,25 @@ export default {
         return;
       }
       const endpoint = epCheck.url;
-      const token = getHttpQueueToken();
-      if (!token) {
-        toast("توکن HTTP Queue را در تب «ابری من» وارد کن");
-        confirmAction(
-          "اجرای واقعی HTTP Queue",
-          "برای اجرای واقعی این زیرتسک، توکن HTTP Queue را در تب «ابری من» وارد کن. این توکن فقط در مرورگر همین دستگاه ذخیره می‌شود و در ابر یا مخزن عمومی ارسال نمی‌شود.",
-          "رفتن به «ابری من»",
-          false
-        ).then(function (ok) { if (ok) setTab("cloud"); });
-        return;
+      const localToken = getHttpQueueToken();
+      let gwAuth = null;
+      if (!localToken) {
+        gwAuth = await getGatewayAuth();
+        if (!gwAuth) {
+          toast("یا نشانی درگاه ابری را در «ابری من» تنظیم کن و وارد حساب شو، یا توکن HTTP Queue را وارد کن");
+          confirmAction(
+            "اجرای واقعی HTTP Queue",
+            "برای اجرای واقعی این زیرتسک بدون توکن محلی: در تب «ابری من» نشانی درگاه ابری امن را ذخیره کن و با Gmail وارد حساب شو تا درخواست با JWT نشست Supabase ارسال شود. راه دیگر، وارد کردن توکن محلی HTTP Queue است که فقط در مرورگر همین دستگاه ذخیره می‌شود و در ابر یا مخزن عمومی ارسال نمی‌شود.",
+            "رفتن به «ابری من»",
+            false
+          ).then(function (ok) { if (ok) setTab("cloud"); });
+          return;
+        }
       }
+      const viaGateway = !localToken;
       const stamp = new Date().toISOString();
       sub.remoteEndpoint = endpoint;
+      sub.remoteViaGateway = viaGateway;
       sub.remoteSubtaskId = "s1";
       sub.remoteTaskId = "";
       sub.remoteStatus = "queued";
@@ -2973,16 +3186,18 @@ export default {
       task.updatedAt = stamp;
       saveTasks(all);
       renderAll();
-      toast("در حال ارسال به صف HTTP...");
+      toast(viaGateway ? "در حال ارسال به صف HTTP از طریق درگاه ابری امن..." : "در حال ارسال به صف HTTP...");
       try {
         const body = {
           title: task.title,
           subtasks: [{ id: "s1", agent: ag.id, instruction: sub.label, status: "queued" }]
         };
-        const res = await fetch(endpoint + "/tasks", {
+        const requestUrl = viaGateway ? (gwAuth.url + "/hub/tasks") : (endpoint + "/tasks");
+        const authToken = viaGateway ? gwAuth.token : localToken;
+        const res = await fetch(requestUrl, {
           method: "POST",
           headers: {
-            "Authorization": "Bearer " + token,
+            "Authorization": "Bearer " + authToken,
             "Content-Type": "application/json",
             "Accept": "application/json"
           },
@@ -2993,7 +3208,9 @@ export default {
         if (!res.ok) {
           let detail = "";
           if (data && data.error) detail = typeof data.error === "string" ? data.error : JSON.stringify(data.error);
-          if (res.status === 401 || res.status === 403) detail = detail || "توکن نامعتبر است";
+          if (viaGateway && (res.status === 401 || res.status === 403)) detail = "نشست حساب پذیرفته نشد؛ دوباره وارد شو" + (detail ? " — " + detail : "");
+          else if (res.status === 401 || res.status === 403) detail = detail || "توکن نامعتبر است";
+          if (viaGateway && res.status === 503) detail = "درگاه ابری پیکربندی کامل ندارد" + (detail ? " — " + detail : "");
           throw new Error("کد " + res.status + (detail ? " — " + detail : ""));
         }
         const remoteId = data && (data.task_id != null ? data.task_id : (data.id != null ? data.id : (data.taskId != null ? data.taskId : (data.task && (data.task.task_id != null ? data.task.task_id : data.task.id)))));
@@ -3002,6 +3219,7 @@ export default {
           remoteTaskId: String(remoteId),
           remoteSubtaskId: "s1",
           remoteEndpoint: endpoint,
+          remoteViaGateway: viaGateway,
           remoteStatus: "queued",
           remoteError: "",
           remoteResult: "",
@@ -3090,10 +3308,11 @@ export default {
       if (input && document.activeElement !== input) input.value = token;
       const badge = $("gb-badge");
       const label = badge ? badge.querySelector("[data-gb-label]") : null;
+      const gwOk = !token && gatewayBadgeState().cls === "is-ok";
       if (badge) {
         badge.classList.remove("is-ok", "is-ready", "is-error");
-        if (token) badge.classList.add("is-ok");
-        if (label) label.textContent = token ? "ذخیره‌شده (فقط محلی)" : "تنظیم‌نشده";
+        if (token || gwOk) badge.classList.add("is-ok");
+        if (label) label.textContent = token ? "ذخیره‌شده (فقط محلی)" : (gwOk ? GW_BADGE_TEXT : "تنظیم‌نشده");
       }
     }
     function setGithubBridgeResult(kind, text) {
@@ -3115,7 +3334,41 @@ export default {
         return;
       }
       if (!token) {
-        setGithubBridgeResult("error", "اول توکن GitHub Bridge را وارد کن.");
+        const gw = await getGatewayAuth();
+        if (gw) {
+          setGithubBridgeResult("pending", "در حال تست دسترسی به " + repo.full + " از طریق درگاه ابری امن ...");
+          const t0 = nowMs();
+          try {
+            const gwRes = await fetch(gw.url + "/github/repos/" + repo.owner + "/" + repo.repo, {
+              method: "GET",
+              headers: { "Authorization": "Bearer " + gw.token, "Accept": "application/vnd.github+json" },
+              cache: "no-store"
+            });
+            const gwData = await readJsonSafe(gwRes);
+            const ms = Math.round(nowMs() - t0);
+            if (!gwRes.ok) {
+              if (gwRes.status === 401 || gwRes.status === 403) throw new Error("نشست حساب یا دسترسی درگاه پذیرفته نشد (کد " + gwRes.status + ")");
+              if (gwRes.status === 404) throw new Error("مخزن پیدا نشد یا درگاه به آن دسترسی ندارد (کد 404)");
+              if (gwRes.status === 503) throw new Error("توکن GitHub Bridge روی درگاه ابری تنظیم نشده است (کد 503)");
+              const detail = gwData && gwData.message ? " — " + gwData.message : "";
+              throw new Error("پاسخ نامعتبر (کد " + gwRes.status + detail + ")");
+            }
+            const fullName = (gwData && gwData.full_name) || repo.full;
+            const visText = gwData && gwData.private === true ? "خصوصی" : (gwData && gwData.private === false ? "عمومی" : "");
+            const branchText = gwData && gwData.default_branch ? " · شاخهٔ " + gwData.default_branch : "";
+            setGithubBridgeResult("ok", "دسترسی به مخزن از طریق درگاه ابری امن برقرار شد · " + fullName + (visText ? " · " + visText : "") + branchText + " · " + faNum(ms) + " میلی‌ثانیه");
+            toast("دسترسی به مخزن گیت‌هاب از طریق درگاه برقرار است");
+          } catch (err) {
+            const msg = String((err && err.message) || err || "خطای ناشناخته");
+            const friendly = /Failed to fetch|NetworkError|Load failed|fetch failed/i.test(msg) ? "به درگاه وصل نشدیم؛ نشانی درگاه و اتصال اینترنت را بررسی کن." : msg;
+            setGithubBridgeResult("error", "تست دسترسی ناموفق: " + friendly);
+            toast("تست دسترسی مخزن ناموفق بود");
+          }
+          return;
+        }
+      }
+      if (!token) {
+        setGithubBridgeResult("error", "اول توکن GitHub Bridge را وارد کن یا وارد حساب با درگاه ابری امن شو.");
         toast("توکن GitHub Bridge خالی است");
         return;
       }
@@ -3380,12 +3633,23 @@ export default {
         markGithubBridgeError(taskId, subId, "نشانی مخزن گیت‌هاب (owner/repo) معتبر نیست", 2);
         return false;
       }
-      const token = getGithubBridgeToken();
-      if (!token) return false;
-      const url = "https://api.github.com/repos/" + repo.owner + "/" + repo.repo + "/contents/results/" + encodeURIComponent(sub.remoteTaskFile);
-      const res = await fetch(url, {
+      const localToken = getGithubBridgeToken();
+      let requestUrl = "";
+      let authToken = "";
+      let viaGateway = false;
+      if (localToken) {
+        requestUrl = "https://api.github.com/repos/" + repo.owner + "/" + repo.repo + "/contents/results/" + encodeURIComponent(sub.remoteTaskFile);
+        authToken = localToken;
+      } else {
+        const gw = await getGatewayAuth();
+        if (!gw) return false;
+        requestUrl = gw.url + "/github/repos/" + repo.owner + "/" + repo.repo + "/contents/results/" + encodeURIComponent(sub.remoteTaskFile);
+        authToken = gw.token;
+        viaGateway = true;
+      }
+      const res = await fetch(requestUrl, {
         method: "GET",
-        headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" },
+        headers: { "Authorization": "Bearer " + authToken, "Accept": "application/vnd.github+json" },
         cache: "no-store"
       });
       if (res.status === 404) {
@@ -3394,7 +3658,11 @@ export default {
       }
       if (!res.ok) {
         if (res.status === 401 || res.status === 403) {
-          markGithubBridgeError(taskId, subId, "توکن GitHub Bridge نامعتبر است یا دسترسی Contents ندارد (کد " + res.status + ")", 2);
+          markGithubBridgeError(taskId, subId, viaGateway ? "نشست حساب یا دسترسی درگاه پذیرفته نشد؛ دوباره وارد شو (کد " + res.status + ")" : "توکن GitHub Bridge نامعتبر است یا دسترسی Contents ندارد (کد " + res.status + ")", 2);
+          return false;
+        }
+        if (res.status === 503) {
+          markGithubBridgeError(taskId, subId, "درگاه ابری پیکربندی GitHub کامل ندارد (کد 503)", 2);
           return false;
         }
         if (res.status === 429 || res.status >= 500) {
@@ -3450,7 +3718,7 @@ export default {
       });
     }
     function resumeGithubBridgePolling() {
-      if (!getGithubBridgeToken()) return;
+      if (!getGithubBridgeToken() && !getGatewayUrl()) return;
       getTasks().forEach(function (t) {
         t.subtasks.forEach(function (s) {
           if (s.remoteProvider !== "github_bridge") return;
@@ -3473,8 +3741,20 @@ export default {
         return;
       }
       if (!getGithubBridgeToken()) {
-        toast("توکن GitHub Bridge را در تب «ابری من» وارد کن");
-        return;
+        if (!getGatewayUrl()) {
+          toast("توکن GitHub Bridge یا نشانی درگاه ابری را در تب «ابری من» تنظیم کن");
+          return;
+        }
+        const gwCheck = validateGatewayUrl(getGatewayUrl());
+        if (!gwCheck.ok) {
+          setGithubBridgeResult("error", gwCheck.message);
+          toast(gwCheck.message);
+          return;
+        }
+        if (!gatewaySessionValidSync()) {
+          toast("نشست حساب معتبر نیست؛ دوباره با ایمیل وارد شو");
+          return;
+        }
       }
       const repo = parseGithubRepo(sub.remoteRepo || "");
       if (!repo) {
@@ -3483,6 +3763,7 @@ export default {
       }
       patchSubtaskRemote(taskId, subId, {
         remoteRepo: repo.full,
+        remoteViaGateway: !getGithubBridgeToken(),
         remotePollingStopped: false,
         remoteStoppedAt: "",
         remoteError: "",
@@ -3509,17 +3790,22 @@ export default {
         toast("ابتدا نشانی مخزن گیت‌هاب (owner/repo) را تنظیم کن");
         return;
       }
-      const token = getGithubBridgeToken();
-      if (!token) {
-        toast("توکن GitHub Bridge را در تب «ابری من» وارد کن");
-        confirmAction(
-          "اجرای واقعی GitHub Bridge / Muse",
-          "برای اجرای واقعی این زیرتسک، توکن GitHub Bridge را در تب «ابری من» وارد کن. این توکن فقط در مرورگر همین دستگاه ذخیره می‌شود و در ابر یا مخزن عمومی ارسال نمی‌شود.",
-          "رفتن به «ابری من»",
-          false
-        ).then(function (ok) { if (ok) setTab("cloud"); });
-        return;
+      const localToken = getGithubBridgeToken();
+      let gwAuth = null;
+      if (!localToken) {
+        gwAuth = await getGatewayAuth();
+        if (!gwAuth) {
+          toast("یا نشانی درگاه ابری را در «ابری من» تنظیم کن و وارد حساب شو، یا توکن GitHub Bridge را وارد کن");
+          confirmAction(
+            "اجرای واقعی GitHub Bridge / Muse",
+            "برای اجرای واقعی این زیرتسک بدون توکن محلی: در تب «ابری من» نشانی درگاه ابری امن را ذخیره کن و با Gmail وارد حساب شو تا درخواست با JWT نشست Supabase ارسال شود. راه دیگر، وارد کردن توکن GitHub Bridge است که فقط در مرورگر همین دستگاه ذخیره می‌شود و در ابر یا مخزن عمومی ارسال نمی‌شود.",
+            "رفتن به «ابری من»",
+            false
+          ).then(function (ok) { if (ok) setTab("cloud"); });
+          return;
+        }
       }
+      const viaGateway = !localToken;
       stopGithubBridgePolling(taskId, subId);
       const createdIso = new Date().toISOString();
       const filename = makeGithubTaskFilename(ag.id || sub.agentId);
@@ -3540,19 +3826,23 @@ export default {
       sub.remoteFailedStage = -1;
       sub.remotePollingStopped = false;
       sub.remoteStoppedAt = "";
+      sub.remoteViaGateway = viaGateway;
       sub.status = "queued";
       sub.done = false;
       sub.updatedAt = createdIso;
       task.updatedAt = createdIso;
       saveTasks(all);
       renderAll();
-      toast("در حال ثبت فایل تسک در مخزن گیت‌هاب…");
+      toast(viaGateway ? "در حال ثبت فایل تسک در مخزن گیت‌هاب از طریق درگاه ابری امن…" : "در حال ثبت فایل تسک در مخزن گیت‌هاب…");
       try {
-        const url = "https://api.github.com/repos/" + repo.owner + "/" + repo.repo + "/contents/tasks/" + encodeURIComponent(filename);
+        const url = viaGateway
+          ? (gwAuth.url + "/github/repos/" + repo.owner + "/" + repo.repo + "/contents/tasks/" + encodeURIComponent(filename))
+          : ("https://api.github.com/repos/" + repo.owner + "/" + repo.repo + "/contents/tasks/" + encodeURIComponent(filename));
+        const authToken = viaGateway ? gwAuth.token : localToken;
         const res = await fetch(url, {
           method: "PUT",
           headers: {
-            "Authorization": "Bearer " + token,
+            "Authorization": "Bearer " + authToken,
             "Accept": "application/vnd.github+json",
             "Content-Type": "application/json"
           },
@@ -3563,9 +3853,11 @@ export default {
         if (!res.ok) {
           let detail = "";
           if (data && data.message) detail = String(data.message);
-          if (res.status === 401) detail = detail || "توکن نامعتبر است";
-          if (res.status === 403) detail = detail || "دسترسی نوشتن (Contents: Read & Write) لازم است";
+          if (data && !detail && data.error) detail = String(data.error);
+          if (res.status === 401) detail = viaGateway ? ("نشست حساب پذیرفته نشد؛ دوباره وارد شو" + (detail ? " — " + detail : "")) : (detail || "توکن نامعتبر است");
+          if (res.status === 403) detail = viaGateway ? ("دسترسی درگاه به این مخزن مجاز نیست" + (detail ? " — " + detail : "")) : (detail || "دسترسی نوشتن (Contents: Read & Write) لازم است");
           if (res.status === 404) detail = detail || "مخزن پیدا نشد یا توکن به آن دسترسی ندارد";
+          if (res.status === 503) detail = "توکن GitHub Bridge روی درگاه ابری تنظیم نشده است" + (detail ? " — " + detail : "");
           throw new Error("کد " + res.status + (detail ? " — " + detail : ""));
         }
         const fileUrl = (data && data.content && data.content.html_url) ? String(data.content.html_url) : ("https://github.com/" + repo.full + "/blob/HEAD/tasks/" + encodeURIComponent(filename));
@@ -3585,15 +3877,16 @@ export default {
           remoteFailedStage: -1,
           remotePollingStopped: false,
           remoteStoppedAt: "",
+          remoteViaGateway: viaGateway,
           status: "queued",
           done: false
         });
         if (!ok) return;
-        toast("فایل تسک در مخزن ثبت شد — در انتظار پاسخ ایجنت");
+        toast(viaGateway ? "فایل تسک از طریق درگاه ابری امن در مخزن ثبت شد — در انتظار پاسخ ایجنت" : "فایل تسک در مخزن ثبت شد — در انتظار پاسخ ایجنت");
         startGithubBridgePolling(taskId, subId);
       } catch (err) {
         let msg = String((err && err.message) || err || "خطای ناشناخته");
-        if (/Failed to fetch|NetworkError|Load failed|fetch failed/i.test(msg)) msg = "به api.github.com وصل نشدیم؛ اتصال اینترنت را بررسی کن.";
+        if (/Failed to fetch|NetworkError|Load failed|fetch failed/i.test(msg)) msg = viaGateway ? "به درگاه ابری وصل نشدیم؛ اتصال اینترنت را بررسی کن." : "به api.github.com وصل نشدیم؛ اتصال اینترنت را بررسی کن.";
         markGithubBridgeError(taskId, subId, "ثبت فایل تسک ناموفق بود: " + msg, 0);
       }
     }
@@ -3806,6 +4099,9 @@ export default {
           const doneTag = remoteDone
             ? '<span class="remote-tag is-real">خروجی واقعی</span>'
             : (sub.status === "done" && !remoteError ? '<span class="remote-tag">تکمیل دستی</span>' : "");
+          const gwTag = (sub.remoteViaGateway && (isHttpQueue || isBridge))
+            ? `<span class="remote-tag is-gateway" data-gw-tag title="${escapeHtml(GW_BADGE_TEXT)}">${escapeHtml(GW_BADGE_TEXT)}</span>`
+            : "";
           const payload = buildPayload(task, sub, agents);
           const drawerKey = task.id + ":" + sub.id;
           const isOpen = openDrawers.has(drawerKey);
@@ -3831,7 +4127,7 @@ export default {
             <article class="subtask-card ad-${sub.adapter}${isOpen ? " is-open" : ""}" data-sub-id="${escapeHtml(sub.id)}" data-status="${escapeHtml(sub.status)}" data-remote-status="${escapeHtml(sub.remoteStatus || "")}">
               <div class="subtask-head">
                 <span class="role-chip"><span class="dot"></span>${escapeHtml(ad.label)}</span>
-                <span class="subtask-badges">${doneTag}<span class="status-pill ${st.css}" title="${escapeHtml(sub.remoteStatus || sub.status)}"><span class="status-dot"></span>${escapeHtml(st.label)}</span></span>
+                <span class="subtask-badges">${gwTag}${doneTag}<span class="status-pill ${st.css}" title="${escapeHtml(sub.remoteStatus || sub.status)}"><span class="status-dot"></span>${escapeHtml(st.label)}</span></span>
               </div>
               <div class="subtask-agent">
                 <span class="agent-avatar">${escapeHtml(initialOf(ag.name))}</span>
@@ -4807,15 +5103,18 @@ export default {
       }
     }
     function buildCloudState() {
+      const gatewayUrl = getGatewayUrl();
       return {
         app: "agent-hub",
         version: APP_VERSION,
         schema: 1,
         exported_at: new Date().toISOString(),
+        gatewayUrl: gatewayUrl,
         agents: getAgents(),
         tasks: getTasks(),
         settings: {
-          theme: getStoredTheme()
+          theme: getStoredTheme(),
+          gatewayUrl: gatewayUrl
         }
       };
     }
@@ -4995,6 +5294,13 @@ export default {
         saveTasks(merged.tasks);
         if (cloudState.settings && (cloudState.settings.theme === "light" || cloudState.settings.theme === "dark")) {
           applyTheme(cloudState.settings.theme, true);
+        }
+        const incomingGwRaw = (typeof cloudState.gatewayUrl === "string" && cloudState.gatewayUrl.trim())
+          ? cloudState.gatewayUrl.trim()
+          : ((cloudState.settings && typeof cloudState.settings.gatewayUrl === "string") ? cloudState.settings.gatewayUrl.trim() : "");
+        if (incomingGwRaw) {
+          const gwCheck = validateGatewayUrl(incomingGwRaw);
+          if (gwCheck.ok && gwCheck.url !== getGatewayUrl()) storeGatewayUrl(gwCheck.url);
         }
       } finally {
         suppressDirty = false;
@@ -5673,6 +5979,9 @@ export default {
       const modalBody = $("account-modal-body");
       if (modalBody) modalBody.innerHTML = accountBodyHtml("modal");
       renderSupabaseStatus();
+      renderGatewayCard();
+      renderHttpQueueCard();
+      renderGithubBridgeCard();
     }
     function startResendTicker() {
       if (resendTicker) return;
@@ -7160,6 +7469,38 @@ export default {
       });
       const gbTest = $("btn-github-bridge-test");
       if (gbTest) gbTest.addEventListener("click", testGithubBridgeRepo);
+      // v1.7.0: secure cloud gateway card (synced URL, not a secret)
+      const gwInput = $("gateway-url");
+      if (gwInput) {
+        gwInput.addEventListener("change", function () {
+          const v = gwInput.value.trim();
+          if (!v) return;
+          const gwCheck = validateGatewayUrl(v);
+          if (!gwCheck.ok) { setGatewayResult("error", gwCheck.message); toast(gwCheck.message); }
+        });
+      }
+      const gwSave = $("btn-gateway-save");
+      if (gwSave) gwSave.addEventListener("click", function () {
+        const raw = gwInput ? gwInput.value.trim() : "";
+        if (!raw) { toast("اول نشانی درگاه ابری را وارد کن"); if (gwInput) gwInput.focus(); return; }
+        const gwCheck = validateGatewayUrl(raw);
+        if (!gwCheck.ok) { setGatewayResult("error", gwCheck.message); toast(gwCheck.message); return; }
+        storeGatewayUrl(gwCheck.url);
+        setGatewayResult("info", "نشانی درگاه ابری ذخیره شد و همراه تنظیمات حساب در Supabase همگام می‌شود (این نشانی فقط یک URL است، نه توکن).");
+        toast("نشانی درگاه ابری ذخیره شد");
+        resumeHttpQueuePolling();
+        resumeGithubBridgePolling();
+        if (isAutoSyncEnabled()) scheduleAutoPull("gateway");
+      });
+      const gwClear = $("btn-gateway-clear");
+      if (gwClear) gwClear.addEventListener("click", function () {
+        if (gwInput) gwInput.value = "";
+        storeGatewayUrl("");
+        setGatewayResult("info", "نشانی درگاه ابری از این مرورگر پاک شد.");
+        toast("نشانی درگاه ابری پاک شد");
+      });
+      const gwTest = $("btn-gateway-test");
+      if (gwTest) gwTest.addEventListener("click", testGatewayHealth);
       const btnPush = $("btn-cloud-push");
       if (btnPush) btnPush.addEventListener("click", cloudPush);
       const btnPull = $("btn-cloud-pull");
@@ -7725,7 +8066,7 @@ export default {
         if (typeof caches !== "undefined") {
           try {
             const keys = await caches.keys();
-            const cacheName = keys.filter(function (k) { return /^agent-hub-v/i.test(k); })[0] || keys[0] || "agent-hub-v1.6.0";
+            const cacheName = keys.filter(function (k) { return /^agent-hub-v/i.test(k); })[0] || keys[0] || "agent-hub-v1.7.0";
             cache = await caches.open(cacheName);
           } catch (_) { cache = null; }
         }
@@ -7881,6 +8222,9 @@ export default {
       const gbTokenEl = $("github-bridge-token");
       if (gbTokenEl) gbTokenEl.value = getGithubBridgeToken();
       renderGithubBridgeCard();
+      const gwUrlEl = $("gateway-url");
+      if (gwUrlEl) gwUrlEl.value = getGatewayUrl();
+      renderGatewayCard();
 
       bindStaticEvents();
 
