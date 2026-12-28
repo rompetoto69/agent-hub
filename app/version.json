@@ -1,0 +1,28 @@
+{
+  "version": "1.3.0",
+  "released_at": "2026-12-28",
+  "notes": "صفحه لودینگ انیمیشنی، توپولوژی زنده و تعاملی، همگام‌سازی خودکار، ورود بدون رمز با Supabase Email OTP و بررسی خودکار به‌روزرسانی.",
+  "url": "https://github.com/rompetoto69/agent-hub/releases/latest",
+  "android_url": "https://github.com/rompetoto69/agent-hub/releases/latest",
+  "windows_url": "https://github.com/rompetoto69/agent-hub/releases/latest",
+  "pwa_reload": true,
+  "delta": {
+    "base_version": "1.2.0",
+    "patch_url": "",
+    "patch_size": 291855,
+    "changed_files": [
+      {
+        "path": "index.html",
+        "sha256": "fb45c0e0e51a9edf36711d0901d0604c951cc7a0f1c8ee0bd0421c4bb3a7b133",
+        "size": 289468,
+        "url": "./index.html"
+      },
+      {
+        "path": "sw.js",
+        "sha256": "49fff680ba981a4fdec1e8cc03d92681434ac28f0a966f76ce52d4d28ef30fb2",
+        "size": 2387,
+        "url": "./sw.js"
+      }
+    ]
+  }
+}

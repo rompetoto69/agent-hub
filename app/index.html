@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#F6F7F9" />
-  <meta name="description" content="Agent Hub v1.2.0 — مرکز فرماندهی ایجنت‌ها با نقشهٔ جریان، آداپتورهای پویا و همگام‌سازی اختیاری Cloudflare" />
+  <meta name="description" content="Agent Hub v1.3.0 — مرکز فرماندهی ایجنت‌ها با نقشهٔ جریان تعاملی، آداپتورهای پویا، همگام‌سازی خودکار و حساب کاربری بدون رمز" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Agent Hub — مرکز فرماندهی ایجنت‌ها</title>
@@ -50,6 +50,7 @@
       --blue: #2563EB;
       --blue-bg: rgba(37, 99, 235, 0.10);
       --purple: #7C3AED;
+      --line-15m: #64748B;
       --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
       --shadow-md: 0 6px 18px rgba(16, 24, 40, 0.08);
       --shadow-lg: 0 14px 36px rgba(16, 24, 40, 0.14);
@@ -87,6 +88,7 @@
       --blue: #60A5FA;
       --blue-bg: rgba(96, 165, 250, 0.12);
       --purple: #A78BFA;
+      --line-15m: #94A3B8;
       --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30);
       --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
       --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.50);
@@ -110,10 +112,12 @@
     /* Sync speed palette */
     .sync-instant_webhook { --sync: var(--green); }
     .sync-poll_5m { --sync: var(--amber); }
-    .sync-poll_15m { --sync: var(--text-3); }
+    .sync-poll_15m { --sync: var(--line-15m, var(--text-3)); }
+    .sync-offline { --sync: var(--text-3); }
     .option-card.sync-instant_webhook { --ac: var(--green); --ac-soft: var(--green-bg); }
     .option-card.sync-poll_5m { --ac: var(--amber); --ac-soft: var(--amber-bg); }
-    .option-card.sync-poll_15m { --ac: var(--accent); --ac-soft: var(--accent-soft); }
+    .option-card.sync-poll_15m { --ac: var(--line-15m, var(--accent)); --ac-soft: var(--accent-soft); }
+    .option-card.sync-offline { --ac: var(--text-3); --ac-soft: var(--surface-3); }
 
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
@@ -333,9 +337,16 @@
     .legend { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
     .legend-item { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-2); font-weight: 600; white-space: nowrap; }
     .legend-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ac, var(--text-3)); flex: none; }
-    .legend-line { width: 22px; height: 0; border-top: 2px solid var(--text-3); flex: none; }
-    .legend-line.instant { border-top-style: dashed; border-color: var(--green); }
-    .legend-line.poll5 { border-top-style: dotted; border-color: var(--amber); }
+    .legend-line { width: 24px; height: 0; border-top: 2px solid var(--text-3); flex: none; }
+    .legend-line.instant { border-top: 2.5px dashed var(--green); }
+    .legend-line.poll5 { border-top: 2px dashed var(--amber); }
+    .legend-line.poll15 { border-top: 2px dotted var(--line-15m); }
+    .legend-line.offline { border-top: 2px dashed var(--text-3); opacity: 0.5; }
+    .legend-sep { width: 1px; height: 14px; background: var(--border-strong); margin: 0 2px; flex: none; }
+    .graph-sync-counts { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sync-count { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--border); background: var(--surface-2); border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 700; color: var(--text-2); white-space: nowrap; }
+    .sync-count .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sync, var(--text-3)); }
+    .sync-count b { font-weight: 800; color: var(--text); }
     .graph-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
     .graph-card { padding: 14px; display: grid; gap: 10px; }
     .graph-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 2px 4px; }
@@ -346,20 +357,32 @@
     .graph-node .node-halo { transition: transform 180ms ease; transform-box: fill-box; transform-origin: center; }
     .graph-node:hover .node-halo, .graph-node.is-selected .node-halo { transform: scale(1.08); }
     .graph-node.is-selected .node-ring { opacity: 1; }
-    .graph-node.is-disabled { opacity: 0.42; }
+    .graph-node.is-disabled { opacity: 0.55; }
     .graph-node:focus-visible .node-core { stroke-width: 5px; }
+    .graph-node .node-chip { font-size: 9.5px; font-weight: 700; fill: var(--ac); }
+    .graph-hub { cursor: pointer; }
     .node-ring { opacity: 0; transition: opacity var(--t); }
     .node-core { transition: stroke-width var(--t); }
-    .node-label { font-size: 14px; font-weight: 700; fill: var(--text); paint-order: stroke; stroke: var(--surface-2); stroke-width: 4px; stroke-linejoin: round; }
-    .node-sub { font-size: 11.5px; fill: var(--text-3); paint-order: stroke; stroke: var(--surface-2); stroke-width: 3px; }
-    .node-initial { font-size: 15px; font-weight: 800; fill: var(--ac); pointer-events: none; }
-    .hub-count { font-size: 26px; font-weight: 800; fill: var(--accent); pointer-events: none; }
-    .hub-caption { font-size: 11px; fill: var(--text-3); pointer-events: none; }
-    .edge { fill: none; stroke: var(--ac); stroke-width: 2; opacity: 0.78; }
-    .edge-sync-poll_5m { stroke-dasharray: 2 8; stroke-linecap: round; }
-    .edge-sync-instant_webhook { stroke-dasharray: 8 7; stroke-width: 2.4; animation: dash-flow 1.15s linear infinite; }
-    .edge.is-disabled { opacity: 0.28; }
-    @keyframes dash-flow { to { stroke-dashoffset: -30; } }
+    .node-label { font-size: 16px; font-weight: 700; fill: var(--text); paint-order: stroke; stroke: var(--surface-2); stroke-width: 4px; stroke-linejoin: round; }
+    .node-sub { font-size: 12px; fill: var(--text-3); paint-order: stroke; stroke: var(--surface-2); stroke-width: 3px; }
+    .node-note { font-size: 11.5px; fill: var(--text-3); paint-order: stroke; stroke: var(--surface-2); stroke-width: 3px; }
+    .node-initial { font-size: 17px; font-weight: 800; fill: var(--ac); pointer-events: none; }
+    .hub-count { font-size: 32px; font-weight: 800; fill: var(--accent); pointer-events: none; }
+    .hub-caption { font-size: 12.5px; fill: var(--text-3); pointer-events: none; }
+    .edge { fill: none; stroke: var(--line-15m, var(--text-3)); stroke-width: 2.1; opacity: 0.8; stroke-linecap: round; }
+    .edge.edge-instant_webhook { stroke: var(--green); stroke-width: 2.7; stroke-dasharray: 9 7; opacity: 1; filter: drop-shadow(0 0 3px var(--green-bg)); animation: dash-flow 1.05s linear infinite; }
+    .edge.edge-poll_5m { stroke: var(--amber); stroke-width: 2.3; stroke-dasharray: 7 7; opacity: 0.9; animation: dash-flow 2.7s linear infinite; }
+    .edge.edge-poll_15m { stroke: var(--line-15m, var(--text-3)); stroke-width: 2.2; stroke-dasharray: 1.5 7.5; opacity: 0.78; animation: dash-flow 5.5s linear infinite; }
+    .edge.edge-offline, .edge.is-disabled { stroke: var(--text-3); stroke-width: 2; stroke-dasharray: 3 7; opacity: 0.32; animation: none; filter: none; }
+    @keyframes dash-flow { to { stroke-dashoffset: -80; } }
+    .edge-particle { fill: var(--green); filter: drop-shadow(0 0 4px var(--green)); pointer-events: none; }
+    .edge-particle.is-poll5 { fill: var(--amber); filter: drop-shadow(0 0 3px var(--amber)); }
+    .cluster-box { fill: var(--accent-soft); fill-opacity: 0.42; stroke: var(--accent); stroke-opacity: 0.38; stroke-width: 1.4; stroke-dasharray: 6 5; }
+    .cluster-label { font-size: 14.5px; font-weight: 800; fill: var(--text-2); pointer-events: none; }
+    .cluster-sub { font-size: 11.5px; font-weight: 600; fill: var(--text-3); pointer-events: none; }
+    .node-live { animation: live-pulse 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .node-core-soft { fill: var(--surface); }
     .graph-panel { padding: 18px; display: grid; gap: 14px; position: sticky; top: 20px; }
     .panel-head { display: flex; align-items: center; gap: 10px; }
     .panel-title { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.4; }
@@ -417,6 +440,49 @@
     .local-summary { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .cloud-guide-card .code-box { margin-top: 12px; max-height: 360px; }
 
+    /* ---------- v1.3.0: Auto-Update (banner + modal + delta patch) ---------- */
+    .brand-ver[data-version-pill] { cursor: pointer; }
+    .brand-ver[data-version-pill]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .brand-ver .ver-dot { display: none; }
+    .brand-ver.has-update { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .brand-ver.has-update .ver-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-inline-start: 4px; vertical-align: middle; animation: pulse-dot 1.4s ease-in-out infinite; }
+    .update-banner { position: fixed; top: 12px; left: 50%; transform: translate(-50%, -160%); z-index: 90; display: flex; align-items: center; gap: 10px; width: max-content; max-width: min(700px, calc(100vw - 24px)); padding: 9px 10px 9px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--accent-border); box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none; transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 220ms ease; }
+    .update-banner.is-shown { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+    .update-banner-icon { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: none; }
+    .update-banner-icon .ico { width: 16px; height: 16px; }
+    .update-banner-text { min-width: 0; display: grid; gap: 2px; }
+    .update-banner-title { font-size: 12.5px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .update-banner-sub { font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 44vw; }
+    .update-banner-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+    .update-banner-actions .btn { white-space: nowrap; }
+    .update-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; background: var(--green-bg); color: var(--green); border: 1px solid transparent; white-space: nowrap; }
+    .update-chip.is-blue { background: var(--accent-soft); color: var(--accent); }
+    .update-chip.is-muted { background: var(--surface-2); color: var(--text-3); border-color: var(--border); }
+    .update-ver-pair { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .update-ver-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); }
+    .update-ver-pill b { direction: ltr; }
+    .update-ver-pill.is-new { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+    .update-arrow { color: var(--text-3); font-weight: 800; }
+    .update-notes { margin: 0; font-size: 12.5px; color: var(--text-2); line-height: 1.9; white-space: pre-line; }
+    .update-section { border: 1px solid var(--border); border-radius: 14px; padding: 13px; display: grid; gap: 10px; background: var(--surface-2); }
+    .update-section.is-delta { border-color: var(--accent-border); background: linear-gradient(180deg, var(--accent-soft), transparent 70%), var(--surface-2); }
+    .update-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .update-section-title { margin: 0; font-size: 13px; font-weight: 800; }
+    .update-file-list { display: flex; flex-wrap: wrap; gap: 5px; }
+    .update-file-chip { font-size: 10.5px; direction: ltr; padding: 2px 8px; border-radius: 7px; background: var(--surface); border: 1px solid var(--border); color: var(--text-2); }
+    .update-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .update-actions a.btn { text-decoration: none; }
+    .update-status { margin: 0; font-size: 11.5px; color: var(--text-2); line-height: 1.8; }
+    .update-status:empty { display: none; }
+    .update-status.is-error { color: var(--red); }
+    .update-status.is-ok { color: var(--green); }
+    .update-status.is-pending { color: var(--amber); }
+    @media (max-width: 720px) {
+      .update-banner { top: 8px; padding: 8px 8px 8px 10px; }
+      .update-banner-sub { max-width: 52vw; }
+      .update-banner-icon { display: none; }
+    }
+
     /* ---------- Modal / Wizard ---------- */
     .modal-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(8, 10, 14, 0.55); display: flex; align-items: center; justify-content: center; padding: 18px; }
     .modal { width: min(680px, 100%); max-height: 90vh; max-height: 90dvh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; box-shadow: var(--shadow-lg); padding: 18px; display: grid; gap: 14px; }
@@ -449,6 +515,133 @@
     .toast { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translate(-50%, 12px); background: var(--key); color: var(--on-key); padding: 10px 16px; border-radius: 12px; font-size: 12.5px; font-weight: 600; box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none; transition: opacity 180ms ease, transform 180ms ease; z-index: 200; max-width: min(440px, calc(100vw - 32px)); text-align: center; }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+    /* ---------- v1.3.0: Splash ---------- */
+    .splash {
+      position: fixed; inset: 0; z-index: 500;
+      display: flex; align-items: center; justify-content: center;
+      background:
+        radial-gradient(60% 50% at 50% 38%, var(--accent-soft), transparent 70%),
+        var(--bg);
+      transition: opacity 380ms ease, transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1), visibility 380ms ease;
+    }
+    .splash.is-done { opacity: 0; transform: scale(1.035); visibility: hidden; pointer-events: none; }
+    .splash-inner { display: grid; justify-items: center; gap: 14px; padding: 24px; text-align: center; }
+    .splash-mark { position: relative; width: 148px; height: 148px; display: grid; place-items: center; margin-bottom: 6px; }
+    .splash-glow { position: absolute; inset: 30px; border-radius: 26px; background: var(--accent); opacity: 0.16; filter: blur(22px); animation: splash-breathe 2.4s ease-in-out infinite; }
+    .splash-ring { position: absolute; inset: 0; border-radius: 50%; border: 1.5px dashed var(--accent-border); animation: splash-spin 11s linear infinite; }
+    .splash-ring.r2 { inset: 15px; border-color: var(--border-strong); animation-duration: 7s; animation-direction: reverse; }
+    .splash-ring i { position: absolute; top: -5px; left: calc(50% - 5px); width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .splash-ring.r2 i { top: auto; bottom: -4px; width: 8px; height: 8px; background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .splash-ring i:last-child { top: 50%; bottom: auto; left: auto; right: -4px; width: 7px; height: 7px; background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+    .splash-logo { position: relative; width: 68px; height: 68px; border-radius: 19px; box-shadow: 0 12px 32px rgba(37, 99, 235, 0.28); animation: splash-float 2.4s ease-in-out infinite; }
+    .splash-title { font-size: 25px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+    .splash-title span { color: var(--accent); }
+    .splash-sub { font-size: 13px; color: var(--text-2); font-weight: 600; }
+    .splash-bar { width: min(240px, 64vw); height: 5px; border-radius: 999px; background: var(--surface-3); overflow: hidden; position: relative; margin-top: 4px; }
+    .splash-bar span { position: absolute; inset-block: 0; width: 42%; border-radius: inherit; background: linear-gradient(90deg, transparent, var(--accent), transparent); animation: splash-shimmer 1.05s ease-in-out infinite; }
+    .splash-foot { font-size: 10.5px; color: var(--text-3); letter-spacing: 0.02em; margin-top: 2px; }
+    @keyframes splash-spin { to { transform: rotate(360deg); } }
+    @keyframes splash-shimmer { from { transform: translateX(-110%); } to { transform: translateX(270%); } }
+    .splash-bar span { animation-name: splash-shimmer-rtl; }
+    @keyframes splash-shimmer-rtl { from { transform: translateX(110%); } to { transform: translateX(-270%); } }
+    @keyframes splash-breathe { 0%, 100% { transform: scale(0.95); opacity: 0.14; } 50% { transform: scale(1.12); opacity: 0.24; } }
+    @keyframes splash-float { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.03); } }
+
+    /* ---------- v1.3.0: View & micro-interactions ---------- */
+    .view:not(.hidden) { animation: view-in 280ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+    @keyframes view-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .agent-card, .task-card, .adapter-tile, .stat-pill, .option-card, .subtask-card { transition: transform 170ms ease, box-shadow 170ms ease, border-color 170ms ease, background 170ms ease; }
+    .agent-card:hover, .task-card:hover { transform: translateY(-2px); border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+    .adapter-tile:hover, .stat-pill:hover, .option-card:hover { transform: translateY(-1px); border-color: var(--border-strong); }
+    .subtask-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+    .agent-card:active, .task-card:active, .option-card:active { transform: translateY(0) scale(0.996); }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:active:not(:disabled) { transform: translateY(0) scale(0.97); }
+    .icon-btn { transition: background var(--t), color var(--t), border-color var(--t), transform 120ms ease; }
+    .icon-btn:hover { transform: translateY(-1px); }
+    .icon-btn:active { transform: scale(0.94); }
+    .chip { transition: background var(--t), color var(--t), border-color var(--t), transform 120ms ease; }
+    .chip:hover { transform: translateY(-1px); }
+    .nav-item { position: relative; transition: background var(--t), color var(--t), border-color var(--t), transform 120ms ease; }
+    .nav-item:hover { transform: translateX(-2px); }
+    .nav-item.active::before { content: ""; position: absolute; inset-inline-start: -14px; top: 9px; bottom: 9px; width: 3px; border-radius: 999px; background: var(--accent); }
+    .bottom-item { transition: color var(--t), transform 120ms ease; }
+    .bottom-item:active { transform: scale(0.94); }
+    .bottom-item.active::after { content: ""; position: absolute; top: 2px; width: 18px; height: 3px; border-radius: 999px; background: var(--accent); }
+
+    /* ---------- v1.3.0: Modal transitions ---------- */
+    .modal-backdrop { animation: backdrop-in 180ms ease; }
+    .modal-backdrop .modal { animation: modal-in 220ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .modal-backdrop.is-closing { animation: backdrop-out 160ms ease forwards; }
+    .modal-backdrop.is-closing .modal { animation: modal-out 160ms ease forwards; }
+    @keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes modal-in { from { opacity: 0; transform: translateY(14px) scale(0.975); } to { opacity: 1; transform: none; } }
+    @keyframes modal-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(10px) scale(0.98); } }
+
+    /* ---------- v1.3.0: Live status pill ---------- */
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+      padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text-2); font-size: 11px; font-weight: 700;
+      white-space: nowrap; min-width: 0; transition: background var(--t), color var(--t), border-color var(--t);
+    }
+    .live-pill .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); flex: none; }
+    .live-pill.is-online { color: var(--green); border-color: var(--green-bg); background: var(--green-bg); }
+    .live-pill.is-online .live-dot { background: var(--green); }
+    .live-pill.is-syncing { color: var(--amber); border-color: var(--amber-bg); background: var(--amber-bg); }
+    .live-pill.is-syncing .live-dot { background: var(--amber); animation: pulse-dot 1s ease-in-out infinite; }
+    .live-pill.is-offline { color: var(--text-2); border-color: var(--border); background: var(--surface-2); }
+    .live-pill.is-offline .live-dot { background: var(--text-3); }
+    .live-pill .ico { width: 13px; height: 13px; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .topbar .live-pill { font-size: 10.5px; padding: 4px 9px; }
+
+    /* ---------- v1.3.0: Sync mode selector & auto-sync ---------- */
+    .mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .mode-btn { display: flex; align-items: center; gap: 7px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2); border-radius: 11px; min-height: 38px; padding: 6px 10px; font-size: 11.5px; font-weight: 700; transition: border-color var(--t), background var(--t), color var(--t), transform 120ms ease, box-shadow var(--t); }
+    .mode-btn .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sync, var(--text-3)); flex: none; }
+    .mode-btn:hover { transform: translateY(-1px); border-color: var(--border-strong); }
+    .mode-btn[aria-pressed="true"] { color: var(--text); border-color: var(--sync, var(--accent)); background: var(--surface); box-shadow: inset 0 0 0 1px var(--sync, var(--accent)), 0 2px 8px rgba(16, 24, 40, 0.06); }
+    .auto-sync-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding: 11px 13px; border: 1px solid var(--border); border-radius: 13px; background: var(--surface-2); }
+    .auto-sync-text { display: grid; gap: 2px; min-width: 0; }
+    .auto-sync-title { font-size: 12.5px; font-weight: 700; }
+    .auto-sync-sub { font-size: 11px; color: var(--text-3); line-height: 1.6; }
+
+    /* ---------- v1.3.0: Account / Supabase ---------- */
+    .account-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 16px; align-items: start; }
+    .account-card { display: grid; gap: 14px; }
+    .account-head { display: flex; align-items: center; gap: 11px; }
+    .account-avatar { width: 46px; height: 46px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 17px; flex: none; border: 1px solid var(--border); }
+    .account-email { font-size: 14.5px; font-weight: 800; direction: ltr; text-align: right; overflow-wrap: anywhere; }
+    .account-sub { font-size: 11.5px; color: var(--text-3); }
+    .auth-steps { display: grid; gap: 4px; }
+    .auth-step-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--accent); }
+    .auth-step-badge span { width: 18px; height: 18px; border-radius: 50%; background: var(--accent-soft); display: inline-flex; align-items: center; justify-content: center; font-size: 10px; }
+    .otp-input { text-align: center; direction: ltr; font-family: var(--mono); font-size: 24px !important; font-weight: 800; letter-spacing: 0.42em; padding-inline-start: 0.42em !important; min-height: 56px; }
+    .auth-note { display: flex; align-items: flex-start; gap: 9px; padding: 11px 13px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12px; color: var(--text-2); line-height: 1.75; }
+    .auth-note.is-error { background: var(--red-bg); border-color: transparent; color: var(--red); }
+    .auth-note.is-ok { background: var(--green-bg); border-color: transparent; color: var(--green); }
+    .auth-note.is-info { background: var(--blue-bg); border-color: transparent; color: var(--blue); }
+    .auth-note .ico { width: 15px; height: 15px; margin-top: 3px; }
+    .auth-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .auth-inline-meta { font-size: 11.5px; color: var(--text-3); }
+    .acct-kv { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; font-size: 11.5px; color: var(--text-2); }
+    .acct-kv dt { color: var(--text-3); font-weight: 600; }
+    .acct-kv dd { margin: 0; direction: ltr; text-align: right; font-family: var(--mono); overflow-wrap: anywhere; }
+    .account-nav-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); flex: none; }
+    .account-nav-dot.is-ok { background: var(--green); }
+    .account-nav-dot.is-ready { background: var(--amber); }
+    .supabase-card .sec-meta { line-height: 1.6; }
+    #account-modal-body { display: grid; gap: 12px; }
+    @media (max-width: 720px) {
+      #supabase-card .form-grid { grid-template-columns: 1fr !important; }
+    }
+
+    @media (max-width: 1080px) {
+      .account-grid { grid-template-columns: 1fr; }
+    }
+
     /* ---------- Responsive ---------- */
     @media (max-width: 1080px) {
       .graph-layout { grid-template-columns: 1fr; }
@@ -466,8 +659,9 @@
       .brand-mini { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; }
       .brand-mini img { width: 28px; height: 28px; border-radius: 8px; }
       .content { padding: 16px 14px calc(160px + env(safe-area-inset-bottom)); }
+      .brand-mini .brand-ver { margin-inline-start: 0; }
       .bottom-nav {
-        display: grid; grid-template-columns: repeat(4, 1fr);
+        display: grid; grid-template-columns: repeat(5, 1fr);
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
         padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
         background: var(--surface); border-top: 1px solid var(--border);
@@ -502,6 +696,39 @@
   </style>
 </head>
 <body>
+  <!-- ========== Splash / Loading screen ========== -->
+  <div class="splash" id="splash" role="status" aria-live="polite" aria-label="در حال اتصال به هاب ایجنت‌ها">
+    <div class="splash-inner">
+      <div class="splash-mark" aria-hidden="true">
+        <span class="splash-glow"></span>
+        <span class="splash-ring"><i></i><i></i></span>
+        <span class="splash-ring r2"><i></i><i></i></span>
+        <img class="splash-logo" src="./icon.svg" alt="" />
+      </div>
+      <div class="splash-title">Agent <span>Hub</span></div>
+      <div class="splash-sub">در حال اتصال به هاب ایجنت‌ها…</div>
+      <div class="splash-bar" aria-hidden="true"><span></span></div>
+      <div class="splash-foot">مرکز فرماندهی ایجنت‌ها</div>
+    </div>
+  </div>
+
+  <!-- ========== Auto-Update banner (non-intrusive, top) ========== -->
+  <div class="update-banner" id="update-banner" role="status" aria-live="polite">
+    <span class="update-banner-icon" aria-hidden="true">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+    </span>
+    <div class="update-banner-text">
+      <div class="update-banner-title" id="update-banner-title">نسخهٔ جدید موجود است</div>
+      <div class="update-banner-sub" id="update-banner-sub"></div>
+    </div>
+    <div class="update-banner-actions">
+      <button type="button" class="btn btn-primary btn-small" id="btn-update-banner-open">بروزرسانی</button>
+      <button type="button" class="icon-btn" id="btn-update-banner-dismiss" aria-label="بعداً یادآوری کن" title="بعداً یادآوری کن">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+
   <div class="app">
     <!-- Desktop sidebar -->
     <aside class="sidebar">
@@ -511,7 +738,12 @@
           <div class="brand-name">Agent Hub</div>
           <div class="brand-sub">مرکز فرماندهی ایجنت‌ها</div>
         </div>
-        <span class="brand-ver">v1.2.0</span>
+        <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.3.0 — بررسی به‌روزرسانی" title="نسخه v1.3.0 — بررسی به‌روزرسانی">v1.3.0<i class="ver-dot" aria-hidden="true"></i></span>
+      </div>
+
+      <div class="live-pill is-online" id="live-pill-desktop" role="status" aria-live="polite" title="وضعیت اتصال">
+        <span class="live-dot"></span>
+        <span data-live-label>آنلاین · همگام</span>
       </div>
 
       <nav class="nav-list" aria-label="بخش‌های اصلی">
@@ -534,6 +766,11 @@
           <span class="nav-label">ابری من</span>
           <span class="nav-dot" data-cloud-dot></span>
         </button>
+        <button type="button" class="nav-item" data-tab-btn="account">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span class="nav-label">حساب کاربری</span>
+          <span class="account-nav-dot" data-auth-dot></span>
+        </button>
       </nav>
 
       <div class="sidebar-foot">
@@ -543,7 +780,7 @@
         </button>
         <div class="privacy-note">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span>داده‌ها فقط در همین دستگاه ذخیره می‌شوند؛ هیچ سرور واسطی وجود ندارد.</span>
+          <span>داده‌ها در همین دستگاه ذخیره می‌شوند؛ همگام‌سازی ابری فقط با حساب اختیاری خودت انجام می‌شود.</span>
         </div>
       </div>
     </aside>
@@ -555,11 +792,17 @@
         <div class="brand-mini">
           <img src="./icon.svg" alt="" />
           <span>Agent Hub</span>
-          <span class="brand-ver">v1.2.0</span>
+          <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.3.0 — بررسی به‌روزرسانی" title="نسخه v1.3.0 — بررسی به‌روزرسانی">v1.3.0<i class="ver-dot" aria-hidden="true"></i></span>
         </div>
-        <button type="button" class="icon-btn" data-theme-toggle aria-label="تغییر تم">
-          <span class="theme-ico" aria-hidden="true"></span>
-        </button>
+        <div class="topbar-right">
+          <span class="live-pill is-online" id="live-pill-mobile" role="status" aria-live="polite" title="وضعیت اتصال">
+            <span class="live-dot"></span>
+            <span data-live-label>آنلاین · همگام</span>
+          </span>
+          <button type="button" class="icon-btn" data-theme-toggle aria-label="تغییر تم">
+            <span class="theme-ico" aria-hidden="true"></span>
+          </button>
+        </div>
       </header>
 
       <main class="content">
@@ -613,13 +856,14 @@
           <div class="view-head">
             <div>
               <h1 class="view-title">نقشهٔ جریان</h1>
-              <p class="view-sub">توپولوژی مرکز–پره: هر ایجنت چگونه به مرکز فرماندهی وصل است. روی هر گره بزن تا جزئیات، راهنما و پرامپت اتصالش را ببینی، ویرایش کنی یا کپی کنی.</p>
+              <p class="view-sub">توپولوژی زندهٔ اتصالات: پیکل اصلی و پیکل ویندوز، بهرام (Meta Muse)، اعضای خوشهٔ Altare و بقیهٔ ایجنت‌ها. روی هر گره بزن تا جزئیات و وضعیت همگام‌سازی‌اش را ببینی و حالت اتصالش را زنده عوض کنی.</p>
             </div>
           </div>
           <div class="graph-layout">
             <section class="card graph-card">
               <div class="graph-toolbar">
                 <span class="graph-summary" id="graph-summary"></span>
+                <div class="graph-sync-counts" id="graph-sync-counts" aria-label="شمار ایجنت‌ها بر اساس حالت اتصال"></div>
                 <div class="legend" id="graph-legend"></div>
               </div>
               <div class="graph-stage" id="graph-stage"></div>
@@ -662,6 +906,59 @@
           </div>
 
           <div class="cloud-grid">
+            <section class="card cloud-form-card update-card" id="update-card">
+              <div class="sec-head">
+                <h2 class="sec-title">به‌روزرسانی خودکار برنامه (Auto-Update)</h2>
+                <span class="cloud-status-badge" id="update-badge">
+                  <span class="dot"></span>
+                  <span data-update-label>بررسی نشده</span>
+                </span>
+              </div>
+              <div class="form-grid" style="grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end;">
+                <div>
+                  <label class="label" for="update-url">نشانی JSON نسخه (version.json)</label>
+                  <input id="update-url" type="url" dir="ltr" inputmode="url" placeholder="./version.json" autocomplete="off" spellcheck="false" />
+                  <p class="field-hint">پیش‌فرض <code dir="ltr">./version.json</code> در همین برنامه است و روی GitHub Pages (زیرمسیر <code dir="ltr">/agent-hub/</code>)، Cloudflare Pages یا هر میزبانی کار می‌کند. می‌توانی نشانی Worker خودت یا نسخهٔ خام GitHub را هم بگذاری، به شرط همین ساختار JSON. هنگام باز شدن برنامه بی‌صدا (با timeout شش ثانیه) بررسی می‌شود؛ اگر آفلاین باشی کاری نمی‌کند و نسخهٔ جدید را فقط نشان می‌دهد — چیزی بدون تأیید تو دانلود نمی‌شود.</p>
+                </div>
+                <div class="actions" style="margin-top:0">
+                  <button type="button" class="btn btn-primary" id="btn-update-check">بررسی دستی به‌روزرسانی</button>
+                  <button type="button" class="btn btn-secondary hidden" id="btn-update-open">مشاهده و نصب به‌روزرسانی</button>
+                </div>
+              </div>
+              <div class="cloud-result" id="update-result" aria-live="polite">
+                <span class="result-dot"></span>
+                <span id="update-result-text">هنوز بررسی نشده است.</span>
+              </div>
+              <div class="cloud-meta" id="update-meta"></div>
+            </section>
+
+            <section class="card cloud-form-card supabase-card" id="supabase-card">
+              <div class="sec-head">
+                <h2 class="sec-title">حساب کاربری و همگام‌سازی Supabase (اختیاری)</h2>
+                <span class="cloud-status-badge" id="supabase-badge">
+                  <span class="dot"></span>
+                  <span data-supabase-label>تنظیم‌نشده</span>
+                </span>
+              </div>
+              <div class="form-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
+                <div>
+                  <label class="label" for="supa-url">Supabase Project URL</label>
+                  <input id="supa-url" type="url" dir="ltr" inputmode="url" placeholder="https://your-project.supabase.co" autocomplete="off" spellcheck="false" />
+                </div>
+                <div>
+                  <label class="label" for="supa-anon">Supabase Anon Key (کلید عمومی)</label>
+                  <input id="supa-anon" type="password" dir="ltr" placeholder="eyJhbGciOi... — anon public key" autocomplete="off" spellcheck="false" />
+                </div>
+              </div>
+              <p class="field-hint">
+                این دو مقدار فقط در مرورگر خودت ذخیره می‌شود و برای ورود بدون رمز (کد یکبار مصرف ایمیلی) و ذخیرهٔ حالت هر کاربر در جدول <code dir="ltr">user_hub_states</code> استفاده می‌شود. فقط <strong>Anon Key</strong> عمومی را وارد کن؛ هرگز کلید <code dir="ltr">service_role</code> را در برنامه نگذار. ساخت جدول و فعال‌سازی کد یکبار مصرف در <code dir="ltr">supabase/README.md</code> و <code dir="ltr">supabase/schema.sql</code> توضیح داده شده است.
+              </p>
+              <div class="actions" style="margin-top:10px">
+                <button type="button" class="btn btn-primary btn-small" data-goto-account>رفتن به حساب کاربری</button>
+                <span class="auth-inline-meta" id="supabase-hint">هنوز تنظیم نشده است؛ پس از ذخیرهٔ URL و Anon Key، ورود با کد یکبار مصرف فعال می‌شود.</span>
+              </div>
+            </section>
+
             <section class="card cloud-form-card">
               <div class="sec-head">
                 <h2 class="sec-title">اتصال به Worker شخصی</h2>
@@ -687,6 +984,13 @@
                 <button type="button" class="btn btn-primary" id="btn-cloud-test">تست اتصال</button>
                 <button type="button" class="btn btn-secondary" id="btn-cloud-push">ارسال به ابر (Push)</button>
                 <button type="button" class="btn btn-secondary" id="btn-cloud-pull">دریافت از ابر (Pull)</button>
+              </div>
+              <div class="auto-sync-row">
+                <div class="auto-sync-text">
+                  <span class="auto-sync-title">همگام‌سازی خودکار (Auto-Sync)</span>
+                  <span class="auto-sync-sub" id="auto-sync-sub">پس از هر تغییر، خودکار ارسال می‌شود؛ هنگام باز کردن برنامه و برگشتن به تب هم دریافت خودکار انجام می‌شود.</span>
+                </div>
+                <button type="button" class="switch" dir="ltr" role="switch" aria-checked="false" id="auto-sync-switch" aria-label="همگام‌سازی خودکار"><span></span></button>
               </div>
               <div class="cloud-result" id="cloud-result" aria-live="polite">
                 <span class="result-dot"></span>
@@ -906,6 +1210,32 @@ export default {
             </section>
           </div>
         </section>
+        <!-- ========== VIEW: Account ========== -->
+        <section id="view-account" class="view hidden">
+          <div class="view-head">
+            <div>
+              <h1 class="view-title">حساب کاربری</h1>
+              <p class="view-sub">ورود بدون رمز با کد یکبار مصرف ایمیلی (Supabase Auth) و همگام‌سازی اختصاصی ایجنت‌ها و تسک‌ها با حساب خودت. هر کاربر داده‌های جدا و محافظت‌شده با RLS دارد.</p>
+            </div>
+            <div class="head-actions">
+              <button type="button" class="btn btn-secondary btn-small" data-auth-act="open-modal">باز کردن پنجرهٔ ورود</button>
+            </div>
+          </div>
+          <div class="account-grid">
+            <section class="card account-card" id="account-card" data-auth-root="card" aria-live="polite"></section>
+            <section class="card cloud-guide-card">
+              <div class="sec-head">
+                <h2 class="sec-title">ورود بدون رمز چطور کار می‌کند؟</h2>
+              </div>
+              <ol class="setup-list">
+                <li><span class="guide-num">۱</span><span><strong>ایمیل‌ات را وارد کن:</strong> کد تأیید ۶ رقمی واقعی به همان ایمیل فرستاده می‌شود (بدون رمز و بدون جیمیل فیک).</span></li>
+                <li><span class="guide-num">۲</span><span><strong>کد را وارد کن:</strong> تأیید مستقیم از Supabase انجام می‌شود و نشست تا وقتی خودت «خروج از حساب» را نزنی باقی می‌ماند.</span></li>
+                <li><span class="guide-num">۳</span><span><strong>همگام‌سازی اختصاصی:</strong> ایجنت‌ها، تسک‌ها و تنظیماتت خودکار در حساب خودت ذخیره و روی دستگاه‌های دیگرت بازیابی می‌شود.</span></li>
+              </ol>
+              <p class="field-hint">برای فعال‌سازی: در بخش «ابری من» نشانی پروژه و Anon Key سوپابیس را ذخیره کن و جدول <code dir="ltr">user_hub_states</code> را با <code dir="ltr">supabase/schema.sql</code> بساز.</p>
+            </section>
+          </div>
+        </section>
       </main>
     </div>
 
@@ -927,6 +1257,10 @@ export default {
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
         <span>ابری من</span>
         <span class="nav-dot" data-cloud-dot></span>
+      </button>
+      <button type="button" class="bottom-item" data-tab-btn="account">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>حساب</span>
       </button>
     </nav>
   </div>
@@ -1005,6 +1339,32 @@ export default {
     </div>
   </div>
 
+  <!-- ========== MODAL: Account / Sign-In (Email OTP) ========== -->
+  <div class="modal-backdrop hidden" id="account-modal">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+      <div class="modal-head">
+        <h2 class="modal-title" id="account-modal-title">حساب کاربری</h2>
+        <button type="button" class="icon-btn" id="account-modal-close" data-close-modal aria-label="بستن">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="account-modal-body" data-auth-root="modal" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- ========== MODAL: Auto-Update (version compare + notes + delta patch + full fallback) ========== -->
+  <div class="modal-backdrop hidden" id="update-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="update-modal-title">
+      <div class="modal-head">
+        <h2 class="modal-title" id="update-modal-title">به‌روزرسانی Agent Hub</h2>
+        <button type="button" class="icon-btn" data-close-modal aria-label="بستن">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="update-modal-body"></div>
+    </div>
+  </div>
+
   <!-- ========== MODAL: Confirm ========== -->
   <div class="modal-backdrop hidden" id="confirm-modal">
     <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
@@ -1027,14 +1387,20 @@ export default {
   <script>
     "use strict";
 
-    const APP_VERSION = "1.2.0";
+    const APP_VERSION = "1.3.0";
     const STORAGE = {
       agents: "hub:agents",
       tasks: "hub:tasks",
       theme: "hub:theme",
       tab: "hub:tab",
       cloud: "hub:cloud",
-      cloudMeta: "hub:cloud-meta"
+      cloudMeta: "hub:cloud-meta",
+      autoSync: "hub:auto-sync",
+      supabase: "hub:supabase",
+      auth: "hub:auth-session",
+      updateUrl: "hub:update-url",
+      updateSeen: "hub:update-seen",
+      updateDismissed: "hub:update-dismissed"
     };
 
     const ICONS = {
@@ -1050,32 +1416,54 @@ export default {
       moon: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
       eye: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
       eyeOff: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>',
-      graph: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>'
+      graph: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
+      user: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+      mail: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>',
+      send: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+      logout: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+      shield: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+      alert: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
     };
 
     const ADAPTER_ORDER = ["muse_bridge", "github_bridge", "http_queue", "telegram_bot", "openai_api", "manual_prompt"];
-    const SYNC_ORDER = ["poll_15m", "poll_5m", "instant_webhook"];
+    const SYNC_ORDER = ["poll_15m", "poll_5m", "instant_webhook", "offline"];
+    const SYNC_GRAPH_ORDER = ["instant_webhook", "poll_5m", "poll_15m", "offline"];
 
     const SYNC_MODES = {
       poll_15m: {
         label: "ساده و امن · هر ۱۵ دقیقه",
         short: "ساده · هر ۱۵ دقیقه",
+        btn: "۱۵ دقیقه",
         desc: "چک خودکار هر ۱۵ دقیقه — پیشنهادی، بدون Secret",
         css: "sync-poll_15m"
       },
       poll_5m: {
         label: "سریع و ساده · هر ۵ دقیقه",
         short: "سریع · هر ۵ دقیقه",
+        btn: "۵ دقیقه",
         desc: "چک خودکار هر ۵ دقیقه — بدون Secret",
         css: "sync-poll_5m"
       },
       instant_webhook: {
         label: "فوری و لحظه‌ای · Webhook / MuseKnock",
         short: "فوری · Webhook لحظه‌ای",
+        btn: "لحظه‌ای",
         desc: "روی کلادفلر — خط‌چین متحرک روی نقشه",
         css: "sync-instant_webhook"
+      },
+      offline: {
+        label: "آفلاین · بدون همگام‌سازی",
+        short: "آفلاین",
+        btn: "آفلاین",
+        desc: "اتصال خاموش — نه کاری می‌فرستد و نه نتیجه‌ای می‌گیرد",
+        css: "sync-offline"
       }
     };
+
+    function getEffectiveSyncMode(agent) {
+      if (!agent || !agent.enabled) return "offline";
+      return SYNC_MODES[agent.syncMode] ? agent.syncMode : "poll_15m";
+    }
 
     const STATUS = {
       queued: { label: "در صف", css: "status-queued" },
@@ -1087,6 +1475,16 @@ export default {
       const repo = agent.endpoint || "owner/agent-hub";
       const sync = agent.syncMode || "poll_15m";
       const syncShort = (SYNC_MODES[sync] || SYNC_MODES.poll_15m).short;
+      if (sync === "offline") {
+        return {
+          title: "همگام‌سازی آفلاین (خاموش)",
+          steps: [
+            "۱. این ایجنت در حالت آفلاین است و کار جدیدی دریافت نمی‌کند.",
+            "۲. هر وقت خواستی حالت اتصال را از روی نقشه یا ویرایش ایجنت به لحظه‌ای، ۵ دقیقه یا ۱۵ دقیقه برگردان."
+          ],
+          prompt: `همگام‌سازی ایجنت ${agent.name} فعلاً در حالت آفلاین است؛ کاری ارسال نکن.`
+        };
+      }
       if (agent.adapter === "muse_bridge" || agent.adapter === "github_bridge") {
         if (sync === "instant_webhook") {
           return {
@@ -1254,6 +1652,12 @@ export default {
     let detailAgentId = null;
     let cloudBusy = false;
     let confirmResolver = null;
+    let suppressDirty = false;
+    let autoSyncTimer = null;
+    let syncInFlight = 0;
+    let autoPullLast = 0;
+    let resendTicker = null;
+    const authUi = { step: 1, email: "", otp: "", busy: false, error: "", notice: "", resendUntil: 0 };
     const wizard = { step: 1, editingId: null };
 
     /* ---------- tiny helpers ---------- */
@@ -1279,6 +1683,41 @@ export default {
     function truncate(str, max) {
       const chars = Array.from(String(str || ""));
       return chars.length > max ? chars.slice(0, max - 1).join("") + "…" : chars.join("");
+    }
+    let _svgMeasureCtx = null;
+    let _svgFontFamily = "";
+    function svgMeasureFont(size, weight) {
+      if (!_svgFontFamily) {
+        try {
+          const cs = window.getComputedStyle(document.body);
+          _svgFontFamily = (cs && cs.fontFamily) || "Tahoma, sans-serif";
+        } catch (_) { _svgFontFamily = "Tahoma, sans-serif"; }
+      }
+      return (weight || 400) + " " + size + "px " + _svgFontFamily;
+    }
+    function measureSvgText(str, font) {
+      try {
+        if (!_svgMeasureCtx) {
+          const canvas = document.createElement("canvas");
+          _svgMeasureCtx = canvas.getContext("2d");
+        }
+        _svgMeasureCtx.font = font;
+        return _svgMeasureCtx.measureText(String(str || "")).width;
+      } catch (_) {
+        return Array.from(String(str || "")).length * 7.2;
+      }
+    }
+    // Width-based, RTL-safe label fitting: short node titles are never truncated
+    // (fixes the old character-count cut on titles like «هرمس ۲»), and when a
+    // title really is too wide the ellipsis goes at its logical end (left in RTL).
+    function fitSvgText(str, maxWidth, font) {
+      const chars = Array.from(String(str || "").trim());
+      if (!chars.length) return "";
+      const whole = chars.join("");
+      if (!(maxWidth > 0) || measureSvgText(whole, font) <= maxWidth) return whole;
+      const out = chars.slice();
+      while (out.length > 1 && measureSvgText(out.join("").replace(/\s+$/, "") + "…", font) > maxWidth) out.pop();
+      return out.join("").replace(/\s+$/, "") + "…";
     }
     function formatDateTime(iso) {
       if (!iso) return "—";
@@ -1392,6 +1831,7 @@ export default {
     }
     function saveAgents(list) {
       try { localStorage.setItem(STORAGE.agents, JSON.stringify((list || []).map(normalizeAgent))); } catch (_) {}
+      markStateDirty();
     }
 
     /* ---------- data: tasks ---------- */
@@ -1441,6 +1881,7 @@ export default {
     }
     function saveTasks(list) {
       try { localStorage.setItem(STORAGE.tasks, JSON.stringify((list || []).map(normalizeTask))); } catch (_) {}
+      markStateDirty();
     }
     function resolveSubAgent(sub, agents) {
       const found = agents.find(function (a) { return a.id === sub.agentId; });
@@ -1516,16 +1957,30 @@ export default {
     }
 
     /* ---------- modals ---------- */
+    function isReducedMotion() {
+      try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (_) { return false; }
+    }
     function openModal(id) {
       const el = $(id);
       if (!el) return;
+      if (el._closeTimer) { clearTimeout(el._closeTimer); el._closeTimer = null; }
+      el.classList.remove("is-closing");
       el.classList.remove("hidden");
       updateBodyModalState();
     }
     function closeModal(id) {
       const el = $(id);
-      if (!el) return;
-      el.classList.add("hidden");
+      if (!el || el.classList.contains("hidden") || el.classList.contains("is-closing")) return;
+      const finish = function () {
+        el._closeTimer = null;
+        el.classList.remove("is-closing");
+        el.classList.add("hidden");
+        updateBodyModalState();
+      };
+      if (isReducedMotion()) { finish(); return; }
+      el.classList.add("is-closing");
+      if (el._closeTimer) clearTimeout(el._closeTimer);
+      el._closeTimer = setTimeout(finish, 170);
       updateBodyModalState();
     }
     function updateBodyModalState() {
@@ -1557,7 +2012,7 @@ export default {
     function renderStats() {
       const agents = getAgents();
       const tasks = getTasks();
-      const activeCount = agents.filter(function (a) { return a.enabled; }).length;
+      const activeCount = agents.filter(function (a) { return getEffectiveSyncMode(a) !== "offline"; }).length;
       const openCount = tasks.filter(function (t) { return t.subtasks.some(function (s) { return s.status !== "done"; }); }).length;
       const doneCount = tasks.reduce(function (acc, t) {
         return acc + t.subtasks.filter(function (s) { return s.status === "done"; }).length;
@@ -1573,7 +2028,7 @@ export default {
     function renderManualChips() {
       const box = $("manual-chips");
       if (!box) return;
-      const active = getAgents().filter(function (a) { return a.enabled; });
+      const active = getAgents().filter(function (a) { return getEffectiveSyncMode(a) !== "offline"; });
       box.innerHTML = "";
       active.forEach(function (a) {
         const b = document.createElement("button");
@@ -1773,7 +2228,7 @@ export default {
       });
     }
 
-    /* ---------- rendering: graph ---------- */
+    /* ---------- rendering: graph (v1.3.0 hierarchical topology) ---------- */
     function renderLegend() {
       const box = $("graph-legend");
       if (!box) return;
@@ -1781,40 +2236,241 @@ export default {
         return `<span class="legend-item"><span class="legend-dot ad-${key}"></span>${escapeHtml(ADAPTERS[key].label)}</span>`;
       }).join("");
       box.innerHTML = `
-        ${adapterItems}
         <span class="legend-item"><span class="legend-line instant"></span>لحظه‌ای</span>
         <span class="legend-item"><span class="legend-line poll5"></span>هر ۵ دقیقه</span>
-        <span class="legend-item"><span class="legend-line"></span>هر ۱۵ دقیقه</span>
+        <span class="legend-item"><span class="legend-line poll15"></span>هر ۱۵ دقیقه</span>
+        <span class="legend-item"><span class="legend-line offline"></span>آفلاین</span>
+        <span class="legend-sep"></span>
+        ${adapterItems}
       `;
     }
 
-    function graphNodeMarkup(agent, x, y, cx, cy) {
+    function getGraphStructure(agents) {
+      const byId = new Map();
+      agents.forEach(function (a) { byId.set(a.id, a); });
+      let primary = byId.get("pickle-main") || null;
+      if (!primary) {
+        const gh = agents.filter(function (a) { return a.adapter === "github_bridge" && a.id !== "pickle-win"; });
+        primary = gh.find(function (a) { return a.enabled; }) || gh[0] || null;
+      }
+      let desktop = byId.get("pickle-win") || null;
+      if (desktop && primary && desktop.id === primary.id) desktop = null;
+      let muse = byId.get("muse") || null;
+      if (muse && ((primary && muse.id === primary.id) || (desktop && muse.id === desktop.id))) muse = null;
+      if (!muse) {
+        muse = agents.find(function (a) { return a.adapter === "muse_bridge" && a !== primary && a !== desktop; }) || null;
+      }
+      const used = {};
+      if (primary) used[primary.id] = true;
+      if (desktop) used[desktop.id] = true;
+      if (muse) used[muse.id] = true;
+
+      const groupMap = new Map();
+      agents.forEach(function (a) {
+        if (a.adapter !== "http_queue" || used[a.id]) return;
+        let host = "local";
+        if (a.endpoint) {
+          try { host = new URL(a.endpoint).host || "local"; } catch (_) { host = String(a.endpoint).replace(/^[a-z]+:\/\//i, "").split("/")[0] || "local"; }
+        }
+        if (!groupMap.has(host)) groupMap.set(host, []);
+        groupMap.get(host).push(a);
+        used[a.id] = true;
+      });
+      const httpGroups = [];
+      groupMap.forEach(function (list, host) {
+        const loopback = /^(127\.0\.0\.1|localhost|\[?::1\]?)(:\d+)?$/i.test(host);
+        httpGroups.push({ host: host, label: loopback ? "Altare" : host, agents: list });
+      });
+      httpGroups.sort(function (a, b) { return b.agents.length - a.agents.length; });
+      const others = agents.filter(function (a) { return !used[a.id]; });
+      const desktopParent = (desktop && primary && primary.enabled) ? primary : null;
+      return { primary: primary, desktop: desktop, desktopParent: desktopParent, muse: muse, httpGroups: httpGroups, others: others };
+    }
+
+    function computeGraphLayout(structure, compact) {
+      const W = compact ? 440 : 960;
+      const nodes = [];
+      const clusters = [];
+      const hub = { x: compact ? 220 : 500, y: compact ? 92 : 290, r: compact ? 38 : 46 };
+      const nodeR = 24;
+
+      function addSlot(agent, x, y, parentId) {
+        if (!agent) return null;
+        const slot = { agent: agent, x: x, y: y, parentId: parentId || null };
+        nodes.push(slot);
+        return slot;
+      }
+
+      if (compact) {
+        addSlot(structure.primary, 350, 252, null);
+        addSlot(structure.desktop, 350, 424, structure.desktopParent ? structure.desktopParent.id : null);
+        addSlot(structure.muse, 86, 252, null);
+        let cursorY = 512;
+        structure.httpGroups.forEach(function (grp) {
+          const count = grp.agents.length;
+          const cols = count === 1 ? 1 : 2;
+          const rows = Math.ceil(count / 2);
+          const left = 16;
+          const width = W - 32;
+          const top = cursorY;
+          const height = 66 + (rows - 1) * 112 + 84 + 8;
+          const members = [];
+          grp.agents.forEach(function (ag, i) {
+            const col = i % 2;
+            const row = Math.floor(i / 2);
+            const x = cols === 1 ? Math.round(left + width / 2) : (col === 0 ? 118 : 322);
+            const y = top + 66 + row * 112;
+            members.push(addSlot(ag, x, y, null));
+          });
+          clusters.push({ x: left, y: top, w: width, h: height, label: grp.label, sub: `${faNum(count)} ایجنت`, members: members });
+          cursorY = top + height + 18;
+        });
+        let bottom = Math.max(hub.y + hub.r + 82, structure.desktop ? 424 + 84 : 0, 308, cursorY);
+        const others = structure.others;
+        const perRow = 2;
+        const otherRows = Math.ceil(others.length / perRow);
+        const firstY = bottom + 48;
+        others.forEach(function (ag, i) {
+          const col = i % perRow;
+          const row = Math.floor(i / perRow);
+          const x = col === 0 ? 112 : 328;
+          addSlot(ag, x, firstY + row * 112, null);
+        });
+        if (otherRows > 0) bottom = firstY + (otherRows - 1) * 112 + 70;
+        return { W: W, H: Math.round(bottom + 24), hub: hub, nodes: nodes, clusters: clusters, nodeR: nodeR };
+      }
+
+      addSlot(structure.primary, 840, 185, null);
+      addSlot(structure.desktop, 840, 395, structure.desktopParent ? structure.desktopParent.id : null);
+      addSlot(structure.muse, 130, 150, null);
+      let clusterBottom = 0;
+      let rowCursor = 232;
+      structure.httpGroups.forEach(function (grp) {
+        const count = grp.agents.length;
+        const cols = count === 1 ? 1 : 2;
+        const rows = Math.ceil(count / 2);
+        const left = 36;
+        const width = 344;
+        const top = rowCursor;
+        const height = 68 + (rows - 1) * 114 + 84 + 8;
+        const members = [];
+        grp.agents.forEach(function (ag, i) {
+          const col = i % 2;
+          const row = Math.floor(i / 2);
+          const x = cols === 1 ? Math.round(left + width / 2) : (col === 0 ? 118 : 294);
+          const y = top + 70 + row * 114;
+          members.push(addSlot(ag, x, y, null));
+        });
+        clusters.push({ x: left, y: top, w: width, h: height, label: grp.label, sub: `${faNum(count)} ایجنت`, members: members });
+        clusterBottom = top + height;
+        rowCursor = clusterBottom + 16;
+      });
+      let bottom = Math.max(hub.y + hub.r + 84, structure.desktop ? 395 + 84 : 0, structure.muse ? 150 + 70 : 0, clusterBottom);
+      const others = structure.others;
+      const perRow = 3;
+      const otherRows = Math.ceil(others.length / perRow);
+      const xs = [176, 480, 784];
+      const firstY = bottom + 56;
+      others.forEach(function (ag, i) {
+        const col = i % perRow;
+        const row = Math.floor(i / perRow);
+        addSlot(ag, xs[col], firstY + row * 116, null);
+      });
+      if (otherRows > 0) bottom = firstY + (otherRows - 1) * 116 + 70;
+      return { W: W, H: Math.round(Math.max(540, bottom + 26)), hub: hub, nodes: nodes, clusters: clusters, nodeR: nodeR };
+    }
+
+    function buildEdgeCurve(x1, y1, x2, y2, r1, r2, bend) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+      const ux = dx / dist;
+      const uy = dy / dist;
+      const sx = x1 + ux * (r1 + 6);
+      const sy = y1 + uy * (r1 + 6);
+      const tx = x2 - ux * (r2 + 6);
+      const ty = y2 - uy * (r2 + 6);
+      const mx = (sx + tx) / 2;
+      const my = (sy + ty) / 2;
+      const nx = -uy;
+      const ny = ux;
+      const c = bend == null ? dist * 0.10 : bend;
+      const cx = mx + nx * c;
+      const cy = my + ny * c;
+      return `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`;
+    }
+
+    function graphEdgeMarkup(from, to, agent, opts) {
+      opts = opts || {};
+      const mode = getEffectiveSyncMode(agent);
+      const dist = Math.sqrt(Math.pow(to.x - from.x, 2) + Math.pow(to.y - from.y, 2)) || 1;
+      const vertical = Math.abs(to.x - from.x) < 8;
+      const bend = vertical ? -dist * 0.26 : dist * 0.10;
+      const d = buildEdgeCurve(from.x, from.y, to.x, to.y, from.r, opts.childR || 24, bend);
+      const cls = `edge edge-${mode} ad-${agent.adapter}${agent.enabled ? "" : " is-disabled"}`;
+      let particle = "";
+      if (agent.enabled && !opts.reduced && (mode === "instant_webhook" || mode === "poll_5m")) {
+        const dur = mode === "instant_webhook" ? "2.1s" : "4.8s";
+        const rad = mode === "instant_webhook" ? 2.9 : 2.1;
+        particle = `<circle class="edge-particle${mode === "poll_5m" ? " is-poll5" : ""}" r="${rad}"><animateMotion dur="${dur}" repeatCount="indefinite" path="${d}"></animateMotion></circle>`;
+      }
+      return `<path class="${cls}" d="${d}"></path>${particle}`;
+    }
+
+    function graphDisplayName(name) {
+      const full = String(name || "").trim();
+      const stripped = full.replace(/\s*[\(（][^\)）]*[\)）]\s*$/g, "").trim();
+      return stripped.length >= 2 ? stripped : full;
+    }
+
+    function graphNodeMarkup(agent, x, y, opts) {
+      opts = opts || {};
       const ad = ADAPTERS[agent.adapter] || ADAPTERS.manual_prompt;
-      const syncKey = SYNC_MODES[agent.syncMode] ? agent.syncMode : "poll_15m";
-      const sm = SYNC_MODES[syncKey];
+      const syncKey = getEffectiveSyncMode(agent);
+      const sm = SYNC_MODES[syncKey] || SYNC_MODES.poll_15m;
       const r = 24;
       const selected = selectedGraphId === agent.id;
-      const aria = `${agent.name} — ${ad.label} — ${sm.short}${agent.enabled ? "" : " — غیرفعال"}`;
+      const displayName = graphDisplayName(agent.name);
+      // Width-based fitting (instead of a flat character count): short titles such
+      // as «هرمس ۲» are never cut, and the ellipsis of a long RTL title lands at the
+      // logical end (left side) as expected in RTL.
+      const labelText = fitSvgText(displayName, opts.compact ? 132 : 172, svgMeasureFont(16, 700));
+      const subLabel = fitSvgText(ad.label, opts.compact ? 120 : 148, svgMeasureFont(12, 400));
+      const noteLabel = opts.subExtra ? fitSvgText(opts.subExtra, opts.compact ? 120 : 148, svgMeasureFont(11.5, 400)) : "";
+      const aria = `${agent.name} — ${ad.label}${opts.subExtra ? " — " + opts.subExtra : ""} — ${sm.short}${agent.enabled ? "" : " — غیرفعال"}`;
       return `
-        <line class="edge ad-${agent.adapter} edge-${sm.css}${agent.enabled ? "" : " is-disabled"}" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"></line>
         <g class="graph-node ad-${agent.adapter} ${sm.css}${selected ? " is-selected" : ""}${agent.enabled ? "" : " is-disabled"}" data-agent-id="${escapeHtml(agent.id)}" tabindex="0" role="button" aria-label="${escapeHtml(aria)}">
           <circle class="node-halo" cx="${x}" cy="${y}" r="${r + 7}" fill="var(--ac-soft)"></circle>
           <circle class="node-ring" cx="${x}" cy="${y}" r="${r + 6}" fill="none" stroke="var(--ac)" stroke-width="2" stroke-dasharray="4 4"></circle>
           <circle class="node-core" cx="${x}" cy="${y}" r="${r}" fill="var(--surface)" stroke="var(--ac)" stroke-width="3"></circle>
-          <text class="node-initial" x="${x}" y="${y + 4.5}" text-anchor="middle">${escapeHtml(initialOf(agent.name))}</text>
-          <circle class="node-sync-badge" cx="${x - r + 5}" cy="${y - r + 5}" r="5" fill="var(--sync)" stroke="var(--surface-2)" stroke-width="2"></circle>
-          <text class="node-label" x="${x}" y="${y + r + 20}" text-anchor="middle">${escapeHtml(truncate(agent.name, 18))}</text>
-          <text class="node-sub" x="${x}" y="${y + r + 35}" text-anchor="middle">${escapeHtml(ad.label)}</text>
+          <text class="node-initial" x="${x}" y="${y + 5}" text-anchor="middle">${escapeHtml(initialOf(agent.name))}</text>
+          <circle class="node-sync-badge${agent.enabled && syncKey !== "offline" ? " node-live" : ""}" cx="${x - r + 5}" cy="${y - r + 5}" r="5" fill="var(--sync)" stroke="var(--surface-2)" stroke-width="2"></circle>
+          <text class="node-label" x="${x}" y="${y + r + 22}" text-anchor="middle">${escapeHtml(labelText)}</text>
+          <text class="node-sub" x="${x}" y="${y + r + 38}" text-anchor="middle">${escapeHtml(subLabel)}</text>
+          ${noteLabel ? `<text class="node-note" x="${x}" y="${y + r + 56}" text-anchor="middle">${escapeHtml(noteLabel)}</text>` : ""}
         </g>`;
     }
 
     function renderGraph() {
       const agents = getAgents();
+      const structure = getGraphStructure(agents);
       const summaryEl = $("graph-summary");
       if (summaryEl) {
-        const enabledCount = agents.filter(function (a) { return a.enabled; }).length;
-        const instantCount = agents.filter(function (a) { return a.enabled && (a.syncMode || "poll_15m") === "instant_webhook"; }).length;
+        const enabledCount = agents.filter(function (a) { return getEffectiveSyncMode(a) !== "offline"; }).length;
+        const instantCount = agents.filter(function (a) { return getEffectiveSyncMode(a) === "instant_webhook"; }).length;
         summaryEl.textContent = `${faNum(agents.length)} ایجنت · ${faNum(enabledCount)} فعال · ${faNum(instantCount)} اتصال لحظه‌ای`;
+      }
+      const countsEl = $("graph-sync-counts");
+      if (countsEl) {
+        const counts = { instant_webhook: 0, poll_5m: 0, poll_15m: 0, offline: 0 };
+        agents.forEach(function (a) {
+          const k = getEffectiveSyncMode(a);
+          counts[k] = (counts[k] || 0) + 1;
+        });
+        countsEl.innerHTML = SYNC_GRAPH_ORDER.map(function (k) {
+          const sm = SYNC_MODES[k];
+          return `<span class="sync-count ${sm.css}" title="${escapeHtml(sm.label)}"><span class="dot"></span>${escapeHtml(sm.btn)} <b>${faNum(counts[k])}</b></span>`;
+        }).join("");
       }
       if (selectedGraphId !== "hub" && !agents.some(function (a) { return a.id === selectedGraphId; })) {
         selectedGraphId = "hub";
@@ -1832,44 +2488,77 @@ export default {
             </div>`;
         } else {
           const compact = (typeof window !== "undefined" && window.innerWidth && window.innerWidth < 720);
-          const W = compact ? 440 : 840;
-          const H = compact ? 540 : 600;
-          const cx = W / 2;
-          const cy = compact ? 262 : 292;
-          const rx = compact ? 158 : 300;
-          const ry = compact ? 188 : 214;
-          const n = agents.length;
-          const nodes = [];
-          agents.forEach(function (agent, i) {
-            const angle = (-Math.PI / 2) + (i * 2 * Math.PI) / n;
-            const x = Math.round(cx + rx * Math.cos(angle));
-            const y = Math.round(cy + ry * Math.sin(angle));
-            nodes.push(graphNodeMarkup(agent, x, y, cx, cy));
+          const layout = computeGraphLayout(structure, compact);
+          const reduced = isReducedMotion();
+          const byId = new Map();
+          layout.nodes.forEach(function (slot) { byId.set(slot.agent.id, slot); });
+          const edges = [];
+          layout.nodes.forEach(function (slot) {
+            const parentSlot = slot.parentId ? byId.get(slot.parentId) : null;
+            const from = parentSlot
+              ? { x: parentSlot.x, y: parentSlot.y, r: layout.nodeR }
+              : { x: layout.hub.x, y: layout.hub.y, r: layout.hub.r };
+            edges.push(graphEdgeMarkup(from, { x: slot.x, y: slot.y }, slot.agent, { childR: layout.nodeR, reduced: reduced }));
           });
-          const activeCount = agents.filter(function (a) { return a.enabled; }).length;
+          const clusterMarkup = layout.clusters.map(function (c) {
+            return `<g class="graph-cluster" aria-hidden="true">
+              <rect class="cluster-box" x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="20"></rect>
+              <text class="cluster-label" x="${c.x + 16}" y="${c.y + 26}" direction="ltr" text-anchor="start">${escapeHtml(c.label)}</text>
+              <text class="cluster-sub" x="${c.x + c.w - 14}" y="${c.y + 26}" direction="ltr" text-anchor="end">${escapeHtml(c.sub)}</text>
+            </g>`;
+          }).join("");
+          const nodesMarkup = layout.nodes.map(function (slot) {
+            let extra = "";
+            if (structure.primary && structure.desktop && slot.agent.id === structure.primary.id) extra = "پل ویندوز";
+            else if (structure.desktop && slot.agent.id === structure.desktop.id) extra = slot.parentId ? "از پل اصلی" : "به مرکز";
+            return graphNodeMarkup(slot.agent, slot.x, slot.y, { compact: compact, subExtra: extra, reduced: reduced });
+          }).join("");
+          const activeCount = agents.filter(function (a) { return getEffectiveSyncMode(a) !== "offline"; }).length;
+          const hr = layout.hub.r;
+          const hubCountY = layout.hub.y - (compact ? 3 : 5);
           const hub = `
             <g class="graph-node graph-hub${selectedGraphId === "hub" ? " is-selected" : ""}" data-hub="1" tabindex="0" role="button" aria-label="مرکز فرماندهی Agent Hub">
-              <circle class="node-halo" cx="${cx}" cy="${cy}" r="64" fill="var(--accent-soft)"></circle>
-              <circle class="node-ring" cx="${cx}" cy="${cy}" r="58" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 5"></circle>
-              <circle class="node-core" cx="${cx}" cy="${cy}" r="46" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5"></circle>
-              <text class="hub-count" x="${cx}" y="${cy - 2}" text-anchor="middle">${faNum(activeCount)}</text>
-              <text class="hub-caption" x="${cx}" y="${cy + 16}" text-anchor="middle">ایجنت فعال</text>
-              <text class="node-label" x="${cx}" y="${cy + 76}" text-anchor="middle">مرکز فرماندهی</text>
+              <circle class="node-halo" cx="${layout.hub.x}" cy="${layout.hub.y}" r="${hr + 16}" fill="var(--accent-soft)"></circle>
+              <circle class="node-ring" cx="${layout.hub.x}" cy="${layout.hub.y}" r="${hr + 10}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 5"></circle>
+              <circle class="node-core" cx="${layout.hub.x}" cy="${layout.hub.y}" r="${hr}" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5"></circle>
+              <text class="hub-count" x="${layout.hub.x}" y="${hubCountY}" text-anchor="middle"${compact ? ' font-size="24"' : ''}>${faNum(activeCount)}</text>
+              <text class="hub-caption" x="${layout.hub.x}" y="${layout.hub.y + 16}" text-anchor="middle">ایجنت فعال</text>
+              <text class="node-label" x="${layout.hub.x}" y="${layout.hub.y + hr + 28}" text-anchor="middle">مرکز فرماندهی</text>
             </g>`;
-          stage.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="نقشهٔ اتصال ایجنت‌ها به مرکز فرماندهی">${nodes.join("")}${hub}</svg>`;
+          stage.innerHTML = `<svg viewBox="0 0 ${layout.W} ${layout.H}" role="img" aria-label="نقشهٔ اتصال ایجنت‌ها به مرکز فرماندهی">${clusterMarkup}${edges.join("")}${nodesMarkup}${hub}</svg>`;
         }
       }
       renderGraphPanel();
+    }
+
+    function graphRelationInfo(agent, structure) {
+      const parts = [];
+      if (structure.desktop && agent.id === structure.desktop.id) {
+        if (structure.desktopParent) parts.push(`متصل از طریق ${structure.desktopParent.name}`);
+        else parts.push("پیکل اصلی در دسترس نیست؛ اتصال مستقیم به مرکز");
+      } else if (structure.primary && agent.id === structure.primary.id) {
+        parts.push("پل اصلی به هاب");
+        if (structure.desktop) parts.push(`مرکز اتصال ${structure.desktop.name}`);
+      } else if (structure.muse && agent.id === structure.muse.id) {
+        parts.push("کانال Meta Muse");
+      } else {
+        const grp = structure.httpGroups.find(function (g) { return g.agents.some(function (a) { return a.id === agent.id; }); });
+        if (grp) parts.push(`عضو خوشهٔ ${grp.label}`);
+        else parts.push("اتصال مستقیم به مرکز فرماندهی");
+      }
+      if (agent.syncMode === "offline" || !agent.enabled) parts.push("خارج از همگام‌سازی");
+      return parts.join(" · ");
     }
 
     function renderGraphPanel() {
       const panel = $("graph-panel");
       if (!panel) return;
       const agents = getAgents();
+      const structure = getGraphStructure(agents);
       const selectedAgent = selectedGraphId !== "hub" ? agents.find(function (a) { return a.id === selectedGraphId; }) : null;
 
       if (selectedGraphId === "hub" || !selectedAgent) {
-        const activeCount = agents.filter(function (a) { return a.enabled; }).length;
+        const activeCount = agents.filter(function (a) { return getEffectiveSyncMode(a) !== "offline"; }).length;
         const adapterCounts = {};
         ADAPTER_ORDER.forEach(function (k) { adapterCounts[k] = 0; });
         agents.forEach(function (a) { if (adapterCounts[a.adapter] !== undefined) adapterCounts[a.adapter]++; });
@@ -1877,11 +2566,14 @@ export default {
           return `<span class="role-chip ad-${k}"><span class="dot"></span>${escapeHtml(ADAPTERS[k].label)} · ${faNum(adapterCounts[k])}</span>`;
         }).join("") || '<span class="sec-meta">هنوز آداپتوری ثبت نشده</span>';
         const syncCounts = {};
-        SYNC_ORDER.forEach(function (k) { syncCounts[k] = 0; });
-        agents.forEach(function (a) { const k = SYNC_MODES[a.syncMode] ? a.syncMode : "poll_15m"; syncCounts[k]++; });
-        const syncChips = SYNC_ORDER.map(function (k) {
-          return `<span class="sync-chip ${SYNC_MODES[k].css}"><span class="dot"></span>${escapeHtml(SYNC_MODES[k].short)} · ${faNum(syncCounts[k])}</span>`;
+        SYNC_GRAPH_ORDER.forEach(function (k) { syncCounts[k] = 0; });
+        agents.forEach(function (a) { const k = getEffectiveSyncMode(a); syncCounts[k] = (syncCounts[k] || 0) + 1; });
+        const syncChips = SYNC_GRAPH_ORDER.map(function (k) {
+          return `<span class="sync-chip ${SYNC_MODES[k].css}"><span class="dot"></span>${escapeHtml(SYNC_MODES[k].btn)} · ${faNum(syncCounts[k])}</span>`;
         }).join("");
+        const auto = isAutoSyncEnabled();
+        const backend = getActiveBackend();
+        const autoText = auto ? (backend === "supabase" ? "روشن · همگام با حساب کاربری" : backend === "worker" ? "روشن · همگام با Worker شخصی" : "روشن — پس از تنظیم مقصد همگام می‌شود") : "خاموش";
 
         panel.innerHTML = `
           <div class="panel-head">
@@ -1891,23 +2583,28 @@ export default {
               <div class="panel-sub">Agent Hub v${APP_VERSION}</div>
             </div>
           </div>
-          <p class="agent-desc">هر ایجنت با یک خط به مرکز وصل است. رنگ گره‌ها نوع آداپتور و الگوی خط، سرعت همگام‌سازی را نشان می‌دهد؛ خط‌چین متحرک یعنی همگام‌سازی لحظه‌ای (Webhook).</p>
+          <p class="agent-desc">مسیر اتصال: مرکز فرماندهی ← پیکل اصلی (موبایل) ← پیکل ویندوز؛ بهرام (Meta Muse) و خوشهٔ Altare و دیگر ایجنت‌ها هم مستقیم به مرکز وصل‌اند. رنگ گره نوع آداپتور و الگوی خط، حالت همگام‌سازی را نشان می‌دهد.</p>
           <div class="chips-wrap">
             <span class="stat-pill"><strong>${faNum(agents.length)}</strong><span>کل ایجنت‌ها</span></span>
             <span class="stat-pill"><strong>${faNum(activeCount)}</strong><span>فعال</span></span>
-            <span class="stat-pill"><strong>${faNum(agents.length - activeCount)}</strong><span>غیرفعال</span></span>
+            <span class="stat-pill"><strong>${faNum(agents.length - activeCount)}</strong><span>آفلاین / غیرفعال</span></span>
+          </div>
+          <div class="panel-block">
+            <div class="panel-section-title">حالت همگام‌سازی (زنده)</div>
+            <div class="chips-wrap">${syncChips}</div>
           </div>
           <div class="panel-block">
             <div class="panel-section-title">توزیع آداپتورها</div>
             <div class="chips-wrap">${adapterChips}</div>
           </div>
           <div class="panel-block">
-            <div class="panel-section-title">سرعت همگام‌سازی</div>
-            <div class="chips-wrap">${syncChips}</div>
+            <div class="panel-section-title">همگام‌سازی خودکار</div>
+            <span class="auth-inline-meta">${escapeHtml(autoText)}</span>
           </div>
           <div class="actions">
             <button type="button" class="btn btn-primary btn-small" data-panel-act="add-agent">+ افزودن ایجنت</button>
-            <button type="button" class="btn btn-secondary btn-small" data-panel-act="goto-cloud">رفتن به ابری من</button>
+            <button type="button" class="btn btn-secondary btn-small" data-panel-act="goto-cloud">ابری من</button>
+            <button type="button" class="btn btn-secondary btn-small" data-panel-act="goto-account">حساب کاربری</button>
           </div>
         `;
         return;
@@ -1915,21 +2612,29 @@ export default {
 
       const ag = selectedAgent;
       const ad = ADAPTERS[ag.adapter] || ADAPTERS.manual_prompt;
-      const sm = SYNC_MODES[ag.syncMode || "poll_15m"] || SYNC_MODES.poll_15m;
+      const syncKey = getEffectiveSyncMode(ag);
+      const sm = SYNC_MODES[syncKey] || SYNC_MODES.poll_15m;
       const guide = buildSetupGuide(ag);
+      const relation = graphRelationInfo(ag, structure);
       const kwHtml = ag.keywords.length
         ? ag.keywords.map(function (k) { return `<span class="kw-chip">${escapeHtml(k)}</span>`; }).join("")
         : '<span class="kw-chip">بدون کلیدواژه</span>';
       const stepsHtml = guide.steps.map(function (s, i) {
         return `<div class="guide-step"><span class="guide-num">${faNum(i + 1)}</span><span>${escapeHtml(s)}</span></div>`;
       }).join("");
+      const modeButtons = SYNC_ORDER.map(function (key) {
+        const m = SYNC_MODES[key];
+        const pressed = (ag.syncMode || "poll_15m") === key;
+        return `<button type="button" class="mode-btn ${m.css}" data-panel-act="set-mode" data-mode="${key}" aria-pressed="${pressed ? "true" : "false"}" title="${escapeHtml(m.label)}"><span class="dot"></span>${escapeHtml(m.btn)}</button>`;
+      }).join("");
+      const protocolText = ag.endpoint || "بدون نشانی ثبت‌شده";
 
       panel.innerHTML = `
         <div class="panel-head ad-${ag.adapter}">
           <span class="agent-avatar big">${escapeHtml(initialOf(ag.name))}</span>
           <div style="min-width:0;flex:1">
             <h3 class="panel-title">${escapeHtml(ag.name)}</h3>
-            <div class="panel-sub">${ag.enabled ? "فعال" : "غیرفعال"}</div>
+            <div class="panel-sub">${ag.enabled ? (ag.syncMode === "offline" ? "فعال · حالت آفلاین" : "فعال") : "غیرفعال"}</div>
           </div>
           <button type="button" class="switch" dir="ltr" role="switch" aria-checked="${ag.enabled ? "true" : "false"}" data-panel-act="toggle" aria-label="فعال یا غیرفعال کردن ${escapeHtml(ag.name)}"><span></span></button>
         </div>
@@ -1937,7 +2642,20 @@ export default {
           <span class="role-chip"><span class="dot"></span>${escapeHtml(ad.label)}</span>
           <span class="sync-chip ${sm.css}"><span class="dot"></span>${escapeHtml(sm.short)}</span>
         </div>
-        ${ag.endpoint ? `<div class="panel-block"><div class="panel-section-title">نشانی / شناسه</div><pre class="code-box">${escapeHtml(ag.endpoint)}</pre></div>` : ""}
+        <p class="agent-desc">${escapeHtml(relation)}</p>
+        <div class="panel-block">
+          <div class="panel-section-title">حالت همگام‌سازی (تغییر زنده)</div>
+          <div class="mode-grid" role="group" aria-label="حالت همگام‌سازی ${escapeHtml(ag.name)}">${modeButtons}</div>
+          <p class="field-hint">تغییر حالت بلافاصله روی رنگ، سرعت انیمیشن و جریان خطوط نقشه اثر می‌گذارد و اگر همگام‌سازی خودکار روشن باشد، ارسال می‌شود.</p>
+        </div>
+        <div class="panel-block">
+          <div class="panel-section-title">پروتکل و وضعیت</div>
+          <div class="acct-kv">
+            <dt>پروتکل</dt><dd>${escapeHtml(ad.label)} · ${escapeHtml(ag.adapter)}</dd>
+            <dt>نشانی</dt><dd>${escapeHtml(protocolText)}</dd>
+            <dt>وضعیت</dt><dd>${ag.enabled ? "فعال" : "غیرفعال"} · ${escapeHtml(sm.btn)}</dd>
+          </div>
+        </div>
         <div class="panel-block">
           <div class="panel-section-title">کلیدواژه‌ها</div>
           <div class="kw-row">${kwHtml}</div>
@@ -2243,6 +2961,8 @@ export default {
       const m = Object.assign(getCloudMeta(), patch || {});
       try { localStorage.setItem(STORAGE.cloudMeta, JSON.stringify(m)); } catch (_) {}
       renderCloudSummary();
+      updateAutoSyncUI();
+      updateLiveStatus();
     }
     function normalizeWorkerUrl(raw) {
       let u = String(raw || "").trim().replace(/\/+$/, "");
@@ -2261,7 +2981,7 @@ export default {
         saveCloudConfig(nextUrl, nextToken);
         const meta = getCloudMeta();
         if (meta.lastStatus) updateCloudMeta({ lastStatus: null });
-        else renderCloudSummary();
+        else { renderCloudSummary(); updateAutoSyncUI(); updateLiveStatus(); }
       }
     }
     function renderCloudSummary() {
@@ -2288,7 +3008,7 @@ export default {
       });
       const metaEl = $("cloud-meta");
       if (metaEl) {
-        metaEl.innerHTML = `<span>آخرین تست: ${escapeHtml(formatDateTime(meta.lastTestAt))}</span><span>آخرین ارسال: ${escapeHtml(formatDateTime(meta.lastPushAt))}</span><span>آخرین دریافت: ${escapeHtml(formatDateTime(meta.lastPullAt))}</span>`;
+        metaEl.innerHTML = `<span>آخرین تست: ${escapeHtml(formatDateTime(meta.lastTestAt))}</span><span>آخرین ارسال: ${escapeHtml(formatDateTime(meta.lastPushAt))}</span><span>آخرین دریافت: ${escapeHtml(formatDateTime(meta.lastPullAt))}</span><span>آخرین همگام‌سازی: ${escapeHtml(formatDateTime(meta.lastSyncAt))}</span>`;
       }
       const sumEl = $("cloud-local-summary");
       if (sumEl) {
@@ -2459,6 +3179,80 @@ export default {
         setCloudBusy(false);
       }
     }
+    async function workerPushCore() {
+      const cfg = getCloudConfig();
+      if (!normalizeWorkerUrl(cfg.url) || !cfg.token) return { ok: false, error: "worker_not_configured" };
+      setSyncing(true);
+      try {
+        const payload = buildCloudState();
+        const res = await cloudFetch("/state", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), timeout: 15000 });
+        const data = await readJsonSafe(res);
+        if (!res.ok) {
+          if (res.status === 401) throw new Error("توکن نامعتبر است (۴۰۱).");
+          if (res.status === 413) throw new Error("حجم داده بیش از حد مجاز سرور است (حداکثر ۵۱۲ کیلوبایت).");
+          throw new Error((data && data.error) ? `خطای سرور: ${data.error}` : `خطای سرور (${res.status})`);
+        }
+        const stamp = new Date().toISOString();
+        updateCloudMeta({ lastPushAt: stamp, lastSyncAt: stamp, lastStatus: "ok", lastBackend: "worker" });
+        return { ok: true, payload: payload, data: data };
+      } catch (err) {
+        updateCloudMeta({ lastStatus: "error" });
+        return { ok: false, error: friendlyCloudError(err) };
+      } finally {
+        setSyncing(false);
+      }
+    }
+    function applyCloudStateToLocal(cloudState) {
+      const merged = mergeCloudState(cloudState);
+      suppressDirty = true;
+      try {
+        saveAgents(merged.agents);
+        saveTasks(merged.tasks);
+        if (cloudState.settings && (cloudState.settings.theme === "light" || cloudState.settings.theme === "dark")) {
+          applyTheme(cloudState.settings.theme, true);
+        }
+      } finally {
+        suppressDirty = false;
+      }
+      renderAll();
+      return merged;
+    }
+    async function workerPullCore(silent) {
+      const cfg = getCloudConfig();
+      if (!normalizeWorkerUrl(cfg.url) || !cfg.token) return { ok: false, error: "worker_not_configured" };
+      setSyncing(true);
+      try {
+        const res = await cloudFetch("/state", { timeout: 12000 });
+        if (res.status === 401) throw new Error("توکن نامعتبر است (۴۰۱).");
+        if (res.status === 404) return { ok: true, empty: true };
+        if (!res.ok) {
+          const errData = await readJsonSafe(res);
+          throw new Error((errData && errData.error) ? `خطای سرور: ${errData.error}` : `خطای سرور (${res.status})`);
+        }
+        const cloudState = await readJsonSafe(res);
+        if (!cloudState || typeof cloudState !== "object" || Array.isArray(cloudState)) throw new Error("ساختار دادهٔ ابر معتبر نیست.");
+        if (!silent) {
+          const cAgents = Array.isArray(cloudState.agents) ? cloudState.agents.length : 0;
+          const cTasks = Array.isArray(cloudState.tasks) ? cloudState.tasks.length : 0;
+          const ok = await confirmAction(
+            "دریافت از ابر",
+            `در ابر ${faNum(cAgents)} ایجنت و ${faNum(cTasks)} تسک موجود است${cloudState.updated_at ? " (آخرین به‌روزرسانی: " + formatDateTime(cloudState.updated_at) + ")" : ""}. با تأیید، داده‌های ابر با داده‌های محلی ادغام می‌شوند و موارد محلیِ بدون همتا حفظ می‌شوند.`,
+            "ادغام و بازیابی",
+            false
+          );
+          if (!ok) return { ok: true, canceled: true };
+        }
+        const merged = applyCloudStateToLocal(cloudState);
+        const stamp = new Date().toISOString();
+        updateCloudMeta({ lastPullAt: stamp, lastSyncAt: stamp, lastStatus: "ok", lastBackend: "worker" });
+        return { ok: true, merged: merged, cloudState: cloudState };
+      } catch (err) {
+        updateCloudMeta({ lastStatus: "error" });
+        return { ok: false, error: friendlyCloudError(err) };
+      } finally {
+        setSyncing(false);
+      }
+    }
     async function cloudPush() {
       if (cloudBusy) return;
       const cfg = getCloudConfig();
@@ -2466,26 +3260,15 @@ export default {
       if (!cfg.token) { setCloudResult("error", "اول توکن Bearer را وارد کن."); toast("توکن Bearer خالی است"); return; }
       setCloudBusy(true);
       setCloudResult("pending", "در حال ارسال به ابر...");
-      try {
-        const payload = buildCloudState();
-        const body = JSON.stringify(payload);
-        const res = await cloudFetch("/state", { method: "PUT", headers: { "Content-Type": "application/json" }, body: body, timeout: 15000 });
-        const data = await readJsonSafe(res);
-        if (!res.ok) {
-          if (res.status === 401) throw new Error("توکن نامعتبر است (۴۰۱).");
-          if (res.status === 413) throw new Error("حجم داده بیش از حد مجاز سرور است (حداکثر ۵۱۲ کیلوبایت).");
-          throw new Error((data && data.error) ? `خطای سرور: ${data.error}` : `خطای سرور (${res.status})`);
-        }
-        updateCloudMeta({ lastPushAt: new Date().toISOString(), lastStatus: "ok" });
-        setCloudResult("ok", `به ابر ارسال شد · ${cloudStateSummary(payload)}${data && data.updated_at ? " · زمان سرور: " + formatDateTime(data.updated_at) : ""}.`);
+      const r = await workerPushCore();
+      if (r.ok) {
+        setCloudResult("ok", `به ابر ارسال شد · ${cloudStateSummary(r.payload)}${r.data && r.data.updated_at ? " · زمان سرور: " + formatDateTime(r.data.updated_at) : ""}.`);
         toast("همگام‌سازی ابری انجام شد");
-      } catch (err) {
-        updateCloudMeta({ lastStatus: "error" });
-        setCloudResult("error", "ارسال ناموفق: " + friendlyCloudError(err));
+      } else {
+        setCloudResult("error", "ارسال ناموفق: " + r.error);
         toast("ارسال به ابر ناموفق بود");
-      } finally {
-        setCloudBusy(false);
       }
+      setCloudBusy(false);
     }
     async function cloudPull() {
       if (cloudBusy) return;
@@ -2497,51 +3280,691 @@ export default {
       }
       setCloudBusy(true);
       setCloudResult("pending", "در حال دریافت از ابر...");
+      const r = await workerPullCore(false);
+      if (r.ok && r.canceled) {
+        setCloudResult("info", "دریافت از ابر لغو شد.");
+      } else if (r.ok && r.empty) {
+        setCloudResult("info", "هنوز نسخه‌ای در ابر ذخیره نشده است؛ اول «ارسال به ابر (Push)» را بزن.");
+      } else if (r.ok) {
+        setCloudResult("ok", `دریافت شد · ${cloudStateSummary({ agents: r.merged.agents, tasks: r.merged.tasks })} پس از ادغام (${faNum(r.merged.stats.newAgents)} ایجنت جدید، ${faNum(r.merged.stats.newTasks)} تسک جدید).`);
+        toast("داده‌های ابر بازیابی و ادغام شد");
+      } else {
+        setCloudResult("error", "دریافت ناموفق: " + r.error);
+        toast("دریافت از ابر ناموفق بود");
+      }
+      setCloudBusy(false);
+    }
+
+    /* ---------- auto sync, backend selection & live status (v1.3.0) ---------- */
+    function isOnline() {
+      try { return !(typeof navigator !== "undefined" && navigator.onLine === false); } catch (_) { return true; }
+    }
+    function getAutoSyncPref() {
+      try { return localStorage.getItem(STORAGE.autoSync); } catch (_) { return null; }
+    }
+    function isAutoSyncEnabled() {
+      const pref = getAutoSyncPref();
+      if (pref === "1") return true;
+      if (pref === "0") return false;
+      const cfg = getCloudConfig();
+      return !!(normalizeWorkerUrl(cfg.url) && cfg.token) || (supabaseConfigured() && !!getAuthSession());
+    }
+    function setAutoSyncEnabled(on) {
+      try { localStorage.setItem(STORAGE.autoSync, on ? "1" : "0"); } catch (_) {}
+      updateAutoSyncUI();
+      updateLiveStatus();
+      if (on) scheduleAutoPull("toggle");
+      toast(on ? "همگام‌سازی خودکار روشن شد" : "همگام‌سازی خودکار خاموش شد");
+    }
+    function setSyncing(on) {
+      if (on === true) syncInFlight = syncInFlight + 1;
+      else if (on === false) syncInFlight = Math.max(0, syncInFlight - 1);
+      else syncInFlight = Math.max(0, Number(on) || 0);
+      updateLiveStatus();
+      updateAutoSyncUI();
+    }
+    function getActiveBackend() {
+      const s = getAuthSession();
+      if (s && s.user && s.access_token && supabaseConfigured()) return "supabase";
+      const c = getCloudConfig();
+      if (normalizeWorkerUrl(c.url) && c.token) return "worker";
+      return null;
+    }
+    function updateLiveStatus() {
+      const offline = !isOnline();
+      const syncing = syncInFlight > 0;
+      const backend = getActiveBackend();
+      let cls = "is-online";
+      let label = "آنلاین";
+      if (offline) { cls = "is-offline"; label = "آفلاین"; }
+      else if (syncing) { cls = "is-syncing"; label = "در حال همگام‌سازی"; }
+      else if (backend) { cls = "is-online"; label = "آنلاین · همگام"; }
+      document.querySelectorAll(".live-pill").forEach(function (p) {
+        p.classList.remove("is-online", "is-offline", "is-syncing");
+        p.classList.add(cls);
+        const l = p.querySelector("[data-live-label]");
+        if (l) l.textContent = label;
+      });
+    }
+    function updateAutoSyncUI() {
+      const sw = $("auto-sync-switch");
+      const on = isAutoSyncEnabled();
+      if (sw) sw.setAttribute("aria-checked", on ? "true" : "false");
+      const sub = $("auto-sync-sub");
+      if (sub) {
+        const meta = getCloudMeta();
+        const backend = getActiveBackend();
+        const last = meta.lastSyncAt ? formatDateTime(meta.lastSyncAt) : "—";
+        if (!on) sub.textContent = "خاموش — ارسال و دریافت فقط دستی انجام می‌شود.";
+        else if (backend) sub.textContent = `فعال · آخرین همگام‌سازی: ${last}${syncInFlight > 0 ? " · در حال همگام‌سازی…" : ""}`;
+        else sub.textContent = "فعال — به‌محض تنظیم Worker یا ورود به حساب، خودکار همگام می‌شود.";
+      }
+    }
+    function markStateDirty() {
+      if (suppressDirty) return;
+      updateLiveStatus();
+      if (!isAutoSyncEnabled()) return;
+      if (!isOnline()) return;
+      if (!getActiveBackend()) return;
+      clearTimeout(autoSyncTimer);
+      autoSyncTimer = setTimeout(function () { autoPushNow(); }, 1500);
+    }
+    async function autoPushNow() {
+      autoSyncTimer = null;
+      if (!isAutoSyncEnabled() || !isOnline()) return;
+      if (syncInFlight > 0 || cloudBusy) return;
+      const backend = getActiveBackend();
+      if (backend === "supabase") {
+        await supaPushFromLocal(true);
+      } else if (backend === "worker") {
+        const r = await workerPushCore();
+        if (r.ok) {
+          setCloudResult("ok", `همگام‌سازی خودکار با Worker انجام شد · ${cloudStateSummary(r.payload)}.`);
+        }
+      }
+    }
+    let autoPullTimer = null;
+    function scheduleAutoPull(reason) {
+      if (!isAutoSyncEnabled() || !isOnline()) return;
+      if (!getActiveBackend()) return;
+      if (reason !== "open" && Date.now() - autoPullLast < 20000) return;
+      clearTimeout(autoPullTimer);
+      autoPullTimer = setTimeout(function () { autoPullNow(reason); }, reason === "open" ? 350 : 150);
+    }
+    async function autoPullNow(reason) {
+      if (!isAutoSyncEnabled() || !isOnline()) return;
+      if (syncInFlight > 0 || cloudBusy) return;
+      const backend = getActiveBackend();
+      if (!backend) return;
+      if (reason !== "open" && Date.now() - autoPullLast < 15000) return;
+      autoPullLast = Date.now();
+      if (backend === "supabase") {
+        await supaPullFromLocal(true);
+      } else if (backend === "worker") {
+        const r = await workerPullCore(true);
+        if (r.ok && r.merged) {
+          setCloudResult("ok", `همگام‌سازی خودکار با Worker · ${cloudStateSummary({ agents: r.merged.agents, tasks: r.merged.tasks })} پس از ادغام.`);
+        }
+      }
+    }
+
+    /* ---------- Supabase config & Auth (Email OTP, no passwords) ---------- */
+    function normalizeSupabaseUrl(raw) {
+      let u = String(raw || "").trim().replace(/\/+$/, "");
+      if (!u) return "";
+      if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+      return u;
+    }
+    function getSupabaseConfig() {
       try {
-        const res = await cloudFetch("/state", { timeout: 12000 });
-        if (res.status === 401) throw new Error("توکن نامعتبر است (۴۰۱).");
-        if (res.status === 404) {
-          setCloudResult("info", "هنوز نسخه‌ای در ابر ذخیره نشده است؛ اول «ارسال به ابر (Push)» را بزن.");
+        const raw = localStorage.getItem(STORAGE.supabase);
+        if (raw) {
+          const c = JSON.parse(raw);
+          if (c && typeof c === "object") {
+            return { url: normalizeSupabaseUrl(c.url), anonKey: typeof c.anonKey === "string" ? c.anonKey.trim() : "" };
+          }
+        }
+      } catch (_) {}
+      return { url: "", anonKey: "" };
+    }
+    function saveSupabaseConfig(url, anonKey) {
+      try { localStorage.setItem(STORAGE.supabase, JSON.stringify({ url: normalizeSupabaseUrl(url), anonKey: String(anonKey || "").trim() })); } catch (_) {}
+    }
+    function supabaseConfigured() {
+      const c = getSupabaseConfig();
+      return !!(c.url && c.anonKey);
+    }
+    function syncSupabaseInputsToStorage() {
+      const urlEl = $("supa-url");
+      const keyEl = $("supa-anon");
+      if (!urlEl || !keyEl) return;
+      const prev = getSupabaseConfig();
+      const nextUrl = normalizeSupabaseUrl(urlEl.value);
+      const nextKey = keyEl.value.trim();
+      if (prev.url !== nextUrl || prev.anonKey !== nextKey) {
+        saveSupabaseConfig(nextUrl, nextKey);
+        renderAccountUI();
+        updateLiveStatus();
+        updateAutoSyncUI();
+      }
+    }
+    function renderSupabaseStatus() {
+      const cfg = getSupabaseConfig();
+      const session = getAuthSession();
+      const badge = $("supabase-badge");
+      const label = badge ? badge.querySelector("[data-supabase-label]") : null;
+      const hint = $("supabase-hint");
+      let cls = "";
+      let text = "تنظیم‌نشده";
+      if (cfg.url && cfg.anonKey) {
+        if (session && session.user) { cls = "is-ok"; text = "وارد شده: " + (session.user.email || ""); }
+        else { cls = "is-ready"; text = "آمادهٔ ورود"; }
+      } else if (cfg.url || cfg.anonKey) { cls = "is-ready"; text = "ناقص"; }
+      if (badge) {
+        badge.classList.remove("is-ok", "is-error", "is-ready");
+        if (cls) badge.classList.add(cls);
+        if (label) label.textContent = text;
+      }
+      document.querySelectorAll("[data-auth-dot]").forEach(function (d) {
+        d.classList.remove("is-ok", "is-ready");
+        if (session && session.user) d.classList.add("is-ok");
+        else if (supabaseConfigured()) d.classList.add("is-ready");
+      });
+      if (hint) {
+        if (session && session.user) hint.textContent = "وارد شده‌ای؛ همگام‌سازی حساب فعال است.";
+        else if (cfg.url && cfg.anonKey) hint.textContent = "آماده است — از تب «حساب کاربری» با ایمیل وارد شو.";
+        else hint.textContent = "هنوز تنظیم نشده است؛ پس از ذخیرهٔ URL و Anon Key، ورود با کد یکبار مصرف فعال می‌شود.";
+      }
+    }
+    function supaErrorText(status, data, context) {
+      const raw = data && (data.msg || data.error_description || data.message || data.error || data.error_code || "");
+      const msg = String(typeof raw === "string" ? raw : JSON.stringify(raw || ""));
+      const low = msg.toLowerCase();
+      if (status === 429 || /rate limit|too many|over_email_send_rate_limit/i.test(low)) return "تعداد ایمیل‌های ارسالی بیش از حد مجاز است؛ کمی بعد (حدود یک دقیقه) دوباره تلاش کن.";
+      if (/expired|invalid.*token|token.*invalid|otp_expired|invalid_otp/i.test(low)) return "کد وارد‌شده نامعتبر یا منقضی شده است؛ دوباره تلاش کن یا کد جدید بگیر.";
+      if (/invalid.*email|email.*invalid|unable to validate email|email address is invalid/i.test(low)) return "این ایمیل پذیرفته نشد؛ یک ایمیل معتبر وارد کن.";
+      if (low.indexOf("email not confirmed") !== -1) return "ایمیل تأیید نشده است؛ کد ارسال‌شده را وارد کن.";
+      if (low.indexOf("user not found") !== -1) return "کاربری با این ایمیل پیدا نشد؛ دوباره کد تأیید بگیر.";
+      if (status === 401) return "نشست منقضی شده است؛ دوباره وارد حساب شو.";
+      if (context === "rest") {
+        if (status === 404 || low.indexOf("pgrst205") !== -1 || low.indexOf("42p01") !== -1 || low.indexOf("does not exist") !== -1 || low.indexOf("could not find the table") !== -1) {
+          return "جدول user_hub_states در Supabase پیدا نشد؛ ابتدا supabase/schema.sql را در SQL Editor اجرا کن.";
+        }
+        if (low.indexOf("42p10") !== -1) return "ساختار جدول user_hub_states با برنامه هم‌خوان نیست؛ schema.sql را دوباره اجرا کن.";
+      }
+      if (context === "auth" && /api key|apikey/i.test(low)) return "نشانی پروژه یا Anon Key درست نیست؛ آن‌ها را در بخش «ابری من» بررسی کن.";
+      return `خطای Supabase (کد ${status})${msg ? ": " + truncate(msg, 140) : ""}`;
+    }
+    function getAuthSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE.auth);
+        if (raw) {
+          const s = JSON.parse(raw);
+          if (s && typeof s === "object" && s.access_token && s.user && s.user.id) return s;
+        }
+      } catch (_) {}
+      return null;
+    }
+    function saveAuthSession(s) {
+      try {
+        if (s) localStorage.setItem(STORAGE.auth, JSON.stringify(s));
+        else localStorage.removeItem(STORAGE.auth);
+      } catch (_) {}
+    }
+    function authSessionValid(s) {
+      return !!(s && s.access_token && s.expires_at && Date.now() < Number(s.expires_at) - 30000);
+    }
+    function authApplyTokenPayload(data, fallbackEmail) {
+      if (!data || !data.access_token || !data.user || !data.user.id) return null;
+      return {
+        access_token: data.access_token,
+        refresh_token: data.refresh_token || "",
+        token_type: data.token_type || "bearer",
+        expires_at: Date.now() + (Number(data.expires_in) || 3600) * 1000,
+        user: { id: String(data.user.id), email: String(data.user.email || fallbackEmail || "") }
+      };
+    }
+    async function supaSendOtp(email) {
+      const cfg = getSupabaseConfig();
+      if (!cfg.url || !cfg.anonKey) throw new Error("supabase_not_configured");
+      let res;
+      try {
+        res = await fetch(cfg.url + "/auth/v1/otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "apikey": cfg.anonKey, "Authorization": "Bearer " + cfg.anonKey },
+          body: JSON.stringify({ email: email, create_user: true }),
+          cache: "no-store"
+        });
+      } catch (_) { throw new Error("به Supabase وصل نشدیم؛ اینترنت و نشانی پروژه را بررسی کن."); }
+      const data = await readJsonSafe(res);
+      if (!res.ok) throw new Error(supaErrorText(res.status, data, "auth"));
+      return data || {};
+    }
+    async function supaVerifyOtp(email, token) {
+      const cfg = getSupabaseConfig();
+      if (!cfg.url || !cfg.anonKey) throw new Error("supabase_not_configured");
+      let res;
+      try {
+        res = await fetch(cfg.url + "/auth/v1/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "apikey": cfg.anonKey, "Authorization": "Bearer " + cfg.anonKey },
+          body: JSON.stringify({ email: email, token: token, type: "email" }),
+          cache: "no-store"
+        });
+      } catch (_) { throw new Error("به Supabase وصل نشدیم؛ اینترنت را بررسی کن."); }
+      const data = await readJsonSafe(res);
+      if (!res.ok || !data || !data.access_token) throw new Error(supaErrorText(res.status || 400, data, "auth"));
+      const session = authApplyTokenPayload(data, email);
+      if (!session) throw new Error("پاسخ Supabase نشست معتبری برنگرداند؛ دوباره تلاش کن.");
+      saveAuthSession(session);
+      return session;
+    }
+    async function supaRefreshSession() {
+      const s = getAuthSession();
+      const cfg = getSupabaseConfig();
+      if (!s || !s.refresh_token || !cfg.url || !cfg.anonKey) return null;
+      let res;
+      try {
+        res = await fetch(cfg.url + "/auth/v1/token?grant_type=refresh_token", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "apikey": cfg.anonKey, "Authorization": "Bearer " + cfg.anonKey },
+          body: JSON.stringify({ refresh_token: s.refresh_token }),
+          cache: "no-store"
+        });
+      } catch (_) { return s; }
+      if (!res.ok) {
+        if (res.status === 400 || res.status === 401 || res.status === 403) { saveAuthSession(null); return null; }
+        return s;
+      }
+      const data = await readJsonSafe(res);
+      const next = authApplyTokenPayload(data, s.user && s.user.email);
+      if (!next) { saveAuthSession(null); return null; }
+      saveAuthSession(next);
+      return next;
+    }
+    async function ensureValidAccessToken() {
+      let s = getAuthSession();
+      if (!s) return null;
+      if (!authSessionValid(s)) s = await supaRefreshSession();
+      return (s && authSessionValid(s)) ? s : null;
+    }
+    async function supaLogout() {
+      const s = getAuthSession();
+      const cfg = getSupabaseConfig();
+      if (s && s.access_token && cfg.url && cfg.anonKey) {
+        try {
+          await fetch(cfg.url + "/auth/v1/logout", {
+            method: "POST",
+            headers: { "apikey": cfg.anonKey, "Authorization": "Bearer " + s.access_token },
+            cache: "no-store"
+          });
+        } catch (_) {}
+      }
+      saveAuthSession(null);
+      authUi.step = 1; authUi.otp = ""; authUi.error = ""; authUi.notice = ""; authUi.resendUntil = 0;
+      renderAccountUI();
+      updateLiveStatus();
+      updateAutoSyncUI();
+      toast("از حساب خارج شدی");
+    }
+    async function supaStatePull() {
+      const cfg = getSupabaseConfig();
+      const s = await ensureValidAccessToken();
+      if (!cfg.url || !cfg.anonKey || !s) throw new Error("auth_required");
+      let res;
+      try {
+        res = await fetch(cfg.url + "/rest/v1/user_hub_states?user_id=eq." + encodeURIComponent(s.user.id) + "&select=user_id,state,updated_at", {
+          method: "GET",
+          headers: { "apikey": cfg.anonKey, "Authorization": "Bearer " + s.access_token, "Accept": "application/json" },
+          cache: "no-store"
+        });
+      } catch (_) { throw new Error("به Supabase وصل نشدیم؛ اینترنت را بررسی کن."); }
+      if (res.status === 401) {
+        const ns = await supaRefreshSession();
+        if (ns) return supaStatePull();
+      }
+      const data = await readJsonSafe(res);
+      if (!res.ok) throw new Error(supaErrorText(res.status, data, "rest"));
+      const row = Array.isArray(data) ? data[0] : (data && data.user_id ? data : null);
+      if (!row) return null;
+      let state = row.state;
+      if (typeof state === "string") { try { state = JSON.parse(state); } catch (_) { state = null; } }
+      return { state: state, updated_at: row.updated_at };
+    }
+    async function supaStatePush(payload) {
+      const cfg = getSupabaseConfig();
+      const s = await ensureValidAccessToken();
+      if (!cfg.url || !cfg.anonKey || !s) throw new Error("auth_required");
+      const stamp = new Date().toISOString();
+      const base = cfg.url + "/rest/v1/user_hub_states";
+      const authHeaders = { "apikey": cfg.anonKey, "Authorization": "Bearer " + s.access_token, "Content-Type": "application/json" };
+      let res;
+      try {
+        res = await fetch(base + "?on_conflict=user_id", {
+          method: "POST",
+          headers: Object.assign({}, authHeaders, { "Prefer": "resolution=merge-duplicates,return=minimal" }),
+          body: JSON.stringify({ user_id: s.user.id, state: payload, updated_at: stamp }),
+          cache: "no-store"
+        });
+      } catch (_) { throw new Error("به Supabase وصل نشدیم؛ اینترنت را بررسی کن."); }
+      if (res.status === 401) {
+        const ns = await supaRefreshSession();
+        if (ns) return supaStatePush(payload);
+      }
+      const data = await readJsonSafe(res);
+      if (res.ok) return { updated_at: stamp };
+      const low = String((data && (data.message || data.msg || data.code || data.error)) || "").toLowerCase();
+      const conflictIssue = res.status === 400 && (low.indexOf("42p10") !== -1 || low.indexOf("on conflict") !== -1 || low.indexOf("unique") !== -1);
+      if (!conflictIssue) throw new Error(supaErrorText(res.status, data, "rest"));
+      // Fallback: PATCH existing row, then POST insert if no row was updated.
+      let patchRes;
+      try {
+        patchRes = await fetch(base + "?user_id=eq." + encodeURIComponent(s.user.id), {
+          method: "PATCH",
+          headers: Object.assign({}, authHeaders, { "Prefer": "return=representation" }),
+          body: JSON.stringify({ state: payload, updated_at: stamp }),
+          cache: "no-store"
+        });
+      } catch (_) { throw new Error("به Supabase وصل نشدیم؛ اینترنت را بررسی کن."); }
+      const patchData = await readJsonSafe(patchRes);
+      if (!patchRes.ok) throw new Error(supaErrorText(patchRes.status, patchData, "rest"));
+      if (Array.isArray(patchData) && patchData.length > 0) return { updated_at: stamp };
+      let postRes;
+      try {
+        postRes = await fetch(base, {
+          method: "POST",
+          headers: Object.assign({}, authHeaders, { "Prefer": "return=minimal" }),
+          body: JSON.stringify({ user_id: s.user.id, state: payload, updated_at: stamp }),
+          cache: "no-store"
+        });
+      } catch (_) { throw new Error("به Supabase وصل نشدیم؛ اینترنت را بررسی کن."); }
+      const postData = await readJsonSafe(postRes);
+      if (!postRes.ok) throw new Error(supaErrorText(postRes.status, postData, "rest"));
+      return { updated_at: stamp };
+    }
+    async function supaPushFromLocal(silent) {
+      const session = await ensureValidAccessToken();
+      if (!session) {
+        if (!silent) { authUi.error = "نشست معتبر نیست؛ دوباره با کد یکبار مصرف وارد شو."; renderAccountUI(); }
+        return { ok: false, error: "auth_required" };
+      }
+      setSyncing(true);
+      try {
+        const payload = buildCloudState();
+        await supaStatePush(payload);
+        const stamp = new Date().toISOString();
+        updateCloudMeta({ lastPushAt: stamp, lastSyncAt: stamp, lastStatus: "ok", lastBackend: "supabase" });
+        return { ok: true, payload: payload };
+      } catch (err) {
+        return { ok: false, error: friendlyCloudError(err) };
+      } finally {
+        setSyncing(false);
+      }
+    }
+    async function supaPullFromLocal(silent) {
+      const session = await ensureValidAccessToken();
+      if (!session) return { ok: false, error: "auth_required" };
+      setSyncing(true);
+      try {
+        const row = await supaStatePull();
+        if (!row || !row.state) return { ok: true, empty: true };
+        if (!silent) {
+          const cAgents = Array.isArray(row.state.agents) ? row.state.agents.length : 0;
+          const cTasks = Array.isArray(row.state.tasks) ? row.state.tasks.length : 0;
+          const ok = await confirmAction(
+            "بازیابی از حساب کاربری",
+            `در حساب تو ${faNum(cAgents)} ایجنت و ${faNum(cTasks)} تسک ذخیره شده است${row.updated_at ? " (آخرین به‌روزرسانی: " + formatDateTime(row.updated_at) + ")" : ""}. با تأیید، داده‌های حساب با داده‌های محلی ادغام می‌شوند و موارد محلیِ بدون همتا حفظ می‌شوند.`,
+            "ادغام و بازیابی",
+            false
+          );
+          if (!ok) return { ok: true, canceled: true };
+        }
+        const merged = applyCloudStateToLocal(row.state);
+        const stamp = new Date().toISOString();
+        updateCloudMeta({ lastPullAt: stamp, lastSyncAt: stamp, lastStatus: "ok", lastBackend: "supabase" });
+        return { ok: true, merged: merged, updated_at: row.updated_at };
+      } catch (err) {
+        return { ok: false, error: friendlyCloudError(err) };
+      } finally {
+        setSyncing(false);
+      }
+    }
+
+    /* ---------- Account UI rendering & actions ---------- */
+    function authNoteHtml() {
+      if (authUi.error) return `<div class="auth-note is-error">${ICONS.alert}<span>${escapeHtml(authUi.error)}</span></div>`;
+      if (authUi.notice) return `<div class="auth-note is-ok">${ICONS.check}<span>${escapeHtml(authUi.notice)}</span></div>`;
+      return "";
+    }
+    function accountBodyHtml(rootName) {
+      const session = getAuthSession();
+      const cfgOk = supabaseConfigured();
+      const uid = rootName + "-" + Date.now().toString(36);
+      if (session && session.user) {
+        const meta = getCloudMeta();
+        const lastSync = meta.lastSyncAt ? formatDateTime(meta.lastSyncAt) : "—";
+        const backend = getActiveBackend();
+        const syncBadge = backend === "supabase"
+          ? '<span class="sync-count sync-instant_webhook"><span class="dot"></span>همگام با حساب</span>'
+          : '<span class="sync-count sync-offline"><span class="dot"></span>همگام‌سازی خاموش</span>';
+        return `
+          <div class="account-head">
+            <span class="account-avatar">${escapeHtml(String(initialOf(session.user.email || "؟")).toUpperCase())}</span>
+            <div style="min-width:0;flex:1">
+              <div class="account-email">${escapeHtml(session.user.email || "کاربر")}</div>
+              <div class="account-sub">وارد شده با Supabase Auth · بدون رمز</div>
+            </div>
+            ${syncBadge}
+          </div>
+          <dl class="acct-kv">
+            <dt>شناسهٔ کاربر</dt><dd>${escapeHtml(session.user.id)}</dd>
+            <dt>انقضای نشست</dt><dd>${escapeHtml(formatDateTime(new Date(session.expires_at || Date.now()).toISOString()))}</dd>
+            <dt>آخرین همگام‌سازی</dt><dd>${escapeHtml(lastSync)}</dd>
+          </dl>
+          ${authNoteHtml()}
+          <div class="auth-actions">
+            <button type="button" class="btn btn-primary btn-small" data-auth-act="sync-push"${authUi.busy ? " disabled" : ""}>${ICONS.send} ارسال به حساب</button>
+            <button type="button" class="btn btn-secondary btn-small" data-auth-act="sync-pull"${authUi.busy ? " disabled" : ""}>بازیابی از حساب</button>
+            <button type="button" class="btn btn-danger-ghost btn-small" data-auth-act="logout">${ICONS.logout} خروج از حساب</button>
+          </div>
+          <p class="field-hint">تا وقتی «خروج از حساب» را نزنی، همین‌جا وارد می‌مانی؛ نشست به‌صورت خودکار تمدید می‌شود.</p>`;
+      }
+      if (!cfgOk) {
+        return `
+          <div class="auth-note is-info">${ICONS.shield}<span>ورود بدون رمز هنوز فعال نیست. برای فعال‌شدن، نشانی پروژه و Anon Key سوپابیس را در بخش «ابری من» ذخیره کن و جدول <code dir="ltr">user_hub_states</code> را با <code dir="ltr">supabase/schema.sql</code> بساز.</span></div>
+          <div class="auth-actions">
+            <button type="button" class="btn btn-primary btn-small" data-goto-cloud>رفتن به ابری من برای تنظیم Supabase</button>
+          </div>`;
+      }
+      if (authUi.step === 2 && authUi.email) {
+        const remaining = Math.max(0, Math.ceil((authUi.resendUntil - Date.now()) / 1000));
+        return `
+          <div class="auth-steps">
+            <span class="auth-step-badge"><span>۲</span>کد ۶ رقمی را وارد کن</span>
+            <p class="auth-inline-meta">کد تأیید به <strong dir="ltr">${escapeHtml(authUi.email)}</strong> فرستاده شد. اگر در صندوق ورودی نبود، پوشهٔ اسپم را ببین.</p>
+            <label class="label" for="${uid}-otp">کد یکبار مصرف</label>
+            <input id="${uid}-otp" class="otp-input" type="text" data-auth-otp dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" value="${escapeHtml(authUi.otp)}" />
+          </div>
+          ${authNoteHtml()}
+          <div class="auth-actions">
+            <button type="button" class="btn btn-primary" data-auth-act="verify-code"${authUi.busy ? " disabled" : ""}>${authUi.busy ? "در حال بررسی…" : "تأیید و ورود"}</button>
+            <button type="button" class="btn btn-secondary btn-small" data-auth-act="resend-code"${(authUi.busy || remaining > 0) ? " disabled" : ""}>${remaining > 0 ? "ارسال مجدد کد (" + faNum(remaining) + ")" : "ارسال مجدد کد"}</button>
+            <button type="button" class="btn btn-ghost btn-small" data-auth-act="change-email">تغییر ایمیل</button>
+          </div>`;
+      }
+      return `
+        <div class="auth-steps">
+          <span class="auth-step-badge"><span>۱</span>ایمیل‌ات را وارد کن</span>
+          <label class="label" for="${uid}-email">ایمیل</label>
+          <input id="${uid}-email" type="email" data-auth-email dir="ltr" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${escapeHtml(authUi.email)}" />
+          <p class="field-hint">کد تأیید ۶ رقمی واقعی به همین ایمیل فرستاده می‌شود؛ رمزی لازم نیست.</p>
+        </div>
+        ${authNoteHtml()}
+        <div class="auth-actions">
+          <button type="button" class="btn btn-primary" data-auth-act="send-code"${authUi.busy ? " disabled" : ""}>${authUi.busy ? "در حال ارسال کد…" : ICONS.mail + " ارسال کد تأیید یک‌بار مصرف"}</button>
+        </div>`;
+    }
+    function renderAccountUI() {
+      const card = $("account-card");
+      if (card) card.innerHTML = accountBodyHtml("card");
+      const modalBody = $("account-modal-body");
+      if (modalBody) modalBody.innerHTML = accountBodyHtml("modal");
+      renderSupabaseStatus();
+    }
+    function startResendTicker() {
+      if (resendTicker) return;
+      resendTicker = setInterval(updateResendLabels, 500);
+    }
+    function updateResendLabels() {
+      if (authUi.step !== 2 || !authUi.resendUntil) return;
+      const remaining = Math.max(0, Math.ceil((authUi.resendUntil - Date.now()) / 1000));
+      document.querySelectorAll('[data-auth-act="resend-code"]').forEach(function (btn) {
+        if (authUi.busy) { btn.disabled = true; }
+        else if (remaining > 0) { btn.disabled = true; btn.textContent = "ارسال مجدد کد (" + faNum(remaining) + ")"; }
+        else { btn.disabled = false; btn.textContent = "ارسال مجدد کد"; }
+      });
+    }
+    function findAuthRoot(el) {
+      if (!el || typeof el.closest !== "function") return null;
+      return el.closest("[data-auth-root]");
+    }
+    async function handleAuthAction(act, ctxEl) {
+      if (act === "open-modal") { renderAccountUI(); openModal("account-modal"); return; }
+      const root = findAuthRoot(ctxEl) || $("account-card");
+      if (!root) return;
+      if (act === "change-email") {
+        authUi.step = 1; authUi.otp = ""; authUi.error = ""; authUi.notice = ""; authUi.resendUntil = 0;
+        renderAccountUI();
+        return;
+      }
+      if (act === "send-code" || act === "resend-code") {
+        if (authUi.busy) return;
+        let email = "";
+        if (act === "send-code") {
+          const inp = root.querySelector("[data-auth-email]");
+          email = inp ? inp.value.trim() : "";
+          if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+            authUi.error = "یک ایمیل معتبر وارد کن (مثال: name@example.com).";
+            authUi.notice = "";
+            renderAccountUI();
+            return;
+          }
+        } else {
+          if (Date.now() < authUi.resendUntil) return;
+          email = authUi.email;
+          if (!email) { authUi.step = 1; renderAccountUI(); return; }
+        }
+        authUi.busy = true; authUi.error = ""; authUi.notice = "";
+        renderAccountUI();
+        try {
+          await supaSendOtp(email);
+          authUi.email = email;
+          authUi.step = 2;
+          authUi.otp = "";
+          authUi.resendUntil = Date.now() + 60000;
+          authUi.notice = act === "resend-code" ? "کد جدید به ایمیلت فرستاده شد." : "کد تأیید ۶ رقمی به ایمیلت فرستاده شد.";
+          startResendTicker();
+        } catch (err) {
+          const m = String((err && err.message) || err || "");
+          authUi.error = m === "supabase_not_configured" ? "اول نشانی پروژه و Anon Key سوپابیس را در «ابری من» ذخیره کن." : (m || "ارسال کد ناموفق بود؛ دوباره تلاش کن.");
+        } finally {
+          authUi.busy = false;
+          renderAccountUI();
+          if (authUi.step === 2) {
+            const otpInput = document.querySelector("#account-modal:not(.hidden) [data-auth-otp]") || document.querySelector("#account-card [data-auth-otp]");
+            if (otpInput && typeof otpInput.focus === "function") otpInput.focus();
+          }
+        }
+        return;
+      }
+      if (act === "verify-code") {
+        if (authUi.busy) return;
+        const inp = root.querySelector("[data-auth-otp]");
+        const otp = inp ? inp.value.replace(/[^0-9]/g, "") : authUi.otp;
+        if (otp.length !== 6) {
+          authUi.error = "کد ۶ رقمی را کامل وارد کن.";
+          authUi.notice = "";
+          renderAccountUI();
           return;
         }
-        if (!res.ok) {
-          const errData = await readJsonSafe(res);
-          throw new Error((errData && errData.error) ? `خطای سرور: ${errData.error}` : `خطای سرور (${res.status})`);
+        if (!authUi.email) { authUi.step = 1; authUi.error = "ایمیل را دوباره وارد کن."; renderAccountUI(); return; }
+        authUi.busy = true; authUi.error = ""; authUi.notice = "";
+        renderAccountUI();
+        try {
+          await supaVerifyOtp(authUi.email, otp);
+          authUi.step = 1; authUi.otp = ""; authUi.error = ""; authUi.resendUntil = 0;
+          authUi.notice = "ورود موفق بود؛ خوش آمدی!";
+          renderAccountUI();
+          updateLiveStatus();
+          updateAutoSyncUI();
+          toast("با موفقیت وارد حساب شدی");
+          if (isAutoSyncEnabled()) {
+            const r = await supaPullFromLocal(true);
+            if (r && r.ok && r.merged) toast("داده‌های حسابت با موفقیت بازیابی شد");
+          }
+        } catch (err) {
+          const m = String((err && err.message) || err || "");
+          authUi.error = m === "supabase_not_configured" ? "اول نشانی پروژه و Anon Key سوپابیس را در «ابری من» ذخیره کن." : (m || "تأیید کد ناموفق بود؛ دوباره تلاش کن.");
+          authUi.notice = "";
+        } finally {
+          authUi.busy = false;
+          renderAccountUI();
         }
-        const cloudState = await readJsonSafe(res);
-        if (!cloudState || typeof cloudState !== "object" || Array.isArray(cloudState)) throw new Error("ساختار دادهٔ ابر معتبر نیست.");
-        const cAgents = Array.isArray(cloudState.agents) ? cloudState.agents.length : 0;
-        const cTasks = Array.isArray(cloudState.tasks) ? cloudState.tasks.length : 0;
-        const ok = await confirmAction(
-          "دریافت از ابر",
-          `در ابر ${faNum(cAgents)} ایجنت و ${faNum(cTasks)} تسک موجود است${cloudState.updated_at ? " (آخرین به‌روزرسانی: " + formatDateTime(cloudState.updated_at) + ")" : ""}. با تأیید، داده‌های ابر با داده‌های محلی ادغام می‌شوند و موارد محلیِ بدون همتا حفظ می‌شوند.`,
-          "ادغام و بازیابی",
-          false
-        );
-        if (!ok) { setCloudResult("info", "دریافت از ابر لغو شد."); return; }
-        setCloudResult("pending", "در حال ادغام داده‌ها...");
-        const merged = mergeCloudState(cloudState);
-        saveAgents(merged.agents);
-        saveTasks(merged.tasks);
-        if (cloudState.settings && (cloudState.settings.theme === "light" || cloudState.settings.theme === "dark")) {
-          applyTheme(cloudState.settings.theme, true);
+        return;
+      }
+      if (act === "logout") {
+        confirmAction("خروج از حساب", "تا دوباره با کد یکبار مصرف وارد شوی، همگام‌سازی حساب متوقف می‌شود. داده‌های محلی حذف نمی‌شوند.", "خروج از حساب").then(function (ok) {
+          if (ok) supaLogout();
+        });
+        return;
+      }
+      if (act === "sync-push") {
+        if (authUi.busy) return;
+        authUi.busy = true; authUi.error = ""; authUi.notice = "";
+        renderAccountUI();
+        const r = await supaPushFromLocal(false);
+        authUi.busy = false;
+        if (r.ok) { authUi.notice = "حالت فعلی به حساب کاربری ارسال شد · " + cloudStateSummary(r.payload); toast("به حساب کاربری ارسال شد"); }
+        else { authUi.error = "ارسال ناموفق: " + (r.error === "auth_required" ? "نشست معتبر نیست؛ دوباره وارد شو." : r.error); }
+        renderAccountUI();
+        return;
+      }
+      if (act === "sync-pull") {
+        if (authUi.busy) return;
+        authUi.busy = true; authUi.error = ""; authUi.notice = "";
+        renderAccountUI();
+        const r = await supaPullFromLocal(false);
+        authUi.busy = false;
+        if (r.ok && r.canceled) { authUi.notice = "بازیابی لغو شد."; }
+        else if (r.ok && r.empty) { authUi.notice = "هنوز حالتی در حسابت ذخیره نشده است؛ اول «ارسال به حساب» را بزن."; }
+        else if (r.ok) { authUi.notice = "بازیابی شد · " + faNum(r.merged.stats.newAgents) + " ایجنت جدید، " + faNum(r.merged.stats.newTasks) + " تسک جدید."; toast("داده‌های حساب بازیابی شد"); }
+        else { authUi.error = "بازیابی ناموفق: " + (r.error === "auth_required" ? "نشست معتبر نیست؛ دوباره وارد شو." : r.error); }
+        renderAccountUI();
+        return;
+      }
+    }
+    async function initAuthSession() {
+      let session = getAuthSession();
+      if (!session) { renderAccountUI(); return; }
+      if (!authSessionValid(session)) {
+        if (session.refresh_token && supabaseConfigured()) {
+          session = await supaRefreshSession();
+        } else if (supabaseConfigured()) {
+          saveAuthSession(null);
+          session = null;
         }
-        updateCloudMeta({ lastPullAt: new Date().toISOString(), lastStatus: "ok" });
-        renderAll();
-        setCloudResult("ok", `دریافت شد · ${cloudStateSummary({ agents: merged.agents, tasks: merged.tasks })} پس از ادغام (${faNum(merged.stats.newAgents)} ایجنت جدید، ${faNum(merged.stats.newTasks)} تسک جدید).`);
-        toast("داده‌های ابر بازیابی و ادغام شد");
-      } catch (err) {
-        updateCloudMeta({ lastStatus: "error" });
-        setCloudResult("error", "دریافت ناموفق: " + friendlyCloudError(err));
-        toast("دریافت از ابر ناموفق بود");
-      } finally {
-        setCloudBusy(false);
+      }
+      renderAccountUI();
+      updateLiveStatus();
+      updateAutoSyncUI();
+      if (session && authSessionValid(session) && isAutoSyncEnabled()) {
+        setTimeout(function () { scheduleAutoPull("open"); }, 500);
       }
     }
 
     /* ---------- navigation ---------- */
     function setTab(tab) {
-      const tabs = ["dispatch", "graph", "agents", "cloud"];
+      const tabs = ["dispatch", "graph", "agents", "cloud", "account"];
       if (tabs.indexOf(tab) === -1) tab = "dispatch";
       activeTab = tab;
       document.querySelectorAll(".view").forEach(function (v) {
@@ -2557,7 +3980,8 @@ export default {
       if (tab === "dispatch") renderTasks();
       if (tab === "graph") renderGraph();
       if (tab === "agents") renderAgents();
-      if (tab === "cloud") renderCloudSummary();
+      if (tab === "cloud") { renderCloudSummary(); renderSupabaseStatus(); updateAutoSyncUI(); }
+      if (tab === "account") renderAccountUI();
     }
     function renderAll() {
       renderStats();
@@ -2570,7 +3994,7 @@ export default {
 
     /* ---------- routing & dispatch ---------- */
     function routeAgents(text) {
-      const active = getAgents().filter(function (a) { return a.enabled; });
+      const active = getAgents().filter(function (a) { return getEffectiveSyncMode(a) !== "offline"; });
       if (mode === "manual") {
         return active.filter(function (a) { return manualSet.has(a.id); });
       }
@@ -2793,10 +4217,21 @@ export default {
       const act = btn.getAttribute("data-panel-act");
       if (act === "add-agent") { openWizard(null); return; }
       if (act === "goto-cloud") { setTab("cloud"); return; }
+      if (act === "goto-account") { setTab("account"); return; }
       if (selectedGraphId === "hub") return;
       const agents = getAgents();
       const agent = agents.find(function (a) { return a.id === selectedGraphId; });
       if (!agent) return;
+      if (act === "set-mode") {
+        const newMode = btn.getAttribute("data-mode");
+        if (!newMode || !SYNC_MODES[newMode]) return;
+        if ((agent.syncMode || "poll_15m") === newMode) return;
+        agent.syncMode = newMode;
+        saveAgents(agents);
+        renderAll();
+        toast(`حالت همگام‌سازی «${agent.name}» به ${SYNC_MODES[newMode].btn} تغییر کرد`);
+        return;
+      }
       if (act === "toggle") {
         agent.enabled = !agent.enabled;
         saveAgents(agents);
@@ -3087,10 +4522,647 @@ export default {
           if (activeTab === "graph") renderGraph();
         }, 160);
       });
+
+      // v1.3.0: Auto-Sync switch
+      const autoSwitch = $("auto-sync-switch");
+      if (autoSwitch) autoSwitch.addEventListener("click", function () {
+        setAutoSyncEnabled(!isAutoSyncEnabled());
+      });
+
+      // v1.3.0: Supabase config inputs (auto-saved locally)
+      const supaUrl = $("supa-url");
+      const supaAnon = $("supa-anon");
+      if (supaUrl) supaUrl.addEventListener("input", syncSupabaseInputsToStorage);
+      if (supaAnon) supaAnon.addEventListener("input", syncSupabaseInputsToStorage);
+
+      // v1.3.0: Auth / Account delegation (works for both the Account card and modal)
+      document.addEventListener("click", function (e) {
+        let t = e.target;
+        if (t && t.nodeType !== 1) t = t.parentElement;
+        if (!t || typeof t.closest !== "function") return;
+        const gotoAccount = t.closest("[data-goto-account]");
+        if (gotoAccount) { setTab("account"); return; }
+        const gotoCloud = t.closest("[data-goto-cloud]");
+        if (gotoCloud) { setTab("cloud"); return; }
+        const authBtn = t.closest("[data-auth-act]");
+        if (authBtn) { handleAuthAction(authBtn.getAttribute("data-auth-act"), authBtn); }
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter") return;
+        const root = findAuthRoot(e.target);
+        if (!root) return;
+        const target = e.target;
+        if (!target || target.tagName !== "INPUT") return;
+        e.preventDefault();
+        if (target.matches("[data-auth-email]")) handleAuthAction("send-code", root);
+        else if (target.matches("[data-auth-otp]")) handleAuthAction("verify-code", root);
+      });
+      document.addEventListener("input", function (e) {
+        const target = e.target;
+        if (!target || !target.matches) return;
+        if (target.matches("[data-auth-email]")) authUi.email = target.value.trim();
+        else if (target.matches("[data-auth-otp]")) authUi.otp = target.value.replace(/[^0-9]/g, "");
+      });
+
+      // v1.3.0: Online/offline, tab focus and periodic auto-sync
+      window.addEventListener("online", function () {
+        updateLiveStatus();
+        scheduleAutoPull("online");
+      });
+      window.addEventListener("offline", function () {
+        updateLiveStatus();
+      });
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) {
+          updateLiveStatus();
+          scheduleAutoPull("focus");
+        }
+      });
+      setInterval(function () {
+        if (!document.hidden) scheduleAutoPull("interval");
+      }, 60000);
+
+      // v1.3.0: Auto-Update UI bindings (banner, modal, delta patch, manual check)
+      bindUpdateEvents();
+    }
+
+    /* ---------- auto update checker (v1.3.0) ---------- */
+    // Same operating pattern as the user's PC app updater (electron-updater feed):
+    //  • a small JSON manifest fetched fresh every time (never cached, cache: no-store)
+    //  • silent background check on app open, 6s timeout, offline-safe
+    //  • notify first; nothing downloads until the user presses the button
+    //  • delta/patch first (only the changed files), full release as fallback
+    //  • "Later" dismisses quietly for this version/session
+    const UPDATE_TIMEOUT_MS = 6000;
+    const UPDATE_RAW_FALLBACK_URL = "https://raw.githubusercontent.com/rompetoto69/agent-hub/main/app/version.json";
+    const updateState = {
+      checking: false,
+      available: false,
+      info: null,
+      reason: "",
+      result: { kind: "idle", text: "هنوز بررسی نشده است." },
+      lastCheckAt: null,
+      applying: false,
+      status: null
+    };
+
+    function defaultUpdateUrl() {
+      // Web/PWA (GitHub Pages subpath, Cloudflare Pages, localhost): relative ./version.json
+      // works under /agent-hub/ too. Electron loads from file:// where a relative
+      // fetch is blocked, so it falls back to the public raw JSON on GitHub.
+      try {
+        if (location.protocol === "file:") return UPDATE_RAW_FALLBACK_URL;
+      } catch (_) {}
+      return "./version.json";
+    }
+    function getUpdateUrl() {
+      let saved = "";
+      try { saved = String(localStorage.getItem(STORAGE.updateUrl) || "").trim(); } catch (_) {}
+      return saved || defaultUpdateUrl();
+    }
+    function saveUpdateUrl(url) {
+      const next = String(url || "").trim();
+      try {
+        if (!next || next === defaultUpdateUrl()) localStorage.removeItem(STORAGE.updateUrl);
+        else localStorage.setItem(STORAGE.updateUrl, next);
+      } catch (_) {}
+    }
+    function resolvedUpdateUrl() {
+      const raw = getUpdateUrl();
+      try { return new URL(raw, location.href).href; } catch (_) { return raw; }
+    }
+    function parseSemver(v) {
+      const m = String(v || "").trim().replace(/^v/i, "").match(/^(\d+)(?:\.(\d+))?(?:\.(\d+))?/);
+      if (!m) return null;
+      return [Number(m[1]) || 0, Number(m[2]) || 0, Number(m[3]) || 0];
+    }
+    function compareSemver(a, b) {
+      const pa = parseSemver(a);
+      const pb = parseSemver(b);
+      if (!pa || !pb) return 0;
+      for (let i = 0; i < 3; i++) {
+        if (pa[i] > pb[i]) return 1;
+        if (pa[i] < pb[i]) return -1;
+      }
+      return 0;
+    }
+    function normalizeUpdateManifest(data, sourceUrl) {
+      if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+      const version = String(data.version || "").trim().replace(/^v/i, "");
+      if (!version || !parseSemver(version)) return null;
+      function str(key) { return typeof data[key] === "string" ? data[key].trim() : ""; }
+      const rawDelta = (data.delta && typeof data.delta === "object") ? data.delta : (data.patch && typeof data.patch === "object" ? data.patch : {});
+      const deltaBase = String(rawDelta.base_version || data.base_version || "").trim().replace(/^v/i, "");
+      const deltaPatchUrl = String(rawDelta.patch_url || data.patch_url || "").trim();
+      const deltaPatchSize = Number(rawDelta.patch_size != null ? rawDelta.patch_size : data.patch_size) || 0;
+      const rawFiles = Array.isArray(rawDelta.changed_files) ? rawDelta.changed_files : (Array.isArray(data.changed_files) ? data.changed_files : []);
+      const changedFiles = [];
+      rawFiles.forEach(function (f) {
+        if (!f || typeof f !== "object") return;
+        const p = String(f.path || "").trim();
+        if (!p) return;
+        const entry = { path: p, sha256: String(f.sha256 || "").trim().toLowerCase(), url: String(f.url || "").trim() };
+        if (f.size != null && isFinite(Number(f.size))) entry.size = Number(f.size);
+        changedFiles.push(entry);
+      });
+      const delta = (deltaBase || deltaPatchUrl || changedFiles.length) ? {
+        base_version: deltaBase,
+        patch_url: deltaPatchUrl,
+        patch_size: deltaPatchSize,
+        changed_files: changedFiles
+      } : null;
+      return {
+        version: version,
+        released_at: str("released_at"),
+        notes: str("notes"),
+        url: str("url"),
+        build_url: str("build_url"),
+        android_url: str("android_url"),
+        windows_url: str("windows_url"),
+        pwa_reload: data.pwa_reload !== false,
+        delta: delta,
+        sourceUrl: sourceUrl || ""
+      };
+    }
+    function updateBuildKey(info) {
+      return info ? String(info.build_url || info.url || info.android_url || info.windows_url || "") : "";
+    }
+    function updateKey(info) {
+      return info ? info.version + "|" + updateBuildKey(info) : "";
+    }
+    function deltaApplicable(info) {
+      const d = info && info.delta;
+      if (!d) return false;
+      if (compareSemver(d.base_version || "", APP_VERSION) !== 0) return false;
+      return d.changed_files.length > 0 || !!d.patch_url;
+    }
+    function deltaBytes(info) {
+      const d = info && info.delta;
+      if (!d) return 0;
+      if (d.patch_size > 0) return d.patch_size;
+      let sum = 0;
+      d.changed_files.forEach(function (f) { sum += (f.size || 0); });
+      return sum;
+    }
+    function formatBytes(n) {
+      const num = Number(n) || 0;
+      if (num <= 0) return "";
+      if (num < 1024) return faNum(num) + " بایت";
+      if (num < 1048576) return faNum(Math.max(1, Math.round(num / 1024))) + " کیلوبایت";
+      return faNum(Number((num / 1048576).toFixed(1))) + " مگابایت";
+    }
+    function getSeenUpdate() {
+      try {
+        const raw = localStorage.getItem(STORAGE.updateSeen);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) { return null; }
+    }
+    function setSeenUpdate(info) {
+      try {
+        localStorage.setItem(STORAGE.updateSeen, JSON.stringify({ version: info.version, buildKey: updateBuildKey(info), at: new Date().toISOString() }));
+      } catch (_) {}
+    }
+    function dismissedUpdateKey() {
+      try { return sessionStorage.getItem(STORAGE.updateDismissed) || ""; } catch (_) { return ""; }
+    }
+    function dismissUpdate() {
+      const info = updateState.info;
+      if (info) {
+        try { sessionStorage.setItem(STORAGE.updateDismissed, updateKey(info)); } catch (_) {}
+      }
+      hideUpdateBanner();
+    }
+    function hideUpdateBanner() {
+      const banner = $("update-banner");
+      if (banner) banner.classList.remove("is-shown");
+    }
+    function fetchJsonWithTimeout(url, timeoutMs) {
+      return new Promise(function (resolve, reject) {
+        let done = false;
+        let ctrl = null;
+        let timer = null;
+        function finish(fn, val) {
+          if (done) return;
+          done = true;
+          if (timer) clearTimeout(timer);
+          try { if (ctrl) ctrl.abort(); } catch (_) {}
+          fn(val);
+        }
+        try { if (typeof AbortController !== "undefined") ctrl = new AbortController(); } catch (_) {}
+        timer = setTimeout(function () { finish(reject, new Error("timeout")); }, timeoutMs || UPDATE_TIMEOUT_MS);
+        const opts = { method: "GET", cache: "no-store", headers: { "Accept": "application/json" } };
+        if (ctrl) opts.signal = ctrl.signal;
+        fetch(url, opts).then(function (res) {
+          if (!res.ok) { finish(reject, new Error("HTTP " + res.status)); return; }
+          return res.text().then(function (txt) {
+            let data = null;
+            try { data = JSON.parse(txt); } catch (_) { finish(reject, new Error("bad_json")); return; }
+            finish(resolve, data);
+          });
+        }).catch(function (err) { finish(reject, err || new Error("network")); });
+      });
+    }
+    function setUpdateResult(kind, text) {
+      updateState.result = { kind: kind || "idle", text: text || "" };
+      const box = $("update-result");
+      const txt = $("update-result-text");
+      if (box) box.className = "cloud-result" + (kind ? " is-" + kind : "");
+      if (txt) txt.textContent = updateState.result.text;
+      renderUpdateBadge();
+      renderUpdateMeta();
+    }
+    function renderUpdateBadge() {
+      const badge = $("update-badge");
+      const label = badge ? badge.querySelector("[data-update-label]") : null;
+      if (!badge || !label) return;
+      badge.classList.remove("is-ok", "is-error", "is-ready");
+      const kind = updateState.result.kind;
+      if (updateState.available && updateState.info) {
+        label.textContent = "نسخهٔ جدید v" + updateState.info.version;
+        badge.classList.add("is-ready");
+      } else if (kind === "error" || kind === "offline") {
+        label.textContent = "بررسی ناموفق";
+        badge.classList.add("is-error");
+      } else if (kind === "ok") {
+        label.textContent = "به‌روز";
+        badge.classList.add("is-ok");
+      } else if (kind === "pending") {
+        label.textContent = "در حال بررسی…";
+        badge.classList.add("is-ready");
+      } else {
+        label.textContent = "بررسی نشده";
+      }
+    }
+    function renderUpdatePills() {
+      const has = !!updateState.available && !!updateState.info;
+      document.querySelectorAll("[data-version-pill]").forEach(function (el) {
+        el.classList.toggle("has-update", has);
+        const label = has
+          ? "نسخهٔ جدید v" + updateState.info.version + " موجود است — برای جزئیات کلیک کن"
+          : "نسخهٔ v" + APP_VERSION + " — بررسی به‌روزرسانی";
+        el.setAttribute("aria-label", label);
+        el.setAttribute("title", label);
+      });
+    }
+    function renderUpdateCloudButton() {
+      const btn = $("btn-update-open");
+      if (!btn) return;
+      const has = !!updateState.available && !!updateState.info;
+      btn.classList.toggle("hidden", !has);
+      if (has) btn.textContent = "مشاهده و نصب به‌روزرسانی v" + updateState.info.version;
+    }
+    function renderUpdateMeta() {
+      const el = $("update-meta");
+      if (!el) return;
+      const parts = ["نسخهٔ فعلی: v" + APP_VERSION];
+      if (updateState.lastCheckAt) parts.push("آخرین بررسی: " + formatDateTime(updateState.lastCheckAt));
+      if (updateState.available && updateState.info) {
+        parts.push("نسخهٔ جدید: v" + updateState.info.version + (deltaApplicable(updateState.info) ? " · فقط تغییرات" : ""));
+      }
+      el.innerHTML = parts.map(function (p) { return `<span>${escapeHtml(p)}</span>`; }).join("");
+    }
+    function renderUpdateBanner() {
+      const banner = $("update-banner");
+      if (!banner) return;
+      const info = updateState.info;
+      const show = !!info && !!updateState.available && dismissedUpdateKey() !== updateKey(info);
+      if (!show) { banner.classList.remove("is-shown"); return; }
+      const isDelta = deltaApplicable(info);
+      const bytes = deltaBytes(info);
+      const fileCount = isDelta && info.delta.changed_files ? info.delta.changed_files.length : 0;
+      const title = $("update-banner-title");
+      const sub = $("update-banner-sub");
+      if (title) {
+        title.innerHTML = `نسخهٔ جدید <b dir="ltr">v${escapeHtml(info.version)}</b> موجود است ` +
+          `<span class="update-chip${isDelta ? "" : " is-blue"}" id="update-banner-chip">${isDelta ? "فقط تغییرات" + (bytes ? " · " + escapeHtml(formatBytes(bytes)) : "") : "نسخه کامل"}</span>`;
+      }
+      if (sub) {
+        sub.textContent = isDelta
+          ? (fileCount ? `فقط ${faNum(fileCount)} فایل تغییریافته دانلود می‌شود؛ نه کل برنامه.` : "بستهٔ پچ کوچک به‌جای کل برنامه دانلود می‌شود.")
+          : (info.notes || "برای دیدن جزئیات و دریافت نسخهٔ جدید کلیک کن.");
+      }
+      banner.classList.add("is-shown");
+    }
+    function updateStatusRender() {
+      const el = $("update-status");
+      if (!el) return;
+      const s = updateState.status;
+      el.className = "update-status" + (s && s.kind ? " is-" + s.kind : "");
+      el.textContent = s ? s.text : "";
+    }
+    function setUpdateStatus(kind, text) {
+      updateState.status = text ? { kind: kind || "", text: text } : null;
+      updateStatusRender();
+    }
+    function renderUpdateModal() {
+      const body = $("update-modal-body");
+      const info = updateState.info;
+      if (!body || !info) return;
+      const d = info.delta;
+      const applicable = deltaApplicable(info);
+      const bytes = deltaBytes(info);
+      const fileCount = d && d.changed_files ? d.changed_files.length : 0;
+      const notesHtml = info.notes
+        ? `<div class="guide-card"><h3 class="guide-title">تغییرات این نسخه</h3><p class="update-notes">${escapeHtml(info.notes)}</p></div>`
+        : "";
+      const reasonHtml = updateState.reason === "url"
+        ? `<p class="field-hint">نسخه همان <span dir="ltr">v${escapeHtml(APP_VERSION)}</span> است، ولی نشانی بیلد/نسخه در منبع به‌روزرسانی عوض شده؛ برای همین گزینهٔ به‌روزرسانی نمایش داده می‌شود.</p>`
+        : "";
+      let deltaHtml = "";
+      if (applicable) {
+        const files = d.changed_files.map(function (f) {
+          return `<span class="update-file-chip">${escapeHtml(f.path)}${f.size ? " · " + escapeHtml(formatBytes(f.size)) : ""}</span>`;
+        }).join("");
+        const canWebDelta = d.changed_files.length > 0;
+        const metaText = (bytes ? "حجم آپدیت فقط تغییرات: " + formatBytes(bytes) : "حجم آپدیت فقط تغییرات: —") + (fileCount ? " · " + faNum(fileCount) + " فایل تغییریافته" : "");
+        deltaHtml = `
+          <section class="update-section is-delta" id="update-delta-section">
+            <div class="update-section-head">
+              <h3 class="update-section-title">آپدیت فقط تغییرات (Delta / Patch)</h3>
+              <span class="update-chip">${escapeHtml("پچ v" + d.base_version + " → v" + info.version)}</span>
+            </div>
+            <p class="update-status" id="update-delta-meta">${escapeHtml(metaText)}</p>
+            ${files ? `<div class="update-file-list">${files}</div>` : ""}
+            <div class="update-actions">
+              ${canWebDelta ? `<button type="button" class="btn btn-primary" id="btn-update-delta" data-update-act="delta">دانلود و اعمال فقط تغییرات</button>` : ""}
+              ${d.patch_url ? `<a class="btn btn-secondary" id="btn-update-patch" href="${escapeHtml(d.patch_url)}" target="_blank" rel="noopener">دانلود پچ تغییرات${bytes ? " (" + escapeHtml(formatBytes(bytes)) + ")" : ""}</a>` : ""}
+            </div>
+            <p class="field-hint">فقط فایل‌های تغییریافته دانلود و جایگزین می‌شوند (نسخهٔ وب: مستقیم در کش برنامه؛ نسخهٔ نصبی: بستهٔ پچ کوچک به‌جای کل برنامه).</p>
+          </section>`;
+      } else if (d && d.base_version && compareSemver(d.base_version, APP_VERSION) !== 0) {
+        deltaHtml = `
+          <section class="update-section" id="update-delta-mismatch">
+            <h3 class="update-section-title">آپدیت فقط تغییرات</h3>
+            <p class="update-status">پچ تغییرات برای نسخهٔ <span dir="ltr">v${escapeHtml(d.base_version)}</span> ساخته شده و برای نسخهٔ فعلی تو <span dir="ltr">v${escapeHtml(APP_VERSION)}</span> قابل اعمال نیست؛ از نسخهٔ کامل زیر استفاده کن.</p>
+          </section>`;
+      }
+      body.innerHTML = `
+        <div class="update-ver-pair">
+          <span class="update-ver-pill" id="update-current-pill">نسخهٔ فعلی: <b>v${escapeHtml(APP_VERSION)}</b></span>
+          <span class="update-arrow" aria-hidden="true">←</span>
+          <span class="update-ver-pill is-new" id="update-new-pill">نسخهٔ جدید: <b>v${escapeHtml(info.version)}</b></span>
+          ${info.released_at ? `<span class="sec-meta">انتشار: ${escapeHtml(info.released_at)}</span>` : ""}
+        </div>
+        ${reasonHtml}
+        ${notesHtml}
+        ${deltaHtml}
+        <section class="update-section" id="update-full-section">
+          <div class="update-section-head">
+            <h3 class="update-section-title">${applicable ? "دریافت نسخهٔ کامل (Fallback)" : "دریافت و نصب نسخهٔ جدید"}</h3>
+            ${applicable ? '<span class="update-chip is-muted">اگر پچ مناسب نبود</span>' : ""}
+          </div>
+          <div class="update-actions">
+            ${info.android_url ? `<a class="btn btn-secondary" id="btn-update-android" href="${escapeHtml(info.android_url)}" target="_blank" rel="noopener">Android APK</a>` : ""}
+            ${info.windows_url ? `<a class="btn btn-secondary" id="btn-update-windows" href="${escapeHtml(info.windows_url)}" target="_blank" rel="noopener">Windows EXE</a>` : ""}
+            ${info.pwa_reload ? `<button type="button" class="btn btn-primary" id="btn-update-pwa" data-update-act="pwa">نسخه وب / بروزرسانی فوری PWA</button>` : ""}
+            ${!info.android_url && !info.windows_url && info.url ? `<a class="btn btn-secondary" id="btn-update-release" href="${escapeHtml(info.url)}" target="_blank" rel="noopener">صفحهٔ انتشار</a>` : ""}
+          </div>
+          <p class="field-hint">نسخهٔ وب: پاک‌شدن کش Service Worker و بارگذاری دوباره؛ نسخه‌های نصبی: دانلود نسخهٔ کامل اندروید یا ویندوز.</p>
+        </section>
+        <p class="update-status" id="update-status" role="status" aria-live="polite"></p>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="btn-update-later" data-update-act="later">بعداً یادآوری کن</button>
+          <button type="button" class="btn btn-secondary" id="btn-update-close" data-update-act="close">بستن</button>
+        </div>`;
+      updateStatusRender();
+    }
+    function openUpdateModal() {
+      if (!updateState.info) return;
+      renderUpdateModal();
+      openModal("update-modal");
+    }
+    async function checkForUpdate(opts) {
+      opts = opts || {};
+      const manual = !!opts.manual;
+      if (updateState.checking) return null;
+      if (navigator.onLine === false) {
+        updateState.available = false;
+        updateState.info = null;
+        hideUpdateBanner();
+        setUpdateResult("error", "آفلاین هستی؛ بررسی به‌روزرسانی به اینترنت نیاز دارد.");
+        renderUpdatePills();
+        renderUpdateCloudButton();
+        return null;
+      }
+      updateState.checking = true;
+      if (manual) setUpdateResult("pending", "در حال بررسی نسخهٔ جدید از منبع به‌روزرسانی…");
+      renderUpdateBadge();
+      const srcUrl = resolvedUpdateUrl();
+      try {
+        const data = await fetchJsonWithTimeout(srcUrl, UPDATE_TIMEOUT_MS);
+        const info = normalizeUpdateManifest(data, srcUrl);
+        if (!info) throw new Error("bad_manifest");
+        const cmp = compareSemver(info.version, APP_VERSION);
+        const seen = getSeenUpdate();
+        const buildKey = updateBuildKey(info);
+        let available = cmp > 0;
+        let reason = available ? "version" : "";
+        // User rule: same version but the build/release address differs from what we
+        // saw last time → still offer an update.
+        if (!available && cmp === 0 && buildKey && seen && compareSemver(seen.version || "", info.version) === 0 && seen.buildKey && seen.buildKey !== buildKey) {
+          available = true;
+          reason = "url";
+        }
+        setSeenUpdate(info);
+        updateState.checking = false;
+        updateState.lastCheckAt = new Date().toISOString();
+        updateState.info = available ? info : null;
+        updateState.available = available;
+        updateState.reason = reason;
+        if (available) {
+          if (manual) { try { sessionStorage.removeItem(STORAGE.updateDismissed); } catch (_) {} }
+          const isDelta = deltaApplicable(info);
+          const bytes = deltaBytes(info);
+          setUpdateResult("ok", `نسخهٔ جدید v${info.version} موجود است` + (isDelta ? " — آپدیت فقط تغییرات" + (bytes ? " (" + formatBytes(bytes) + ")" : "") : "") + ".");
+          renderUpdatePills();
+          renderUpdateBanner();
+          renderUpdateCloudButton();
+          renderUpdateBadge();
+        } else {
+          const upToDate = cmp === 0
+            ? `برنامه به‌روز است (v${APP_VERSION}).`
+            : `نسخهٔ منبع (v${info.version}) قدیمی‌تر یا هم‌سطح نسخهٔ فعلی (v${APP_VERSION}) است.`;
+          setUpdateResult("ok", upToDate);
+          hideUpdateBanner();
+          renderUpdatePills();
+          renderUpdateCloudButton();
+          renderUpdateBadge();
+        }
+        renderUpdateMeta();
+        return { available: available, info: available ? info : null, reason: reason };
+      } catch (err) {
+        updateState.checking = false;
+        updateState.available = false;
+        updateState.info = null;
+        updateState.lastCheckAt = new Date().toISOString();
+        const rawMsg = String((err && err.message) || err);
+        const msg = rawMsg === "timeout" ? "زمان بررسی (۶ ثانیه) تمام شد"
+          : rawMsg === "bad_json" ? "پاسخ منبع JSON معتبر نبود"
+          : rawMsg === "bad_manifest" ? "ساختار version.json معتبر نیست"
+          : /^HTTP /.test(rawMsg) ? "پاسخ منبع: " + rawMsg
+          : "خطای شبکه یا دسترسی";
+        if (manual) setUpdateResult("error", "بررسی به‌روزرسانی ناموفق بود: " + msg + ".");
+        else setUpdateResult("error", "بررسی خودکار به‌روزرسانی انجام نشد (" + msg + ").");
+        hideUpdateBanner();
+        renderUpdatePills();
+        renderUpdateCloudButton();
+        renderUpdateBadge();
+        return null;
+      }
+    }
+    async function sha256Hex(buf) {
+      if (!(window.crypto && crypto.subtle && crypto.subtle.digest)) return "";
+      const digest = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(digest)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+    }
+    function contentTypeForPath(path) {
+      const p = String(path || "").toLowerCase().split("?")[0];
+      if (p.endsWith(".html") || p.endsWith(".htm") || p === "" || p.endsWith("/")) return "text/html; charset=utf-8";
+      if (p.endsWith(".js") || p.endsWith(".mjs")) return "text/javascript; charset=utf-8";
+      if (p.endsWith(".json") || p.endsWith(".webmanifest")) return "application/json; charset=utf-8";
+      if (p.endsWith(".css")) return "text/css; charset=utf-8";
+      if (p.endsWith(".svg")) return "image/svg+xml";
+      if (p.endsWith(".png")) return "image/png";
+      if (p.endsWith(".webp")) return "image/webp";
+      return "application/octet-stream";
+    }
+    // PWA delta update: download ONLY the changed files listed in version.json
+    // (verifying each SHA-256 when given), write just those entries into the app's
+    // Cache Storage, then reload. The full app bundle is never re-downloaded.
+    async function applyUpdateDelta() {
+      const info = updateState.info;
+      if (!info || !deltaApplicable(info) || updateState.applying) return;
+      const d = info.delta;
+      const files = d.changed_files || [];
+      if (!files.length) {
+        setUpdateStatus("error", "این پچ فایلی برای اعمال در نسخهٔ وب ندارد؛ از دکمهٔ بروزرسانی فوری PWA یا لینک پچ استفاده کن.");
+        return;
+      }
+      updateState.applying = true;
+      const deltaBtn = $("btn-update-delta");
+      if (deltaBtn) deltaBtn.disabled = true;
+      try {
+        const base = new URL("./", location.href).href;
+        let cache = null;
+        if (typeof caches !== "undefined") {
+          try {
+            const keys = await caches.keys();
+            const cacheName = keys.filter(function (k) { return /^agent-hub-v/i.test(k); })[0] || keys[0] || "agent-hub-v1.3.0";
+            cache = await caches.open(cacheName);
+          } catch (_) { cache = null; }
+        }
+        let done = 0;
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          const target = new URL(f.path, base).href;
+          const source = f.url ? new URL(f.url, base).href : target;
+          setUpdateStatus("pending", `دانلود فایل ${done + 1} از ${files.length}: ${f.path} …`);
+          const res = await fetch(source, { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status + " برای " + f.path);
+          const buf = await res.arrayBuffer();
+          if (f.sha256) {
+            const hex = (await sha256Hex(buf)).toLowerCase();
+            if (!hex) throw new Error("تأیید SHA-256 در این مرورگر در دسترس نیست");
+            if (hex !== f.sha256.toLowerCase()) throw new Error("SHA-256 فایل " + f.path + " با مانیفست نمی‌خواند");
+          }
+          if (cache) {
+            const headers = { "Content-Type": contentTypeForPath(f.path), "Cache-Control": "no-store" };
+            await cache.put(target, new Response(buf, { status: 200, statusText: "OK", headers: headers }));
+          }
+          done++;
+        }
+        updateState.applying = false;
+        setUpdateStatus("ok", `${faNum(done)} فایل تغییریافته اعمال شد؛ برنامه دوباره بارگذاری می‌شود…`);
+        try { sessionStorage.removeItem(STORAGE.updateDismissed); } catch (_) {}
+        setTimeout(function () { location.reload(); }, 700);
+      } catch (err) {
+        updateState.applying = false;
+        if (deltaBtn) deltaBtn.disabled = false;
+        const msg = err && err.message === "timeout" ? "زمان دانلود تمام شد" : String((err && err.message) || err);
+        setUpdateStatus("error", "اعمال فقط تغییرات ناموفق بود: " + msg + " — نسخهٔ کامل یا بروزرسانی فوری PWA را امتحان کن.");
+      }
+    }
+    // Full web refresh (fallback): clear the app caches + service worker, then reload.
+    async function forcePwaRefresh() {
+      if (updateState.applying) return;
+      updateState.applying = true;
+      setUpdateStatus("pending", "در حال پاک‌کردن کش Service Worker و بارگذاری نسخهٔ تازه…");
+      try {
+        if (typeof caches !== "undefined") {
+          const keys = await caches.keys();
+          await Promise.all(keys.filter(function (k) { return /^agent-hub-/i.test(k); }).map(function (k) { return caches.delete(k); }));
+        }
+      } catch (_) {}
+      try {
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(function (r) { return r.unregister(); }));
+        }
+      } catch (_) {}
+      try { sessionStorage.removeItem(STORAGE.updateDismissed); } catch (_) {}
+      setTimeout(function () { location.reload(); }, 350);
+    }
+    function bindUpdateEvents() {
+      const urlEl = $("update-url");
+      if (urlEl) {
+        let saved = "";
+        try { saved = localStorage.getItem(STORAGE.updateUrl) || ""; } catch (_) {}
+        urlEl.value = saved;
+        urlEl.placeholder = defaultUpdateUrl();
+        urlEl.addEventListener("input", function () { saveUpdateUrl(urlEl.value); });
+        urlEl.addEventListener("change", function () { saveUpdateUrl(urlEl.value); renderUpdateMeta(); });
+      }
+      const checkBtn = $("btn-update-check");
+      if (checkBtn) checkBtn.addEventListener("click", function () { checkForUpdate({ manual: true }); });
+      const openBtn = $("btn-update-open");
+      if (openBtn) openBtn.addEventListener("click", openUpdateModal);
+      const bannerOpen = $("btn-update-banner-open");
+      if (bannerOpen) bannerOpen.addEventListener("click", openUpdateModal);
+      const bannerDismiss = $("btn-update-banner-dismiss");
+      if (bannerDismiss) bannerDismiss.addEventListener("click", dismissUpdate);
+      document.querySelectorAll("[data-version-pill]").forEach(function (pill) {
+        function activate() {
+          if (updateState.available && updateState.info) openUpdateModal();
+          else setTab("cloud");
+        }
+        pill.addEventListener("click", activate);
+        pill.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); }
+        });
+      });
+      document.addEventListener("click", function (e) {
+        let t = e.target;
+        if (t && t.nodeType !== 1) t = t.parentElement;
+        if (!t || typeof t.closest !== "function") return;
+        const act = t.closest("[data-update-act]");
+        if (!act) return;
+        const a = act.getAttribute("data-update-act");
+        if (a === "delta") applyUpdateDelta();
+        else if (a === "pwa") forcePwaRefresh();
+        else if (a === "later") { dismissUpdate(); closeModal("update-modal"); }
+        else if (a === "close") closeModal("update-modal");
+      });
+      renderUpdateBadge();
+      renderUpdatePills();
+      renderUpdateMeta();
+      renderUpdateCloudButton();
+    }
+
+    /* ---------- splash ---------- */
+    function runSplash() {
+      const el = $("splash");
+      if (!el) return;
+      const reduce = isReducedMotion();
+      const hold = reduce ? 260 : 1150;
+      setTimeout(function () {
+        el.classList.add("is-done");
+        setTimeout(function () { el.classList.add("hidden"); }, reduce ? 40 : 460);
+      }, hold);
     }
 
     /* ---------- init ---------- */
     function init() {
+      runSplash();
       if ("serviceWorker" in navigator) {
         try { navigator.serviceWorker.register("./sw.js").catch(function () {}); } catch (_) {}
       }
@@ -3107,15 +5179,33 @@ export default {
       if (urlEl) urlEl.value = cfg.url;
       if (tokenEl) tokenEl.value = cfg.token;
 
+      const supaCfg = getSupabaseConfig();
+      const supaUrlEl = $("supa-url");
+      const supaAnonEl = $("supa-anon");
+      if (supaUrlEl) supaUrlEl.value = supaCfg.url;
+      if (supaAnonEl) supaAnonEl.value = supaCfg.anonKey;
+
       bindStaticEvents();
 
       let savedTab = "dispatch";
       try {
         const t = localStorage.getItem(STORAGE.tab);
-        if (t === "dispatch" || t === "graph" || t === "agents" || t === "cloud") savedTab = t;
+        if (t === "dispatch" || t === "graph" || t === "agents" || t === "cloud" || t === "account") savedTab = t;
       } catch (_) {}
       setTab(savedTab);
       renderAll();
+      renderAccountUI();
+      updateAutoSyncUI();
+      updateLiveStatus();
+
+      // Restore Supabase session (refresh if near expiry) and auto-pull on app open.
+      Promise.resolve().then(initAuthSession).catch(function () {});
+      if (isAutoSyncEnabled()) {
+        setTimeout(function () { scheduleAutoPull("open"); }, 700);
+      }
+
+      // v1.3.0: quiet background update check on app open (non-blocking, 6s timeout, offline-safe).
+      setTimeout(function () { checkForUpdate({ manual: false }); }, 1400);
     }
 
     init();
