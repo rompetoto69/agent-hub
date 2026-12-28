@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#F6F7F9" />
-  <meta name="description" content="Agent Hub v1.4.0 — مرکز فرماندهی ایجنت‌ها با نقشهٔ جریان تعاملی، آداپتورهای پویا، همگام‌سازی خودکار و ورود اجباری امن با ایمیل" />
+  <meta name="description" content="Agent Hub v1.4.1 — مرکز فرماندهی ایجنت‌ها با توپولوژی پویا و خالی در شروع، نقشهٔ جریان تعاملی، آداپتورهای پویا، همگام‌سازی خودکار و ورود اجباری امن با ایمیل" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Agent Hub — مرکز فرماندهی ایجنت‌ها</title>
@@ -374,6 +374,14 @@
     .edge.edge-poll_5m { stroke: var(--amber); stroke-width: 2.3; stroke-dasharray: 7 7; opacity: 0.9; animation: dash-flow 2.7s linear infinite; }
     .edge.edge-poll_15m { stroke: var(--line-15m, var(--text-3)); stroke-width: 2.2; stroke-dasharray: 1.5 7.5; opacity: 0.78; animation: dash-flow 5.5s linear infinite; }
     .edge.edge-offline, .edge.is-disabled { stroke: var(--text-3); stroke-width: 2; stroke-dasharray: 3 7; opacity: 0.32; animation: none; filter: none; }
+    /* v1.4.1: "ready to connect" agents (no real endpoint / disabled / manual_only) —
+       dashed gray line, no live pulse animation until actually configured. */
+    .edge.edge-pending, .edge.is-pending { stroke: var(--text-3); stroke-width: 2; stroke-dasharray: 3 7; opacity: 0.5; animation: none; filter: none; }
+    .graph-node.is-pending { opacity: 0.78; }
+    .graph-node.is-pending .node-sync-badge { fill: var(--text-3); }
+    .empty-hub-title { fill: var(--text); font-size: 15px; font-weight: 700; }
+    .empty-hub-sub { fill: var(--text-3); font-size: 12.5px; }
+    .graph-empty-actions { display: flex; justify-content: center; padding: 0 16px 22px; }
     @keyframes dash-flow { to { stroke-dashoffset: -80; } }
     .edge-particle { fill: var(--green); filter: drop-shadow(0 0 4px var(--green)); pointer-events: none; }
     .edge-particle.is-poll5 { fill: var(--amber); filter: drop-shadow(0 0 3px var(--amber)); }
@@ -1042,7 +1050,7 @@
         </div>
 
         <div class="auth-card-foot">
-          <span class="auth-version-pill brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.4.0 — بررسی به‌روزرسانی" title="نسخه v1.4.0 — بررسی به‌روزرسانی">v1.4.0<i class="ver-dot" aria-hidden="true"></i></span>
+          <span class="auth-version-pill brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.4.1 — بررسی به‌روزرسانی" title="نسخه v1.4.1 — بررسی به‌روزرسانی">v1.4.1<i class="ver-dot" aria-hidden="true"></i></span>
           <span class="auth-secure"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> اتصال امن · بدون رمز عبور</span>
         </div>
       </section>
@@ -1058,7 +1066,7 @@
           <div class="brand-name">Agent Hub</div>
           <div class="brand-sub">مرکز فرماندهی ایجنت‌ها</div>
         </div>
-        <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.4.0 — بررسی به‌روزرسانی" title="نسخه v1.4.0 — بررسی به‌روزرسانی">v1.4.0<i class="ver-dot" aria-hidden="true"></i></span>
+        <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.4.1 — بررسی به‌روزرسانی" title="نسخه v1.4.1 — بررسی به‌روزرسانی">v1.4.1<i class="ver-dot" aria-hidden="true"></i></span>
       </div>
 
       <div class="live-pill is-online" id="live-pill-desktop" role="status" aria-live="polite" title="وضعیت اتصال">
@@ -1112,7 +1120,7 @@
         <div class="brand-mini">
           <img src="./icon.svg" alt="" />
           <span>Agent Hub</span>
-          <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.4.0 — بررسی به‌روزرسانی" title="نسخه v1.4.0 — بررسی به‌روزرسانی">v1.4.0<i class="ver-dot" aria-hidden="true"></i></span>
+          <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.4.1 — بررسی به‌روزرسانی" title="نسخه v1.4.1 — بررسی به‌روزرسانی">v1.4.1<i class="ver-dot" aria-hidden="true"></i></span>
         </div>
         <div class="topbar-right">
           <span class="live-pill is-online" id="live-pill-mobile" role="status" aria-live="polite" title="وضعیت اتصال">
@@ -1176,7 +1184,7 @@
           <div class="view-head">
             <div>
               <h1 class="view-title">نقشهٔ جریان</h1>
-              <p class="view-sub">توپولوژی زندهٔ اتصالات: پیکل اصلی و پیکل ویندوز، بهرام (Meta Muse)، اعضای خوشهٔ Altare و بقیهٔ ایجنت‌ها. روی هر گره بزن تا جزئیات و وضعیت همگام‌سازی‌اش را ببینی و حالت اتصالش را زنده عوض کنی.</p>
+              <p class="view-sub">توپولوژی زندهٔ اتصالات: هر ایجنتی که اضافه کنی یا همگام شود خودکار اینجا نمایش داده می‌شود. رنگ گره نوع آداپتور و الگوی خط حالت همگام‌سازی را نشان می‌دهد؛ ایجنت بدون endpoint یا غیرفعال با خط خاکستری خط‌چین «آماده اتصال» می‌ماند. روی هر گره بزن تا جزئیات و وضعیت همگام‌سازی‌اش را ببینی و حالت اتصالش را زنده عوض کنی.</p>
             </div>
           </div>
           <div class="graph-layout">
@@ -1707,7 +1715,7 @@ export default {
   <script>
     "use strict";
 
-    const APP_VERSION = "1.4.0";
+    const APP_VERSION = "1.4.1";
     // Public client config for the default Agent Hub Supabase project.
     // The anon key is a PUBLIC client key protected by Row Level Security (RLS);
     // it is safe to ship in the web app. Never place a service_role / secret key here.
@@ -1790,7 +1798,25 @@ export default {
 
     function getEffectiveSyncMode(agent) {
       if (!agent || !agent.enabled) return "offline";
+      if (agent.syncMode === "manual_only") return "offline";
       return SYNC_MODES[agent.syncMode] ? agent.syncMode : "poll_15m";
+    }
+
+    /* ---------- v1.4.1: connection readiness (ready to connect vs live) ---------- */
+    const PLACEHOLDER_ENDPOINT_RE = /^(owner\/agent-hub|@my_helper_bot|https?:\/\/api\.example\.com(\/v1)?\/?)$/i;
+    function hasRealEndpoint(agent) {
+      const ep = String((agent && agent.endpoint) || "").trim();
+      if (!ep) return false;
+      if (PLACEHOLDER_ENDPOINT_RE.test(ep)) return false;
+      return true;
+    }
+    function getAgentReadiness(agent) {
+      if (!agent) return { pending: true, connected: false, label: "آماده اتصال · بدون endpoint" };
+      if (!hasRealEndpoint(agent)) return { pending: true, connected: false, label: "آماده اتصال · بدون endpoint" };
+      if (agent.enabled === false) return { pending: true, connected: false, label: "آماده اتصال · غیرفعال" };
+      if (agent.syncMode === "manual_only") return { pending: true, connected: false, label: "آماده اتصال · دستی" };
+      if (agent.syncMode === "offline") return { pending: true, connected: false, label: "آماده اتصال · آفلاین" };
+      return { pending: false, connected: true, label: "" };
     }
 
     const STATUS = {
@@ -1963,13 +1989,10 @@ export default {
       }
     };
 
-    const DEFAULT_AGENTS = [
-      { id: "coord-1", name: "هماهنگ‌کننده اصلی", adapter: "github_bridge", syncMode: "poll_15m", endpoint: "owner/agent-hub", keywords: ["ایمیل", "گیت", "مرورگر", "تقویم", "ارسال"], enabled: true },
-      { id: "worker-code", name: "ایجنت کد (Hermes)", adapter: "http_queue", syncMode: "instant_webhook", endpoint: "http://127.0.0.1:8787", keywords: ["کد", "باگ", "اسکریپت", "سرور", "بیلد", "python"], enabled: true },
-      { id: "worker-fast", name: "ایجنت سریع (ZeroClaw)", adapter: "http_queue", syncMode: "poll_5m", endpoint: "http://127.0.0.1:8787", keywords: ["سریع", "خلاصه", "چک", "تست", "وضعیت"], enabled: true },
-      { id: "bot-ext", name: "ربات تلگرام کمکی", adapter: "telegram_bot", syncMode: "poll_5m", endpoint: "@my_helper_bot", keywords: ["تلگرام", "یادآور", "پیام"], enabled: true },
-      { id: "closed-ai", name: "Meta Muse", adapter: "muse_bridge", syncMode: "poll_15m", endpoint: "owner/agent-hub", keywords: ["متا", "اینستاگرام", "فیسبوک", "muse"], enabled: true }
-    ];
+    // v1.4.1: every new user starts with a completely clean, empty topology.
+    // There is NO hardcoded agent list: the graph, cards and router are built
+    // dynamically from whatever agents the user adds or syncs from cloud.
+    const DEFAULT_AGENTS = [];
 
     let mode = "auto";
     let filter = "all";
@@ -2127,7 +2150,7 @@ export default {
     function normalizeAgent(raw) {
       const a = (raw && typeof raw === "object") ? raw : {};
       const adapter = Object.prototype.hasOwnProperty.call(ADAPTERS, a.adapter) ? a.adapter : "manual_prompt";
-      const syncMode = Object.prototype.hasOwnProperty.call(SYNC_MODES, a.syncMode) ? a.syncMode : "poll_15m";
+      const syncMode = (a.syncMode === "manual_only" || Object.prototype.hasOwnProperty.call(SYNC_MODES, a.syncMode)) ? a.syncMode : "poll_15m";
       let keywords = [];
       if (Array.isArray(a.keywords)) {
         keywords = a.keywords.map(function (k) { return String(k).trim(); }).filter(Boolean);
@@ -2542,6 +2565,7 @@ export default {
           <div class="agent-chip-row">
             <span class="role-chip"><span class="dot"></span>${escapeHtml(ad.label)}</span>
             <span class="sync-chip ${sm.css}"><span class="dot"></span>${escapeHtml(sm.short)}</span>
+            ${getAgentReadiness(agent).pending ? `<span class="sync-chip sync-offline"><span class="dot"></span>${escapeHtml(getAgentReadiness(agent).label)}</span>` : ""}
           </div>
           <p class="agent-desc">${escapeHtml(ad.desc)}</p>
           <div class="kw-row">${kwHtml}</div>
@@ -2596,9 +2620,10 @@ export default {
       const groupMap = new Map();
       agents.forEach(function (a) {
         if (a.adapter !== "http_queue" || used[a.id]) return;
-        let host = "local";
+        let host = "pending";
         if (a.endpoint) {
           try { host = new URL(a.endpoint).host || "local"; } catch (_) { host = String(a.endpoint).replace(/^[a-z]+:\/\//i, "").split("/")[0] || "local"; }
+          if (PLACEHOLDER_ENDPOINT_RE.test(String(a.endpoint).trim())) host = "pending";
         }
         if (!groupMap.has(host)) groupMap.set(host, []);
         groupMap.get(host).push(a);
@@ -2607,7 +2632,7 @@ export default {
       const httpGroups = [];
       groupMap.forEach(function (list, host) {
         const loopback = /^(127\.0\.0\.1|localhost|\[?::1\]?)(:\d+)?$/i.test(host);
-        httpGroups.push({ host: host, label: loopback ? "Altare" : host, agents: list });
+        httpGroups.push({ host: host, label: loopback ? "Altare" : (host === "pending" ? "آماده اتصال" : host), agents: list });
       });
       httpGroups.sort(function (a, b) { return b.agents.length - a.agents.length; });
       const others = agents.filter(function (a) { return !used[a.id]; });
@@ -2731,16 +2756,21 @@ export default {
     function graphEdgeMarkup(from, to, agent, opts) {
       opts = opts || {};
       const mode = getEffectiveSyncMode(agent);
+      const ready = getAgentReadiness(agent);
       const dist = Math.sqrt(Math.pow(to.x - from.x, 2) + Math.pow(to.y - from.y, 2)) || 1;
       const vertical = Math.abs(to.x - from.x) < 8;
       const bend = vertical ? -dist * 0.26 : dist * 0.10;
       const d = buildEdgeCurve(from.x, from.y, to.x, to.y, from.r, opts.childR || 24, bend);
-      const cls = `edge edge-${mode} ad-${agent.adapter}${agent.enabled ? "" : " is-disabled"}`;
+      const cls = `edge edge-${mode} ad-${agent.adapter}${agent.enabled ? "" : " is-disabled"}${ready.pending ? " edge-pending is-pending" : ""}`;
       let particle = "";
-      if (agent.enabled && !opts.reduced && (mode === "instant_webhook" || mode === "poll_5m")) {
-        const dur = mode === "instant_webhook" ? "2.1s" : "4.8s";
-        const rad = mode === "instant_webhook" ? 2.9 : 2.1;
-        particle = `<circle class="edge-particle${mode === "poll_5m" ? " is-poll5" : ""}" r="${rad}"><animateMotion dur="${dur}" repeatCount="indefinite" path="${d}"></animateMotion></circle>`;
+      // Only a really configured agent (real endpoint + active sync mode) gets
+      // the glowing live pulse; pending agents stay a quiet dashed gray line.
+      if (ready.connected && !opts.reduced && mode !== "offline") {
+        if (mode === "instant_webhook" || mode === "poll_5m") {
+          const dur = mode === "instant_webhook" ? "2.1s" : "4.8s";
+          const rad = mode === "instant_webhook" ? 2.9 : 2.1;
+          particle = `<circle class="edge-particle${mode === "poll_5m" ? " is-poll5" : ""}" r="${rad}"><animateMotion dur="${dur}" repeatCount="indefinite" path="${d}"></animateMotion></circle>`;
+        }
       }
       return `<path class="${cls}" d="${d}"></path>${particle}`;
     }
@@ -2756,6 +2786,7 @@ export default {
       const ad = ADAPTERS[agent.adapter] || ADAPTERS.manual_prompt;
       const syncKey = getEffectiveSyncMode(agent);
       const sm = SYNC_MODES[syncKey] || SYNC_MODES.poll_15m;
+      const ready = getAgentReadiness(agent);
       const r = 24;
       const selected = selectedGraphId === agent.id;
       const displayName = graphDisplayName(agent.name);
@@ -2764,15 +2795,16 @@ export default {
       // logical end (left side) as expected in RTL.
       const labelText = fitSvgText(displayName, opts.compact ? 132 : 172, svgMeasureFont(16, 700));
       const subLabel = fitSvgText(ad.label, opts.compact ? 120 : 148, svgMeasureFont(12, 400));
-      const noteLabel = opts.subExtra ? fitSvgText(opts.subExtra, opts.compact ? 120 : 148, svgMeasureFont(11.5, 400)) : "";
-      const aria = `${agent.name} — ${ad.label}${opts.subExtra ? " — " + opts.subExtra : ""} — ${sm.short}${agent.enabled ? "" : " — غیرفعال"}`;
+      const noteText = ready.pending ? (opts.subExtra ? opts.subExtra + " · " + ready.label : ready.label) : (opts.subExtra || "");
+      const noteLabel = noteText ? fitSvgText(noteText, opts.compact ? 150 : 210, svgMeasureFont(11.5, 400)) : "";
+      const aria = `${agent.name} — ${ad.label}${noteText ? " — " + noteText : ""} — ${sm.short}${agent.enabled ? "" : " — غیرفعال"}`;
       return `
-        <g class="graph-node ad-${agent.adapter} ${sm.css}${selected ? " is-selected" : ""}${agent.enabled ? "" : " is-disabled"}" data-agent-id="${escapeHtml(agent.id)}" tabindex="0" role="button" aria-label="${escapeHtml(aria)}">
+        <g class="graph-node ad-${agent.adapter} ${sm.css}${selected ? " is-selected" : ""}${agent.enabled ? "" : " is-disabled"}${ready.pending ? " is-pending" : ""}" data-agent-id="${escapeHtml(agent.id)}" tabindex="0" role="button" aria-label="${escapeHtml(aria)}">
           <circle class="node-halo" cx="${x}" cy="${y}" r="${r + 7}" fill="var(--ac-soft)"></circle>
           <circle class="node-ring" cx="${x}" cy="${y}" r="${r + 6}" fill="none" stroke="var(--ac)" stroke-width="2" stroke-dasharray="4 4"></circle>
           <circle class="node-core" cx="${x}" cy="${y}" r="${r}" fill="var(--surface)" stroke="var(--ac)" stroke-width="3"></circle>
           <text class="node-initial" x="${x}" y="${y + 5}" text-anchor="middle">${escapeHtml(initialOf(agent.name))}</text>
-          <circle class="node-sync-badge${agent.enabled && syncKey !== "offline" ? " node-live" : ""}" cx="${x - r + 5}" cy="${y - r + 5}" r="5" fill="var(--sync)" stroke="var(--surface-2)" stroke-width="2"></circle>
+          <circle class="node-sync-badge${ready.connected && syncKey !== "offline" ? " node-live" : ""}" cx="${x - r + 5}" cy="${y - r + 5}" r="5" fill="${ready.pending ? "var(--text-3)" : "var(--sync)"}" stroke="var(--surface-2)" stroke-width="2"></circle>
           <text class="node-label" x="${x}" y="${y + r + 22}" text-anchor="middle">${escapeHtml(labelText)}</text>
           <text class="node-sub" x="${x}" y="${y + r + 38}" text-anchor="middle">${escapeHtml(subLabel)}</text>
           ${noteLabel ? `<text class="node-note" x="${x}" y="${y + r + 56}" text-anchor="middle">${escapeHtml(noteLabel)}</text>` : ""}
@@ -2807,13 +2839,35 @@ export default {
       const stage = $("graph-stage");
       if (stage) {
         if (!agents.length) {
-          stage.innerHTML = `
-            <div class="empty-state" style="border:0;background:transparent">
-              ${ICONS.graph}
-              <strong>نقشه خالی است</strong>
-              <p>اولین ایجنت را اضافه کن تا روی نقشه به مرکز فرماندهی وصل شود.</p>
-              <button type="button" class="btn btn-primary btn-small" data-stage-act="add">+ افزودن ایجنت</button>
-            </div>`;
+          // v1.4.1: clean empty topology — the central Hub stays visible, with a
+          // friendly hint; every agent added or synced later appears automatically.
+          const compact = (typeof window !== "undefined" && window.innerWidth && window.innerWidth < 720);
+          const W = compact ? 440 : 960;
+          const H = compact ? 340 : 340;
+          const hubX = Math.round(W / 2);
+          const hubY = compact ? 100 : 126;
+          const hr = compact ? 38 : 46;
+          const lines = compact
+            ? ["هنوز ایجنتی اضافه نشده", "با دکمهٔ «+ افزودن ایجنت» اضافه کن", "تا خودکار روی نقشه بیاد"]
+            : ["هنوز ایجنتی اضافه نشده — با دکمهٔ «+ افزودن ایجنت» اضافه کن تا خودکار روی نقشه بیاد"];
+          const lineY = hubY + hr + 74;
+          const hintMarkup = lines.map(function (ln, i) {
+            return `<text class="${i === 0 ? "empty-hub-title" : "empty-hub-sub"}" x="${hubX}" y="${lineY + i * 24}" text-anchor="middle">${escapeHtml(ln)}</text>`;
+          }).join("");
+          stage.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="نقشهٔ اتصال ایجنت‌ها به مرکز فرماندهی">
+            <g class="graph-node graph-hub is-selected" data-hub="1" tabindex="0" role="button" aria-label="مرکز فرماندهی Agent Hub">
+              <circle class="node-halo" cx="${hubX}" cy="${hubY}" r="${hr + 16}" fill="var(--accent-soft)"></circle>
+              <circle class="node-ring" cx="${hubX}" cy="${hubY}" r="${hr + 10}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 5"></circle>
+              <circle class="node-core" cx="${hubX}" cy="${hubY}" r="${hr}" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5"></circle>
+              <text class="hub-count" x="${hubX}" y="${hubY - (compact ? 3 : 5)}" text-anchor="middle"${compact ? ' font-size="24"' : ""}>۰</text>
+              <text class="hub-caption" x="${hubX}" y="${hubY + 16}" text-anchor="middle">ایجنت فعال</text>
+              <text class="node-label" x="${hubX}" y="${hubY + hr + 28}" text-anchor="middle">مرکز فرماندهی</text>
+            </g>
+            ${hintMarkup}
+          </svg>
+          <div class="graph-empty-actions">
+            <button type="button" class="btn btn-primary btn-small" data-stage-act="add">+ افزودن ایجنت</button>
+          </div>`;
         } else {
           const compact = (typeof window !== "undefined" && window.innerWidth && window.innerWidth < 720);
           const layout = computeGraphLayout(structure, compact);
@@ -2861,6 +2915,7 @@ export default {
 
     function graphRelationInfo(agent, structure) {
       const parts = [];
+      const ready = getAgentReadiness(agent);
       if (structure.desktop && agent.id === structure.desktop.id) {
         if (structure.desktopParent) parts.push(`متصل از طریق ${structure.desktopParent.name}`);
         else parts.push("پیکل اصلی در دسترس نیست؛ اتصال مستقیم به مرکز");
@@ -2874,7 +2929,8 @@ export default {
         if (grp) parts.push(`عضو خوشهٔ ${grp.label}`);
         else parts.push("اتصال مستقیم به مرکز فرماندهی");
       }
-      if (agent.syncMode === "offline" || !agent.enabled) parts.push("خارج از همگام‌سازی");
+      if (ready.pending) parts.push(ready.label);
+      else if (agent.syncMode === "offline" || !agent.enabled) parts.push("خارج از همگام‌سازی");
       return parts.join(" · ");
     }
 
@@ -2911,7 +2967,7 @@ export default {
               <div class="panel-sub">Agent Hub v${APP_VERSION}</div>
             </div>
           </div>
-          <p class="agent-desc">مسیر اتصال: مرکز فرماندهی ← پیکل اصلی (موبایل) ← پیکل ویندوز؛ بهرام (Meta Muse) و خوشهٔ Altare و دیگر ایجنت‌ها هم مستقیم به مرکز وصل‌اند. رنگ گره نوع آداپتور و الگوی خط، حالت همگام‌سازی را نشان می‌دهد.</p>
+          <p class="agent-desc">هر ایجنتی که اضافه کنی یا همگام شود خودکار روی نقشه قرار می‌گیرد: رنگ گره نوع آداپتور و الگوی خط حالت همگام‌سازی را نشان می‌دهد. اگر ایجنتی هنوز endpoint واقعی نداشته باشد یا غیرفعال باشد، با خط خاکستری خط‌چین و برچسب «آماده اتصال» نمایش داده می‌شود تا وقتی کامل وصل شود.</p>
           <div class="chips-wrap">
             <span class="stat-pill"><strong>${faNum(agents.length)}</strong><span>کل ایجنت‌ها</span></span>
             <span class="stat-pill"><strong>${faNum(activeCount)}</strong><span>فعال</span></span>
@@ -2942,6 +2998,7 @@ export default {
       const ad = ADAPTERS[ag.adapter] || ADAPTERS.manual_prompt;
       const syncKey = getEffectiveSyncMode(ag);
       const sm = SYNC_MODES[syncKey] || SYNC_MODES.poll_15m;
+      const ready = getAgentReadiness(ag);
       const guide = buildSetupGuide(ag);
       const relation = graphRelationInfo(ag, structure);
       const kwHtml = ag.keywords.length
@@ -2962,13 +3019,14 @@ export default {
           <span class="agent-avatar big">${escapeHtml(initialOf(ag.name))}</span>
           <div style="min-width:0;flex:1">
             <h3 class="panel-title">${escapeHtml(ag.name)}</h3>
-            <div class="panel-sub">${ag.enabled ? (ag.syncMode === "offline" ? "فعال · حالت آفلاین" : "فعال") : "غیرفعال"}</div>
+            <div class="panel-sub">${ready.pending ? escapeHtml(ready.label) : (ag.enabled ? (syncKey === "offline" ? "فعال · حالت آفلاین" : "فعال") : "غیرفعال")}</div>
           </div>
           <button type="button" class="switch" dir="ltr" role="switch" aria-checked="${ag.enabled ? "true" : "false"}" data-panel-act="toggle" aria-label="فعال یا غیرفعال کردن ${escapeHtml(ag.name)}"><span></span></button>
         </div>
         <div class="chips-wrap">
           <span class="role-chip"><span class="dot"></span>${escapeHtml(ad.label)}</span>
           <span class="sync-chip ${sm.css}"><span class="dot"></span>${escapeHtml(sm.short)}</span>
+          ${ready.pending ? `<span class="sync-chip sync-offline"><span class="dot"></span>${escapeHtml(ready.label)}</span>` : ""}
         </div>
         <p class="agent-desc">${escapeHtml(relation)}</p>
         <div class="panel-block">
@@ -2981,7 +3039,7 @@ export default {
           <div class="acct-kv">
             <dt>پروتکل</dt><dd>${escapeHtml(ad.label)} · ${escapeHtml(ag.adapter)}</dd>
             <dt>نشانی</dt><dd>${escapeHtml(protocolText)}</dd>
-            <dt>وضعیت</dt><dd>${ag.enabled ? "فعال" : "غیرفعال"} · ${escapeHtml(sm.btn)}</dd>
+            <dt>وضعیت</dt><dd>${ready.pending ? escapeHtml(ready.label) : (ag.enabled ? "فعال" : "غیرفعال")} · ${escapeHtml(sm.btn)}</dd>
           </div>
         </div>
         <div class="panel-block">
@@ -6095,7 +6153,7 @@ export default {
         if (typeof caches !== "undefined") {
           try {
             const keys = await caches.keys();
-            const cacheName = keys.filter(function (k) { return /^agent-hub-v/i.test(k); })[0] || keys[0] || "agent-hub-v1.4.0";
+            const cacheName = keys.filter(function (k) { return /^agent-hub-v/i.test(k); })[0] || keys[0] || "agent-hub-v1.4.1";
             cache = await caches.open(cacheName);
           } catch (_) { cache = null; }
         }
