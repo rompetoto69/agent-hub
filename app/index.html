@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#F6F7F9" />
-  <meta name="description" content="Agent Hub v1.5.0 — مرکز فرماندهی ایجنت‌ها با اجرای زندهٔ HTTP Queue و نمایش خروجی واقعی ایجنت‌ها، توپولوژی پویا و خالی در شروع، نقشهٔ جریان تعاملی، آداپتورهای پویا، همگام‌سازی خودکار و ورود اجباری امن با ایمیل" />
+  <meta name="description" content="Agent Hub v1.5.1 — مرکز فرماندهی ایجنت‌ها با نوار پیشرفت زنده، تایمر سپری‌شده و مراحل اجرای زیرتسک‌ها، تقسیم نقش‌آگاه موازی، اجرای زندهٔ HTTP Queue و نمایش خروجی واقعی ایجنت‌ها، توپولوژی پویا و خالی در شروع، نقشهٔ جریان تعاملی، آداپتورهای پویا، همگام‌سازی خودکار و ورود اجباری امن با ایمیل" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Agent Hub — مرکز فرماندهی ایجنت‌ها</title>
@@ -324,6 +324,42 @@
     .remote-result-actions { display: flex; justify-content: flex-end; padding: 7px 9px 0; }
     .remote-result-body { margin: 0; padding: 9px 11px 11px; font-family: var(--font); font-size: 12.5px; line-height: 1.85; color: var(--text); white-space: pre-wrap; word-break: break-word; text-align: start; max-height: 260px; overflow-y: auto; user-select: text; -webkit-user-select: text; }
     @keyframes pulse-dot { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.15); } }
+    /* v1.5.1: live progress tracker + elapsed timer + stage indicator (http_queue) */
+    .hq-progress { display: grid; gap: 9px; padding: 10px 11px 11px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-soft); }
+    .hq-progress[data-hq-state="active"] { border-color: var(--accent-border); }
+    .hq-progress[data-hq-state="done"] { border-color: rgba(22, 163, 74, 0.38); background: linear-gradient(180deg, var(--green-bg), transparent 72%), var(--bg-soft); }
+    .hq-progress[data-hq-state="error"] { border-color: rgba(220, 38, 38, 0.38); }
+    .hq-stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
+    .hq-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 9.5px; font-weight: 600; line-height: 1.35; color: var(--text-3); min-width: 0; }
+    .hq-stage::before { content: ""; position: absolute; top: 8px; right: calc(9px - 50%); width: calc(100% - 18px); height: 2px; border-radius: 2px; background: var(--surface-3); }
+    .hq-stage:first-child::before { display: none; }
+    .hq-stage.is-done::before { background: var(--green); opacity: 0.5; }
+    .hq-stage-mark { position: relative; z-index: 1; width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; line-height: 1; background: var(--surface-3); color: var(--text-3); border: 1.5px solid var(--border-strong); flex: none; transition: background var(--t), color var(--t), border-color var(--t), box-shadow var(--t); }
+    .hq-stage-mark .ico { width: 11px; height: 11px; }
+    .hq-stage-label { display: block; overflow-wrap: anywhere; }
+    .hq-stage.is-done { color: var(--green); }
+    .hq-stage.is-done .hq-stage-mark { background: var(--green-bg); color: var(--green); border-color: var(--green); }
+    .hq-stage.is-active { color: var(--blue); font-weight: 800; }
+    .hq-stage.is-active .hq-stage-mark { background: var(--blue-bg); border-color: var(--blue); color: var(--blue); box-shadow: 0 0 0 3px var(--blue-bg); }
+    .hq-stage.is-active .hq-stage-mark::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse-dot 1.1s ease-in-out infinite; }
+    .hq-stage.is-error { color: var(--red); font-weight: 800; }
+    .hq-stage.is-error .hq-stage-mark { background: var(--red-bg); color: var(--red); border-color: var(--red); box-shadow: 0 0 0 3px var(--red-bg); }
+    .hq-bar-row { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .hq-bar { position: relative; flex: 1 1 auto; height: 7px; border-radius: 999px; background: var(--surface-3); overflow: hidden; min-width: 42px; }
+    .hq-bar-fill { position: absolute; top: 0; bottom: 0; border-radius: inherit; }
+    .hq-bar.is-indeterminate .hq-bar-fill { left: 0; width: 38%; background: linear-gradient(90deg, transparent, var(--blue) 30%, var(--blue) 70%, transparent); animation: hq-slide 1.35s cubic-bezier(0.45, 0, 0.25, 1) infinite; will-change: transform; }
+    .hq-bar.is-done .hq-bar-fill { inset-inline: 0; background: var(--green); }
+    .hq-bar.is-error .hq-bar-fill { inset-inline: 0; background: var(--red); }
+    .hq-timer, .hq-duration { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; white-space: nowrap; flex: none; font-variant-numeric: tabular-nums; }
+    .hq-timer { color: var(--blue); }
+    .hq-timer .ico, .hq-duration .ico { width: 13px; height: 13px; }
+    .hq-duration { color: var(--green); }
+    .hq-duration.is-error { color: var(--red); }
+    .hq-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 10.5px; font-weight: 600; color: var(--blue); line-height: 1.6; }
+    .hq-meta .live-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse-dot 1.2s ease-in-out infinite; flex: none; }
+    .hq-meta code { font-family: var(--mono); font-size: 10px; opacity: 0.85; direction: ltr; }
+    @keyframes hq-slide { 0% { transform: translateX(-125%); } 100% { transform: translateX(310%); } }
+    @media (prefers-reduced-motion: reduce) { .hq-bar.is-indeterminate .hq-bar-fill, .hq-stage.is-active .hq-stage-mark::after, .hq-meta .live-dot { animation: none; } .hq-bar.is-indeterminate .hq-bar-fill { width: 55%; transform: translateX(45%); opacity: 0.75; } }
     .subtask-agent { display: flex; align-items: center; gap: 9px; }
     .agent-avatar { width: 32px; height: 32px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: var(--ac); background: var(--ac-soft); border: 1px solid var(--border); flex: none; }
     .agent-avatar.big { width: 42px; height: 42px; border-radius: 13px; font-size: 16px; }
@@ -1066,7 +1102,7 @@
         </div>
 
         <div class="auth-card-foot">
-          <span class="auth-version-pill brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.5.0 — بررسی به‌روزرسانی" title="نسخه v1.5.0 — بررسی به‌روزرسانی">v1.5.0<i class="ver-dot" aria-hidden="true"></i></span>
+          <span class="auth-version-pill brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.5.1 — بررسی به‌روزرسانی" title="نسخه v1.5.1 — بررسی به‌روزرسانی">v1.5.1<i class="ver-dot" aria-hidden="true"></i></span>
           <span class="auth-secure"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> اتصال امن · بدون رمز عبور</span>
         </div>
       </section>
@@ -1082,7 +1118,7 @@
           <div class="brand-name">Agent Hub</div>
           <div class="brand-sub">مرکز فرماندهی ایجنت‌ها</div>
         </div>
-        <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.5.0 — بررسی به‌روزرسانی" title="نسخه v1.5.0 — بررسی به‌روزرسانی">v1.5.0<i class="ver-dot" aria-hidden="true"></i></span>
+        <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.5.1 — بررسی به‌روزرسانی" title="نسخه v1.5.1 — بررسی به‌روزرسانی">v1.5.1<i class="ver-dot" aria-hidden="true"></i></span>
       </div>
 
       <div class="live-pill is-online" id="live-pill-desktop" role="status" aria-live="polite" title="وضعیت اتصال">
@@ -1136,7 +1172,7 @@
         <div class="brand-mini">
           <img src="./icon.svg" alt="" />
           <span>Agent Hub</span>
-          <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.5.0 — بررسی به‌روزرسانی" title="نسخه v1.5.0 — بررسی به‌روزرسانی">v1.5.0<i class="ver-dot" aria-hidden="true"></i></span>
+          <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.5.1 — بررسی به‌روزرسانی" title="نسخه v1.5.1 — بررسی به‌روزرسانی">v1.5.1<i class="ver-dot" aria-hidden="true"></i></span>
         </div>
         <div class="topbar-right">
           <span class="live-pill is-online" id="live-pill-mobile" role="status" aria-live="polite" title="وضعیت اتصال">
@@ -1762,7 +1798,7 @@ export default {
   <script>
     "use strict";
 
-    const APP_VERSION = "1.5.0";
+    const APP_VERSION = "1.5.1";
     // Public client config for the default Agent Hub Supabase project.
     // The anon key is a PUBLIC client key protected by Row Level Security (RLS);
     // it is safe to ship in the web app. Never place a secret/server key here.
@@ -1806,7 +1842,8 @@ export default {
       send: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
       logout: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
       shield: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
-      alert: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+      alert: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+      clock: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>'
     };
 
     const ADAPTER_ORDER = ["muse_bridge", "github_bridge", "http_queue", "telegram_bot", "openai_api", "manual_prompt"];
@@ -2257,6 +2294,9 @@ export default {
         remoteStatus: typeof s.remoteStatus === "string" ? s.remoteStatus : "",
         remoteError: typeof s.remoteError === "string" ? s.remoteError : "",
         remoteResult: typeof s.remoteResult === "string" ? s.remoteResult : "",
+        remoteStartedAt: toIsoStamp(s.remoteStartedAt),
+        remoteFinishedAt: toIsoStamp(s.remoteFinishedAt),
+        remoteFailedStage: (s.remoteFailedStage === 0 || s.remoteFailedStage === 1 || s.remoteFailedStage === 2 || s.remoteFailedStage === 3) ? s.remoteFailedStage : -1,
         createdAt: created,
         updatedAt: s.updatedAt || created
       };
@@ -2321,6 +2361,134 @@ export default {
     const HQ_POLL_INTERVAL_MS = 3000;
     const HQ_POLL_MAX_MS = 5 * 60 * 1000;
     const hqPollers = new Map();
+
+    /* ---------- v1.5.1: live progress bar + elapsed timer + stage tracker ---------- */
+    const HQ_STAGES = ["۱. ارسال", "۲. در صف", "۳. در حال اجرا", "۴. تحویل نتیجه"];
+    const hqTicker = { timer: null };
+    function stampMs(v) {
+      if (v == null || v === "") return 0;
+      if (typeof v === "number") return isFinite(v) ? v : 0;
+      const t = Date.parse(String(v));
+      return isNaN(t) ? 0 : t;
+    }
+    function toIsoStamp(v) {
+      const ms = stampMs(v);
+      return ms ? new Date(ms).toISOString() : "";
+    }
+    function persianDigits(input) {
+      return String(input == null ? "" : input).replace(/[0-9]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[Number(d)]; });
+    }
+    function formatElapsedFa(totalSeconds) {
+      const secs = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+      if (secs < 60) return faNum(secs) + " ثانیه";
+      const mins = Math.floor(secs / 60);
+      const rest = secs % 60;
+      return persianDigits(String(mins)) + ":" + persianDigits(rest < 10 ? "0" + rest : String(rest));
+    }
+    function updateHttpQueueTimers() {
+      const nodes = document.querySelectorAll("[data-hq-timer]");
+      if (!nodes.length) return;
+      const now = Date.now();
+      nodes.forEach(function (el) {
+        const start = Number(el.getAttribute("data-hq-start") || 0);
+        if (!start) return;
+        const txt = formatElapsedFa(Math.max(0, (now - start) / 1000));
+        const val = el.querySelector("[data-hq-timer-value]") || el;
+        if (val.textContent !== txt) val.textContent = txt;
+      });
+    }
+    function ensureHttpQueueTicker() {
+      if (hqTicker.timer) return;
+      hqTicker.timer = setInterval(updateHttpQueueTimers, 250);
+    }
+    function hqStagesHtml(states) {
+      return states.map(function (st, i) {
+        const cls = st === "pending" ? "hq-stage" : "hq-stage is-" + st;
+        const mark = st === "done" ? ICONS.check : (st === "error" ? "×" : "");
+        return `<li class="${cls}" data-stage-index="${i}" data-stage-state="${st}"><span class="hq-stage-mark">${mark}</span><span class="hq-stage-label">${HQ_STAGES[i]}</span></li>`;
+      }).join("");
+    }
+    function buildHttpQueueProgress(sub) {
+      // Builds the honest live progress module for an http_queue subtask.
+      // Returns null when the subtask has never been sent to a real queue.
+      const status = String(sub.remoteStatus || "");
+      const startedMs = stampMs(sub.remoteStartedAt);
+      const finishedMs = stampMs(sub.remoteFinishedAt);
+      const done = status === "done";
+      const error = status === "error";
+      const hasRemote = !!sub.remoteTaskId;
+      const sending = !done && !error && !!startedMs && !hasRemote && (status === "queued" || status === "running" || sub.status === "running" || sub.status === "queued");
+      const queued = !done && !error && hasRemote && status === "queued";
+      const running = !done && !error && hasRemote && (status === "running" || sub.status === "running");
+      const active = sending || queued || running;
+      const show = active || ((done || error) && (!!startedMs || hasRemote || !!finishedMs));
+      if (!show) return null;
+      let phase = "done";
+      if (active) phase = sending ? "sending" : (running ? "running" : "queued");
+      else if (error) phase = "error";
+      let activeIdx = 0;
+      if (phase === "queued") activeIdx = 1;
+      else if (phase === "running") activeIdx = 2;
+      else if (phase === "error") {
+        const fs = sub.remoteFailedStage;
+        activeIdx = (typeof fs === "number" && fs >= 0 && fs <= 3) ? fs : (hasRemote ? 2 : 0);
+      }
+      else if (phase === "done") activeIdx = 4;
+      const states = HQ_STAGES.map(function (_, i) {
+        if (phase === "done") return "done";
+        if (i < activeIdx) return "done";
+        if (i === activeIdx) return phase === "error" ? "error" : "active";
+        return "pending";
+      });
+      let barCls = "is-indeterminate";
+      let rightHtml = "";
+      if (phase === "done") {
+        barCls = "is-done";
+        if (startedMs) {
+          const end = finishedMs || stampMs(sub.updatedAt) || Date.now();
+          const secs = Math.max(1, Math.round(Math.max(0, end - startedMs) / 1000));
+          rightHtml = `<span class="hq-duration" data-hq-duration>${ICONS.check}<span>انجام شد در ${escapeHtml(formatElapsedFa(secs))}</span></span>`;
+        } else {
+          // Legacy v1.5.0 subtasks have no recorded start: show completion without inventing a duration.
+          rightHtml = `<span class="hq-duration" data-hq-duration>${ICONS.check}<span>انجام شد</span></span>`;
+        }
+      } else if (phase === "error") {
+        barCls = "is-error";
+        if (startedMs) {
+          const end = finishedMs || stampMs(sub.updatedAt) || Date.now();
+          const secs = Math.max(1, Math.round(Math.max(0, end - startedMs) / 1000));
+          rightHtml = `<span class="hq-duration is-error" data-hq-duration>${ICONS.alert}<span>خطا پس از ${escapeHtml(formatElapsedFa(secs))}</span></span>`;
+        } else {
+          rightHtml = `<span class="hq-duration is-error" data-hq-duration>${ICONS.alert}<span>خطا</span></span>`;
+        }
+      } else {
+        const startVal = startedMs || Date.now();
+        rightHtml = `<span class="hq-timer" data-hq-timer data-hq-start="${startVal}" title="زمان سپری‌شده از شروع اجرا">${ICONS.clock}<span data-hq-timer-value>${escapeHtml(formatElapsedFa(Math.max(0, (Date.now() - startVal) / 1000)))}</span></span>`;
+      }
+      let metaHtml = "";
+      if (active) {
+        const liveLabel = phase === "running" ? "در حال اجرا روی سرور" : (phase === "queued" ? "در صف سرور — در انتظار اجرا" : "در حال ارسال به صف سرور…");
+        metaHtml = `<div class="hq-meta" data-remote-live><span class="live-dot"></span><span>${escapeHtml(liveLabel)}</span>${hasRemote ? `<code dir="ltr">#${escapeHtml(sub.remoteTaskId)}</code>` : ""}</div>`;
+      }
+      const html = `
+        <div class="hq-progress" data-hq-progress data-hq-state="${active ? "active" : phase}" data-hq-phase="${phase}" data-hq-stage="${activeIdx}">
+          <ol class="hq-stages" aria-label="مراحل اجرای زیرتسک">${hqStagesHtml(states)}</ol>
+          <div class="hq-bar-row">
+            <div class="hq-bar ${barCls}" role="progressbar" aria-label="پیشرفت اجرای زیرتسک" aria-valuetext="${phase === "done" ? "انجام شد" : (phase === "error" ? "خطا" : "در حال اجرا")}"><span class="hq-bar-fill"></span></div>
+            ${rightHtml}
+          </div>
+          ${metaHtml}
+        </div>`;
+      return { html: html, phase: phase, active: active };
+    }
+    function pickQueueResultText(rsub, target) {
+      const candidates = [rsub && rsub.result, rsub && rsub.output, target && target.result, target && target.output];
+      for (let i = 0; i < candidates.length; i++) {
+        const v = candidates[i];
+        if (v != null && String(v).trim() !== "") return String(v);
+      }
+      return "";
+    }
 
     function getHttpQueueToken() {
       try { return String(localStorage.getItem(STORAGE.httpQueueToken) || "").trim(); } catch (_) { return ""; }
@@ -2446,10 +2614,17 @@ export default {
     }
     function markHttpQueueDone(taskId, subId, resultText) {
       stopHttpQueuePolling(taskId, subId);
+      const nowIso = new Date().toISOString();
+      const all = getTasks();
+      const task = all.find(function (t) { return t.id === taskId; });
+      const sub = task ? task.subtasks.find(function (s) { return s.id === subId; }) : null;
       patchSubtaskRemote(taskId, subId, {
         remoteStatus: "done",
         remoteError: "",
         remoteResult: resultText == null ? "" : String(resultText),
+        remoteStartedAt: (sub && sub.remoteStartedAt) || (sub && sub.updatedAt) || (sub && sub.createdAt) || nowIso,
+        remoteFinishedAt: nowIso,
+        remoteFailedStage: -1,
         status: "done",
         done: true
       });
@@ -2457,9 +2632,18 @@ export default {
     }
     function markHttpQueueError(taskId, subId, message) {
       stopHttpQueuePolling(taskId, subId);
+      const nowIso = new Date().toISOString();
+      const all = getTasks();
+      const task = all.find(function (t) { return t.id === taskId; });
+      const sub = task ? task.subtasks.find(function (s) { return s.id === subId; }) : null;
+      const priorStatus = sub ? String(sub.remoteStatus || "") : "";
+      const failedStage = (priorStatus === "running" || (sub && sub.status === "running")) ? 2 : ((sub && sub.remoteTaskId) ? 1 : 0);
       patchSubtaskRemote(taskId, subId, {
         remoteStatus: "error",
         remoteError: String(message || "اجرای این زیرتسک با خطا مواجه شد"),
+        remoteStartedAt: (sub && sub.remoteStartedAt) || (sub && sub.updatedAt) || (sub && sub.createdAt) || nowIso,
+        remoteFinishedAt: nowIso,
+        remoteFailedStage: failedStage,
         status: "error",
         done: false
       });
@@ -2508,8 +2692,8 @@ export default {
       });
       if (!rsub) return true;
       const rawStatus = String(rsub.status || target.status || "").toLowerCase();
-      const resultRaw = rsub.result != null ? rsub.result : (target.result != null ? target.result : (rsub.output != null ? rsub.output : null));
-      const resultText = resultRaw == null ? "" : String(resultRaw);
+      // v1.5.1: check sub.result || sub.output || task.result (then task.output)
+      const resultText = pickQueueResultText(rsub, target);
       const errRaw = rsub.error || target.error || "";
       let next = sub.remoteStatus || "queued";
       if (["done", "completed", "success", "succeeded", "finished"].indexOf(rawStatus) !== -1) next = "done";
@@ -2531,6 +2715,7 @@ export default {
           remoteStatus: next,
           remoteError: "",
           remoteResult: resultText || String(sub.remoteResult || ""),
+          remoteStartedAt: sub.remoteStartedAt || sub.updatedAt || new Date().toISOString(),
           status: next === "queued" ? "queued" : "running",
           done: false
         });
@@ -2605,6 +2790,10 @@ export default {
       sub.remoteTaskId = "";
       sub.remoteStatus = "queued";
       sub.remoteError = "";
+      sub.remoteResult = "";
+      sub.remoteStartedAt = stamp;
+      sub.remoteFinishedAt = "";
+      sub.remoteFailedStage = -1;
       sub.status = "queued";
       sub.done = false;
       sub.updatedAt = stamp;
@@ -2643,6 +2832,8 @@ export default {
           remoteStatus: "queued",
           remoteError: "",
           remoteResult: "",
+          remoteStartedAt: sub.remoteStartedAt || stamp,
+          remoteFinishedAt: "",
           status: "queued",
           done: false
         });
@@ -2845,7 +3036,8 @@ export default {
           const isHttpQueue = ag.adapter === "http_queue";
           const remoteDone = sub.remoteStatus === "done";
           const remoteError = sub.remoteStatus === "error" || sub.status === "error";
-          const remoteLive = isHttpQueue && !remoteDone && !remoteError && !!sub.remoteTaskId && (sub.remoteStatus === "queued" || sub.remoteStatus === "running" || sub.status === "running");
+          const hqProgress = isHttpQueue ? buildHttpQueueProgress(sub) : null;
+          const progressHtml = hqProgress ? hqProgress.html : "";
           const st = remoteDone
             ? { label: "انجام شد ✅", css: "status-done" }
             : (remoteError ? { label: "خطا", css: "status-error" } : (STATUS[sub.status] || STATUS.queued));
@@ -2857,7 +3049,6 @@ export default {
           const isOpen = openDrawers.has(drawerKey);
           const completeLabel = sub.status === "done" ? "بازگشایی" : (isHttpQueue ? "تکمیل دستی" : "تکمیل");
           const retryLabel = sub.status === "queued" ? "اجرا" : (sub.status === "running" ? "تلاش مجدد" : "اجرا مجدد");
-          const liveLabel = sub.remoteStatus === "running" ? "در حال اجرا روی سرور" : "در صف سرور — در انتظار اجرا";
           const resultHtml = sub.remoteResult
             ? `<details class="remote-result" data-remote-result open>
                 <summary class="remote-result-head"><span class="remote-result-title">${ICONS.check} خروجی واقعی ایجنت</span><span>${ICONS.chevron}</span></summary>
@@ -2879,7 +3070,7 @@ export default {
                 </div>
               </div>
               <p class="subtask-label">${escapeHtml(sub.label)}</p>
-              ${remoteLive ? `<div class="remote-live" data-remote-live><span class="live-dot"></span><span>${liveLabel}</span><code dir="ltr">#${escapeHtml(sub.remoteTaskId)}</code></div>` : ""}
+              ${progressHtml}
               ${remoteError ? `<div class="remote-error" data-remote-error>${ICONS.alert}<span>${escapeHtml(sub.remoteError || "اجرای این زیرتسک با خطا مواجه شد")}</span></div>` : ""}
               ${resultHtml}
               <div class="subtask-actions">
@@ -2923,6 +3114,8 @@ export default {
         `;
         box.appendChild(card);
       });
+      ensureHttpQueueTicker();
+      updateHttpQueueTimers();
     }
 
     /* ---------- rendering: agents ---------- */
@@ -5514,6 +5707,62 @@ export default {
     }
 
     /* ---------- routing & dispatch ---------- */
+    /* v1.5.1: role-aware parallel split — generic role focus line prepended per agent
+       when a request is split across 2+ agents, so they don't duplicate the same angle. */
+    const ROLE_FOCUS_PROFILES = [
+      {
+        key: "code",
+        label: "کد و فنی",
+        match: ["code", "bug", "script", "python", "javascript", "typescript", "js", "dev", "developer", "api", "github", "git", "debug", "refactor", "build", "deploy", "backend", "frontend", "sql", "کد", "باگ", "اسکریپت", "برنامه‌نویسی", "برنامه نویسی", "دیباگ", "رفع خطا", "توسعه", "فنی"],
+        focus: "بررسی فنی و کدی: باگ‌ها، ریسک‌های پیاده‌سازی و راه‌حل اسکریپت/کد اجرایی."
+      },
+      {
+        key: "research_security",
+        label: "تحقیق و امنیت",
+        match: ["research", "security", "audit", "analyze", "analysis", "investigate", "search", "scan", "vuln", "vulnerability", "pentest", "risk", "policy", "تحقیق", "پژوهش", "امنیت", "امنیتی", "تحلیل", "بررسی امنیت", "جستجو", "واکاوی", "ریسک", "ارزیابی", "اعتبارسنجی"],
+        focus: "تحقیق و بررسی امنیتی: اعتبارسنجی منابع، ریسک‌ها و یافتن نکات پنهان."
+      },
+      {
+        key: "writing",
+        label: "نگارش و خلاصه",
+        match: ["write", "writer", "writing", "content", "summary", "summarize", "translate", "doc", "docs", "article", "editor", "report", "متن", "نگارش", "خلاصه", "ترجمه", "مستند", "مقاله", "گزارش", "نوشتن", "محتوا", "ویرایش"],
+        focus: "نگارش و خلاصه‌سازی: سازمان‌دهی پاسخ، روان‌سازی متن و خروجی خوانا."
+      },
+      {
+        key: "planning",
+        label: "برنامه‌ریزی",
+        match: ["plan", "planner", "planning", "roadmap", "manage", "manager", "strategy", "coordinate", "workflow", "برنامه‌ریزی", "برنامه ریزی", "نقشه راه", "مدیریت", "هماهنگی", "اولویت‌بندی", "استراتژی", "زمان‌بندی"],
+        focus: "برنامه‌ریزی اجرایی: تقسیم گام‌ها، اولویت‌بندی و ارائهٔ نقشهٔ عمل."
+      },
+      {
+        key: "qa",
+        label: "کیفیت و تست",
+        match: ["qa", "quality", "tester", "testing", "reviewer", "تست", "کیفیت", "بازبینی", "کنترل کیفیت"],
+        focus: "تست و تضمین کیفیت: سنجش خروجی، یافتن خطا و پیشنهاد بهبود."
+      }
+    ];
+    const ROLE_FOCUS_FALLBACKS = [
+      { key: "execution", label: "اجرایی", focus: "زاویهٔ اجرایی: قدم‌های عملی و جزئیات پیاده‌سازی." },
+      { key: "analysis", label: "تحلیلی", focus: "زاویهٔ تحلیلی: بررسی جوانب، خلأها و بهبودها." },
+      { key: "summary", label: "جمع‌بندی", focus: "زاویهٔ جمع‌بندی: نتیجهٔ نهایی، خوانا و کوتاه." }
+    ];
+    function roleFocusForAgent(ag, index, usedKeys) {
+      const low = [ag && ag.name, ag && ag.adapter, (ag && Array.isArray(ag.keywords) ? ag.keywords.join(" ") : "")].join(" ").toLowerCase();
+      for (let i = 0; i < ROLE_FOCUS_PROFILES.length; i++) {
+        const p = ROLE_FOCUS_PROFILES[i];
+        if (usedKeys.has(p.key)) continue;
+        const hit = p.match.some(function (kw) { return kw && low.indexOf(String(kw).toLowerCase()) !== -1; });
+        if (hit) { usedKeys.add(p.key); return p; }
+      }
+      for (let i = 0; i < ROLE_FOCUS_FALLBACKS.length; i++) {
+        const f = ROLE_FOCUS_FALLBACKS[i];
+        if (!usedKeys.has(f.key)) { usedKeys.add(f.key); return f; }
+      }
+      return ROLE_FOCUS_FALLBACKS[index % ROLE_FOCUS_FALLBACKS.length];
+    }
+    function roleFocusLine(profile) {
+      return "🎯 تمرکز نقش (" + profile.label + "): " + profile.focus;
+    }
     function routeAgents(text) {
       const active = getAgents().filter(function (a) { return getEffectiveSyncMode(a) !== "offline"; });
       if (mode === "manual") {
@@ -5537,6 +5786,10 @@ export default {
       }
       const now = new Date();
       const iso = now.toISOString();
+      const roleUsed = new Set();
+      const roleProfiles = chosen.length > 1
+        ? chosen.map(function (ag, i) { return roleFocusForAgent(ag, i, roleUsed); })
+        : [];
       const task = {
         id: "t-" + now.getTime().toString(36) + Math.random().toString(36).slice(2, 4),
         title: text,
@@ -5550,7 +5803,7 @@ export default {
             adapter: ag.adapter,
             syncMode: ag.syncMode || "poll_15m",
             endpoint: ag.endpoint || "",
-            label: text,
+            label: chosen.length > 1 ? (roleFocusLine(roleProfiles[i]) + "\n\n" + text) : text,
             status: "queued",
             done: false,
             createdAt: iso,
@@ -6620,7 +6873,7 @@ export default {
         if (typeof caches !== "undefined") {
           try {
             const keys = await caches.keys();
-            const cacheName = keys.filter(function (k) { return /^agent-hub-v/i.test(k); })[0] || keys[0] || "agent-hub-v1.5.0";
+            const cacheName = keys.filter(function (k) { return /^agent-hub-v/i.test(k); })[0] || keys[0] || "agent-hub-v1.5.1";
             cache = await caches.open(cacheName);
           } catch (_) { cache = null; }
         }

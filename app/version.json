@@ -1,25 +1,25 @@
 {
-  "version": "1.5.0",
+  "version": "1.5.1",
   "released_at": "2026-12-28",
-  "notes": "اجرای زندهٔ HTTP Queue: دکمهٔ «اجرا» روی زیرتسک‌های http_queue واقعاً تسک را با POST به <endpoint>/tasks می‌فرستد، هر ۳ ثانیه وضعیت را از GET <endpoint>/tasks پیگیری می‌کند (در صف ← در حال اجرا ← انجام شد ✅ یا خطا) و خروجی واقعی ایجنت را با کپی و جهت‌دهی خودکار داخل همان کارت زیرتسک نمایش می‌دهد. توکن HTTP Queue فقط در localStorage همین دستگاه (hub:http-queue-token) ذخیره می‌شود و در کارت «ابری من» با نمایش/مخفی‌سازی، ذخیره/پاک کردن و تست /health در دسترس است.",
+  "notes": "نوار پیشرفت زنده، تایمر سپری‌شده فارسی و مراحل اجرای زیرتسک‌های HTTP Queue: کارت هر زیرتسک http_queue در حال اجرا یک مرحله‌نما «۱. ارسال → ۲. در صف → ۳. در حال اجرا → ۴. تحویل نتیجه» (مرحلهٔ فعال برجسته و مراحل کامل‌شده تیک سبز)، نوار پیشرفت متحرک (در صف/در حال اجرا نامعین و بی‌عدد ساختگی، روی done سبز کامل و روی خطا قرمز) و تایمر واقعی ثانیه‌شمار با اعداد فارسی نشان می‌دهد. remoteStartedAt و remoteFinishedAt روی زیرتسک ذخیره می‌شوند تا پس از reload زمان واقعی از دست نرود؛ پس از پایان تایمر متوقف شده و مدت کل («انجام شد در ۳۸ ثانیه» یا «۱:۰۵») نمایش داده می‌شود. در تقسیم هوشمند موازی بین چند ایجنت، به ابتدای درخواست هر ایجنت یک خط تمرکز نقش کوتاه و عمومی (کد/فنی، تحقیق و امنیت، نگارش و خلاصه، برنامه‌ریزی، کیفیت) اضافه می‌شود تا زوایای تکراری تکرار نشوند؛ برای یک ایجنت، درخواست بدون تغییر می‌ماند.",
   "url": "https://github.com/rompetoto69/agent-hub/releases/latest",
   "android_url": "https://github.com/rompetoto69/agent-hub/releases/latest",
   "windows_url": "https://github.com/rompetoto69/agent-hub/releases/latest",
   "pwa_reload": true,
   "delta": {
-    "base_version": "1.4.1",
+    "base_version": "1.5.0",
     "patch_url": "",
-    "patch_size": 383811,
+    "patch_size": 401323,
     "changed_files": [
       {
         "path": "index.html",
-        "sha256": "2c4083c275e1580efee1328b08c2b747c12c897f477e138a6a107d38d59b7882",
-        "size": 381424,
+        "sha256": "ee8612259b5de34964e1f2419dc31c3c0f57bd500f3cdc908cb888f3797442b6",
+        "size": 398936,
         "url": "./index.html"
       },
       {
         "path": "sw.js",
-        "sha256": "dc94ef08ac3da33ef466abf0ae52bded1de935d46a4e52fe1a8019bc6c576103",
+        "sha256": "1bda590f6f8ad0a75ff01da820c117c6d91ec2253cc1542fd9508d8eee88ec31",
         "size": 2387,
         "url": "./sw.js"
       }
