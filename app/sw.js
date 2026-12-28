@@ -1,4 +1,4 @@
-const CACHE = "agent-hub-v1.5.2";
+const CACHE = "agent-hub-v1.6.0";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (event) => {

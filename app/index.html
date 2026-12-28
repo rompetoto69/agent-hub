@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#F6F7F9" />
-  <meta name="description" content="Agent Hub v1.5.2 — مرکز فرماندهی ایجنت‌ها با پیگیری بدون تایم‌اوت زیرتسک‌های HTTP Queue، توقف و ادامهٔ دستی پیگیری، نوار پیشرفت زنده، تایمر سپری‌شده و مراحل اجرا، تقسیم نقش‌آگاه موازی، اجرای زندهٔ HTTP Queue و نمایش خروجی واقعی ایجنت‌ها، توپولوژی پویا و خالی در شروع، نقشهٔ جریان تعاملی، آداپتورهای پویا، همگام‌سازی خودکار و ورود اجباری امن با ایمیل" />
+  <meta name="description" content="Agent Hub v1.6.0 — مرکز فرماندهی ایجنت‌ها با اجرای واقعی GitHub Bridge و Muse Bridge از طریق API گیت‌هاب، ثبت فایل تسک در مخزن و پیگیری فایل نتیجه، پیگیری بدون تایم‌اوت زیرتسک‌های HTTP Queue، توقف و ادامهٔ دستی پیگیری، نوار پیشرفت زنده، تایمر سپری‌شده و مراحل اجرا، تقسیم نقش‌آگاه موازی، اجرای زندهٔ HTTP Queue و نمایش خروجی واقعی ایجنت‌ها، توپولوژی پویا و خالی در شروع، نقشهٔ جریان تعاملی، آداپتورهای پویا، همگام‌سازی خودکار و ورود اجباری امن با ایمیل" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Agent Hub — مرکز فرماندهی ایجنت‌ها</title>
@@ -503,6 +503,12 @@
     .secret-field { position: relative; display: flex; }
     .secret-field input { padding-inline-end: 46px; }
     .secret-field .icon-btn { position: absolute; inset-inline-end: 5px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; background: transparent; }
+    /* v1.6.0: GitHub Bridge / Muse live card + task link row */
+    .github-bridge-card { border-color: rgba(29, 78, 216, 0.26); background: linear-gradient(180deg, rgba(29, 78, 216, 0.055), transparent 130px), var(--surface); }
+    :root[data-theme="dark"] .github-bridge-card { border-color: rgba(96, 165, 250, 0.30); background: linear-gradient(180deg, rgba(96, 165, 250, 0.075), transparent 130px), var(--surface); }
+    .gb-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+    .gb-links a.btn { text-decoration: none; }
+    .gb-file { font-family: var(--mono); font-size: 10px; color: var(--text-3); direction: ltr; overflow-wrap: anywhere; }
     .cloud-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 11px; color: var(--text-3); }
     .setup-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
     .setup-list li { display: flex; gap: 9px; font-size: 12px; color: var(--text-2); line-height: 1.8; }
@@ -1111,7 +1117,7 @@
         </div>
 
         <div class="auth-card-foot">
-          <span class="auth-version-pill brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.5.2 — بررسی به‌روزرسانی" title="نسخه v1.5.2 — بررسی به‌روزرسانی">v1.5.2<i class="ver-dot" aria-hidden="true"></i></span>
+          <span class="auth-version-pill brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.6.0 — بررسی به‌روزرسانی" title="نسخه v1.6.0 — بررسی به‌روزرسانی">v1.6.0<i class="ver-dot" aria-hidden="true"></i></span>
           <span class="auth-secure"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> اتصال امن · بدون رمز عبور</span>
         </div>
       </section>
@@ -1127,7 +1133,7 @@
           <div class="brand-name">Agent Hub</div>
           <div class="brand-sub">مرکز فرماندهی ایجنت‌ها</div>
         </div>
-        <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.5.2 — بررسی به‌روزرسانی" title="نسخه v1.5.2 — بررسی به‌روزرسانی">v1.5.2<i class="ver-dot" aria-hidden="true"></i></span>
+        <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.6.0 — بررسی به‌روزرسانی" title="نسخه v1.6.0 — بررسی به‌روزرسانی">v1.6.0<i class="ver-dot" aria-hidden="true"></i></span>
       </div>
 
       <div class="live-pill is-online" id="live-pill-desktop" role="status" aria-live="polite" title="وضعیت اتصال">
@@ -1181,7 +1187,7 @@
         <div class="brand-mini">
           <img src="./icon.svg" alt="" />
           <span>Agent Hub</span>
-          <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.5.2 — بررسی به‌روزرسانی" title="نسخه v1.5.2 — بررسی به‌روزرسانی">v1.5.2<i class="ver-dot" aria-hidden="true"></i></span>
+          <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.6.0 — بررسی به‌روزرسانی" title="نسخه v1.6.0 — بررسی به‌روزرسانی">v1.6.0<i class="ver-dot" aria-hidden="true"></i></span>
         </div>
         <div class="topbar-right">
           <span class="live-pill is-online" id="live-pill-mobile" role="status" aria-live="polite" title="وضعیت اتصال">
@@ -1376,6 +1382,37 @@
               <div class="cloud-result" id="http-queue-result" aria-live="polite">
                 <span class="result-dot"></span>
                 <span id="http-queue-result-text">هنوز تستی انجام نشده است.</span>
+              </div>
+            </section>
+
+            <section class="card cloud-form-card github-bridge-card" id="github-bridge-card">
+              <div class="sec-head">
+                <h2 class="sec-title">توکن اجرای واقعی GitHub Bridge / Muse (اختیاری)</h2>
+                <span class="cloud-status-badge" id="gb-badge">
+                  <span class="dot"></span>
+                  <span data-gb-label>تنظیم‌نشده</span>
+                </span>
+              </div>
+              <div class="form-grid">
+                <div>
+                  <label class="label" for="github-bridge-token">توکن شخصی گیت‌هاب (Fine-grained PAT)</label>
+                  <div class="secret-field">
+                    <input id="github-bridge-token" type="password" dir="ltr" placeholder="توکن Fine-grained PAT (فقط محلی)" autocomplete="off" spellcheck="false" />
+                    <button type="button" class="icon-btn" id="btn-toggle-github-bridge-token" aria-label="نمایش توکن" aria-pressed="false" title="نمایش توکن">
+                      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+                  <p class="field-hint">فقط در مرورگر همین دستگاه ذخیره می‌شود و در ابر یا مخزن عمومی ارسال نمی‌شود. دسترسی پیشنهادی: Fine-grained PAT با Contents: Read & Write روی مخزن پل شما.</p>
+                </div>
+              </div>
+              <div class="actions cloud-actions">
+                <button type="button" class="btn btn-primary btn-small" id="btn-github-bridge-save">ذخیره</button>
+                <button type="button" class="btn btn-secondary btn-small" id="btn-github-bridge-clear">پاک کردن</button>
+                <button type="button" class="btn btn-secondary btn-small" id="btn-github-bridge-test">تست دسترسی مخزن</button>
+              </div>
+              <div class="cloud-result" id="github-bridge-result" aria-live="polite">
+                <span class="result-dot"></span>
+                <span id="github-bridge-result-text">هنوز تستی انجام نشده است.</span>
               </div>
             </section>
 
@@ -1808,7 +1845,7 @@ export default {
   <script>
     "use strict";
 
-    const APP_VERSION = "1.5.2";
+    const APP_VERSION = "1.6.0";
     // Public client config for the default Agent Hub Supabase project.
     // The anon key is a PUBLIC client key protected by Row Level Security (RLS);
     // it is safe to ship in the web app. Never place a secret/server key here.
@@ -1830,7 +1867,8 @@ export default {
       updateUrl: "hub:update-url",
       updateSeen: "hub:update-seen",
       updateDismissed: "hub:update-dismissed",
-      httpQueueToken: "hub:http-queue-token"
+      httpQueueToken: "hub:http-queue-token",
+      githubBridgeToken: "hub:github-bridge-token"
     };
 
     const ICONS = {
@@ -2309,6 +2347,12 @@ export default {
         remoteFailedStage: (s.remoteFailedStage === 0 || s.remoteFailedStage === 1 || s.remoteFailedStage === 2 || s.remoteFailedStage === 3) ? s.remoteFailedStage : -1,
         remotePollingStopped: !!s.remotePollingStopped,
         remoteStoppedAt: toIsoStamp(s.remoteStoppedAt),
+        remoteProvider: typeof s.remoteProvider === "string" ? s.remoteProvider : "",
+        remoteRepo: typeof s.remoteRepo === "string" ? s.remoteRepo : "",
+        remoteTaskFile: typeof s.remoteTaskFile === "string" ? s.remoteTaskFile : "",
+        remoteRegistered: !!s.remoteRegistered,
+        remoteCommitUrl: typeof s.remoteCommitUrl === "string" ? s.remoteCommitUrl : "",
+        remoteFileUrl: typeof s.remoteFileUrl === "string" ? s.remoteFileUrl : "",
         createdAt: created,
         updatedAt: s.updatedAt || created
       };
@@ -2979,6 +3023,581 @@ export default {
       }
     }
 
+    /* ---------- v1.6.0: local-only GitHub Bridge token + live GitHub REST execution ---------- */
+    // The GitHub Bridge token lives ONLY in this browser's localStorage (hub:github-bridge-token).
+    // It is NEVER part of buildCloudState(), Supabase upserts, Worker sync or backups.
+    const GB_POLL_INTERVAL_MS = 10000;
+    // No client-side polling deadline for bridge tasks. Transient GitHub API errors only
+    // back off gently: 10s → 20s → 30s (capped), recovering to 10s on the next success.
+    const GB_POLL_BACKOFF_MAX_MS = 30000;
+    const GB_FIRST_POLL_MS = 600;
+    const GB_STAGES = ["۱. ارسال", "۲. ثبت در مخزن", "۳. انتظار پاسخ", "۴. تحویل نتیجه"];
+    const gbPollers = new Map();
+
+    function isBridgeAdapterName(adapter) {
+      return adapter === "github_bridge" || adapter === "muse_bridge";
+    }
+    function parseGithubRepo(raw) {
+      const s = String(raw || "").trim();
+      if (!s || PLACEHOLDER_ENDPOINT_RE.test(s)) return null;
+      let owner = "";
+      let repo = "";
+      if (/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) {
+        let u;
+        try { u = new URL(s); } catch (_) { return null; }
+        if (!/^(www\.)?github\.com$/i.test(u.hostname)) return null;
+        const parts = u.pathname.replace(/\/+$/, "").split("/").filter(Boolean);
+        if (parts.length !== 2) return null;
+        owner = parts[0];
+        repo = parts[1].replace(/\.git$/i, "");
+      } else {
+        const parts = s.replace(/\/+$/, "").split("/").filter(Boolean);
+        if (parts.length !== 2) return null;
+        owner = parts[0];
+        repo = parts[1].replace(/\.git$/i, "");
+      }
+      if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(owner)) return null;
+      if (!/^[A-Za-z0-9._-]+$/.test(repo) || repo === "." || repo === "..") return null;
+      const full = owner + "/" + repo;
+      if (full.toLowerCase() === "owner/agent-hub") return null;
+      return { owner: owner, repo: repo, full: full };
+    }
+    function firstBridgeRepo(agents) {
+      const list = agents || getAgents();
+      for (let i = 0; i < list.length; i++) {
+        const a = list[i];
+        if (a && isBridgeAdapterName(a.adapter) && hasRealEndpoint(a)) {
+          const parsed = parseGithubRepo(a.endpoint);
+          if (parsed) return parsed;
+        }
+      }
+      return null;
+    }
+    function getGithubBridgeToken() {
+      try { return String(localStorage.getItem(STORAGE.githubBridgeToken) || "").trim(); } catch (_) { return ""; }
+    }
+    function storeGithubBridgeToken(token) {
+      const v = String(token || "").trim();
+      try {
+        if (v) localStorage.setItem(STORAGE.githubBridgeToken, v);
+        else localStorage.removeItem(STORAGE.githubBridgeToken);
+      } catch (_) {}
+      renderGithubBridgeCard();
+    }
+    function renderGithubBridgeCard() {
+      const input = $("github-bridge-token");
+      const token = getGithubBridgeToken();
+      if (input && document.activeElement !== input) input.value = token;
+      const badge = $("gb-badge");
+      const label = badge ? badge.querySelector("[data-gb-label]") : null;
+      if (badge) {
+        badge.classList.remove("is-ok", "is-ready", "is-error");
+        if (token) badge.classList.add("is-ok");
+        if (label) label.textContent = token ? "ذخیره‌شده (فقط محلی)" : "تنظیم‌نشده";
+      }
+    }
+    function setGithubBridgeResult(kind, text) {
+      const box = $("github-bridge-result");
+      const txt = $("github-bridge-result-text");
+      if (box) {
+        box.classList.remove("is-ok", "is-error", "is-pending", "is-info");
+        if (kind) box.classList.add("is-" + kind);
+      }
+      if (txt) txt.textContent = text;
+    }
+    async function testGithubBridgeRepo() {
+      const input = $("github-bridge-token");
+      const token = (input && input.value.trim()) || getGithubBridgeToken();
+      const repo = firstBridgeRepo(getAgents());
+      if (!repo) {
+        setGithubBridgeResult("error", "هیچ ایجنت github_bridge یا muse_bridge با نشانی معتبر owner/repo تنظیم نشده است.");
+        toast("ابتدا نشانی مخزن گیت‌هاب (owner/repo) را تنظیم کن");
+        return;
+      }
+      if (!token) {
+        setGithubBridgeResult("error", "اول توکن GitHub Bridge را وارد کن.");
+        toast("توکن GitHub Bridge خالی است");
+        return;
+      }
+      setGithubBridgeResult("pending", "در حال تست دسترسی به " + repo.full + " ...");
+      const t0 = nowMs();
+      try {
+        const res = await fetch("https://api.github.com/repos/" + repo.owner + "/" + repo.repo, {
+          method: "GET",
+          headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" },
+          cache: "no-store"
+        });
+        const data = await readJsonSafe(res);
+        const ms = Math.round(nowMs() - t0);
+        if (!res.ok) {
+          if (res.status === 401) throw new Error("توکن نامعتبر است (کد 401)");
+          if (res.status === 403) throw new Error("توکن دسترسی لازم را ندارد (کد 403)");
+          if (res.status === 404) throw new Error("مخزن پیدا نشد یا توکن به آن دسترسی ندارد (کد 404)");
+          const detail = data && data.message ? " — " + data.message : "";
+          throw new Error("پاسخ نامعتبر (کد " + res.status + detail + ")");
+        }
+        const full = (data && data.full_name) || repo.full;
+        const vis = data && data.private === true ? "خصوصی" : (data && data.private === false ? "عمومی" : "");
+        const branch = data && data.default_branch ? " · شاخهٔ " + data.default_branch : "";
+        setGithubBridgeResult("ok", "دسترسی به مخزن برقرار شد · " + full + (vis ? " · " + vis : "") + branch + " · " + faNum(ms) + " میلی‌ثانیه");
+        toast("دسترسی به مخزن گیت‌هاب برقرار است");
+      } catch (err) {
+        const msg = String((err && err.message) || err || "خطای ناشناخته");
+        const friendly = /Failed to fetch|NetworkError|Load failed|fetch failed/i.test(msg) ? "به api.github.com وصل نشدیم؛ اتصال اینترنت را بررسی کن." : msg;
+        setGithubBridgeResult("error", "تست دسترسی ناموفق: " + friendly);
+        toast("تست دسترسی مخزن ناموفق بود");
+      }
+    }
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(String(str == null ? "" : str));
+      let bin = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(bin);
+    }
+    function base64ToUtf8(b64) {
+      const clean = String(b64 || "").replace(/\s+/g, "");
+      const bin = atob(clean);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder("utf-8").decode(bytes);
+    }
+    function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+    function randomHex4() {
+      try {
+        const a = new Uint8Array(2);
+        crypto.getRandomValues(a);
+        return Array.from(a).map(function (x) { return x.toString(16).padStart(2, "0"); }).join("");
+      } catch (_) {
+        return Math.floor(Math.random() * 0x10000).toString(16).padStart(4, "0");
+      }
+    }
+    function safeAgentSlug(id) {
+      const s = String(id || "agent").toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+      return s || "agent";
+    }
+    function makeGithubTaskFilename(agentId) {
+      const d = new Date();
+      const date = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+      const time = pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds());
+      return date + "-" + time + "-" + randomHex4() + "-" + safeAgentSlug(agentId) + ".md";
+    }
+    function buildGithubTaskMarkdown(task, sub, ag, filename, createdIso) {
+      const title = String((task && task.title) || "").trim() || "بدون عنوان";
+      const agentName = String((ag && ag.name) || (sub && sub.agentName) || (sub && sub.agentId) || "ایجنت");
+      const agentId = String((ag && ag.id) || (sub && sub.agentId) || "unknown");
+      const instruction = String((sub && sub.label) || "").trim();
+      return "# " + title + "\n\n" +
+        "- **Agent:** " + agentName + " (`" + agentId + "`)\n" +
+        "- **Created:** " + createdIso + "\n" +
+        "- **Task file:** `tasks/" + filename + "`\n" +
+        "- **Expected result:** `results/" + filename + "`\n\n" +
+        "## Request\n" + instruction + "\n";
+    }
+    function gbStagesHtml(states) {
+      return states.map(function (st, i) {
+        const cls = st === "pending" ? "hq-stage" : "hq-stage is-" + st;
+        const mark = st === "done" ? ICONS.check : (st === "error" ? "×" : "");
+        return `<li class="${cls}" data-stage-index="${i}" data-stage-state="${st}"><span class="hq-stage-mark">${mark}</span><span class="hq-stage-label">${GB_STAGES[i]}</span></li>`;
+      }).join("");
+    }
+    function isGithubBridgeTracking(sub) {
+      return !!(sub && sub.remoteProvider === "github_bridge" && sub.remoteTaskFile && (sub.remoteStatus === "queued" || sub.remoteStatus === "running"));
+    }
+    function canResumeGithubBridgeTracking(sub) {
+      return !!(sub && sub.remoteProvider === "github_bridge" && sub.remoteTaskFile && sub.remotePollingStopped && (sub.remoteStatus === "queued" || sub.remoteStatus === "running"));
+    }
+    function githubTaskFileUrl(sub) {
+      if (sub && sub.remoteFileUrl) return sub.remoteFileUrl;
+      if (sub && sub.remoteRepo && sub.remoteTaskFile) return "https://github.com/" + sub.remoteRepo + "/blob/HEAD/tasks/" + encodeURIComponent(sub.remoteTaskFile);
+      return "";
+    }
+    function buildGithubBridgeProgress(sub) {
+      // Honest live progress module for a github_bridge / muse_bridge subtask.
+      // Returns null when this subtask has never been dispatched to GitHub.
+      const status = String(sub.remoteStatus || "");
+      const startedMs = stampMs(sub.remoteStartedAt);
+      const finishedMs = stampMs(sub.remoteFinishedAt);
+      const done = status === "done";
+      const error = status === "error";
+      const hasFile = !!sub.remoteTaskFile;
+      const registered = !!sub.remoteRegistered;
+      const active = !done && !error && !!startedMs && hasFile && sub.remoteProvider === "github_bridge" && (status === "queued" || status === "running" || sub.status === "queued" || sub.status === "running");
+      const show = active || ((done || error) && (!!startedMs || hasFile || !!finishedMs));
+      if (!show) return null;
+      const stopped = active && !!sub.remotePollingStopped;
+      let basePhase = "done";
+      if (active) basePhase = registered ? "waiting" : "sending";
+      else if (error) basePhase = "error";
+      const phase = stopped ? "paused" : basePhase;
+      let activeIdx = 0;
+      if (basePhase === "waiting") activeIdx = 2;
+      else if (basePhase === "done") activeIdx = 4;
+      else if (basePhase === "error") {
+        const fs = sub.remoteFailedStage;
+        activeIdx = (typeof fs === "number" && fs >= 0 && fs <= 3) ? fs : (registered ? 2 : 0);
+      }
+      const states = GB_STAGES.map(function (_, i) {
+        if (basePhase === "done") return "done";
+        if (i < activeIdx) return "done";
+        if (i === activeIdx) return stopped ? "paused" : (basePhase === "error" ? "error" : "active");
+        return "pending";
+      });
+      let barCls = stopped ? "is-paused" : "is-indeterminate";
+      let rightHtml = "";
+      if (phase === "done") {
+        barCls = "is-done";
+        if (startedMs) {
+          const end = finishedMs || stampMs(sub.updatedAt) || Date.now();
+          const secs = Math.max(1, Math.round(Math.max(0, end - startedMs) / 1000));
+          rightHtml = `<span class="hq-duration" data-hq-duration>${ICONS.check}<span>انجام شد در ${escapeHtml(formatElapsedFa(secs))}</span></span>`;
+        } else {
+          rightHtml = `<span class="hq-duration" data-hq-duration>${ICONS.check}<span>انجام شد</span></span>`;
+        }
+      } else if (phase === "error") {
+        barCls = "is-error";
+        if (startedMs) {
+          const end = finishedMs || stampMs(sub.updatedAt) || Date.now();
+          const secs = Math.max(1, Math.round(Math.max(0, end - startedMs) / 1000));
+          rightHtml = `<span class="hq-duration is-error" data-hq-duration>${ICONS.alert}<span>خطا پس از ${escapeHtml(formatElapsedFa(secs))}</span></span>`;
+        } else {
+          rightHtml = `<span class="hq-duration is-error" data-hq-duration>${ICONS.alert}<span>خطا</span></span>`;
+        }
+      } else if (stopped) {
+        const startVal = startedMs || stampMs(sub.remoteStoppedAt) || Date.now();
+        const stopVal = stampMs(sub.remoteStoppedAt) || Date.now();
+        const secs = Math.max(0, Math.round((stopVal - startVal) / 1000));
+        rightHtml = `<span class="hq-timer is-paused" data-hq-paused title="پیگیری متوقف شده — زمان تا لحظهٔ توقف">${ICONS.clock}<span data-hq-timer-frozen>${escapeHtml(formatElapsedFa(secs))}</span></span>`;
+      } else {
+        const startVal = startedMs || Date.now();
+        rightHtml = `<span class="hq-timer" data-hq-timer data-hq-start="${startVal}" title="زمان سپری‌شده از شروع اجرا">${ICONS.clock}<span data-hq-timer-value>${escapeHtml(formatElapsedFa(Math.max(0, (Date.now() - startVal) / 1000)))}</span></span>`;
+      }
+      let metaHtml = "";
+      if (active) {
+        const liveLabel = stopped
+          ? "پیگیری متوقف شد — مخزن همچنان منتظر پاسخ ایجنت است"
+          : (basePhase === "waiting" ? "در حال انتظار پاسخ ایجنت در مخزن" : "در حال ثبت فایل تسک در مخزن…");
+        const repoCode = sub.remoteRepo ? `<code dir="ltr">${escapeHtml(sub.remoteRepo)}</code>` : "";
+        metaHtml = stopped
+          ? `<div class="hq-meta is-paused" data-remote-stopped><span class="live-dot"></span><span>${escapeHtml(liveLabel)}</span>${repoCode}</div>`
+          : `<div class="hq-meta" data-remote-live><span class="live-dot"></span><span>${escapeHtml(liveLabel)}</span>${repoCode}</div>`;
+      }
+      let linksHtml = "";
+      const fileUrl = githubTaskFileUrl(sub);
+      if (fileUrl && (registered || done || sub.remoteFileUrl || sub.remoteCommitUrl)) {
+        const commitLink = sub.remoteCommitUrl ? `<a class="btn btn-mini btn-secondary" data-gb-commit-link href="${escapeHtml(sub.remoteCommitUrl)}" target="_blank" rel="noopener noreferrer">مشاهدهٔ کامیت</a>` : "";
+        linksHtml = `<div class="gb-links"><a class="btn btn-mini btn-secondary" data-gb-task-link href="${escapeHtml(fileUrl)}" target="_blank" rel="noopener noreferrer">باز کردن فایل تسک</a>${commitLink}${sub.remoteTaskFile ? `<span class="gb-file">tasks/${escapeHtml(sub.remoteTaskFile)}</span>` : ""}</div>`;
+      }
+      const barStateText = phase === "done" ? "انجام شد" : (phase === "error" ? "خطا" : (phase === "paused" ? "پیگیری متوقف شده" : "در حال اجرا"));
+      const stateAttr = active ? (stopped ? "paused" : "active") : phase;
+      const html = `
+        <div class="hq-progress gb-progress" data-gb-progress data-hq-progress data-gb-state="${stateAttr}" data-hq-state="${stateAttr}" data-gb-phase="${phase}" data-hq-phase="${phase}" data-gb-stage="${activeIdx}" data-hq-stage="${activeIdx}">
+          <ol class="hq-stages" aria-label="مراحل اجرای زیرتسک">${gbStagesHtml(states)}</ol>
+          <div class="hq-bar-row">
+            <div class="hq-bar ${barCls}" role="progressbar" aria-label="پیشرفت اجرای زیرتسک" aria-valuetext="${barStateText}"><span class="hq-bar-fill"></span></div>
+            ${rightHtml}
+          </div>
+          ${metaHtml}
+          ${linksHtml}
+        </div>`;
+      return { html: html, phase: phase, active: active };
+    }
+    function gbKey(taskId, subId) { return taskId + ":" + subId; }
+    function stopGithubBridgePolling(taskId, subId) {
+      const key = gbKey(taskId, subId);
+      const p = gbPollers.get(key);
+      if (p) {
+        if (p.timer) clearTimeout(p.timer);
+        gbPollers.delete(key);
+      }
+    }
+    function stopGithubBridgePollingForTask(taskId) {
+      Array.from(gbPollers.keys()).forEach(function (key) {
+        if (key.indexOf(taskId + ":") === 0) {
+          const p = gbPollers.get(key);
+          if (p && p.timer) clearTimeout(p.timer);
+          gbPollers.delete(key);
+        }
+      });
+    }
+    function markGithubBridgeDone(taskId, subId, resultText) {
+      stopGithubBridgePolling(taskId, subId);
+      const nowIso = new Date().toISOString();
+      const all = getTasks();
+      const task = all.find(function (t) { return t.id === taskId; });
+      const sub = task ? task.subtasks.find(function (s) { return s.id === subId; }) : null;
+      patchSubtaskRemote(taskId, subId, {
+        remoteStatus: "done",
+        remoteError: "",
+        remoteResult: resultText == null ? "" : String(resultText),
+        remoteStartedAt: (sub && sub.remoteStartedAt) || (sub && sub.updatedAt) || (sub && sub.createdAt) || nowIso,
+        remoteFinishedAt: nowIso,
+        remoteFailedStage: -1,
+        remotePollingStopped: false,
+        remoteStoppedAt: "",
+        status: "done",
+        done: true
+      });
+      toast("نتیجهٔ واقعی ایجنت از مخزن دریافت شد ✅");
+    }
+    function markGithubBridgeError(taskId, subId, message, failedStage) {
+      stopGithubBridgePolling(taskId, subId);
+      const nowIso = new Date().toISOString();
+      const all = getTasks();
+      const task = all.find(function (t) { return t.id === taskId; });
+      const sub = task ? task.subtasks.find(function (s) { return s.id === subId; }) : null;
+      const fallbackStage = (sub && sub.remoteRegistered) ? 2 : 0;
+      const fs = (typeof failedStage === "number" && failedStage >= 0 && failedStage <= 3) ? failedStage : fallbackStage;
+      patchSubtaskRemote(taskId, subId, {
+        remoteStatus: "error",
+        remoteError: String(message || "اجرای این زیرتسک با خطا مواجه شد"),
+        remoteStartedAt: (sub && sub.remoteStartedAt) || (sub && sub.updatedAt) || (sub && sub.createdAt) || nowIso,
+        remoteFinishedAt: nowIso,
+        remoteFailedStage: fs,
+        remotePollingStopped: false,
+        remoteStoppedAt: "",
+        status: "error",
+        done: false
+      });
+      toast("اجرای GitHub Bridge با خطا مواجه شد");
+    }
+    async function pollGithubBridgeOnce(taskId, subId) {
+      const all = getTasks();
+      const task = all.find(function (t) { return t.id === taskId; });
+      if (!task) return false;
+      const sub = task.subtasks.find(function (s) { return s.id === subId; });
+      if (!sub) return false;
+      if (sub.remoteProvider !== "github_bridge") return false;
+      if (!sub.remoteTaskFile) return false;
+      let repo = parseGithubRepo(sub.remoteRepo || "");
+      if (!repo) {
+        const ag = resolveSubAgent(sub, getAgents());
+        repo = parseGithubRepo((ag && ag.endpoint) || sub.endpoint || "");
+      }
+      if (!repo) {
+        markGithubBridgeError(taskId, subId, "نشانی مخزن گیت‌هاب (owner/repo) معتبر نیست", 2);
+        return false;
+      }
+      const token = getGithubBridgeToken();
+      if (!token) return false;
+      const url = "https://api.github.com/repos/" + repo.owner + "/" + repo.repo + "/contents/results/" + encodeURIComponent(sub.remoteTaskFile);
+      const res = await fetch(url, {
+        method: "GET",
+        headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" },
+        cache: "no-store"
+      });
+      if (res.status === 404) {
+        // 404 means the bridge agent has not written results/<filename> yet — keep waiting.
+        return true;
+      }
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) {
+          markGithubBridgeError(taskId, subId, "توکن GitHub Bridge نامعتبر است یا دسترسی Contents ندارد (کد " + res.status + ")", 2);
+          return false;
+        }
+        if (res.status === 429 || res.status >= 500) {
+          throw new Error("transient GitHub API error " + res.status);
+        }
+        markGithubBridgeError(taskId, subId, "خواندن فایل نتیجه ناموفق بود (کد " + res.status + ")", 2);
+        return false;
+      }
+      const data = await readJsonSafe(res);
+      if (!data || typeof data.content !== "string") throw new Error("invalid content payload");
+      let resultText = "";
+      try {
+        resultText = base64ToUtf8(data.content);
+      } catch (_) {
+        markGithubBridgeError(taskId, subId, "محتوای فایل نتیجه قابل خواندن نبود (UTF-8/Base64 نامعتبر)", 3);
+        return false;
+      }
+      markGithubBridgeDone(taskId, subId, resultText.replace(/\r\n/g, "\n"));
+      return false;
+    }
+    function startGithubBridgePolling(taskId, subId) {
+      const key = gbKey(taskId, subId);
+      if (gbPollers.has(key)) return;
+      const entry = { timer: null, startedAt: Date.now(), failures: 0 };
+      gbPollers.set(key, entry);
+      const tick = async function () {
+        if (!gbPollers.has(key)) return;
+        let keep = true;
+        let failed = false;
+        try {
+          keep = await pollGithubBridgeOnce(taskId, subId);
+        } catch (_) {
+          keep = true;
+          failed = true;
+        }
+        if (!gbPollers.has(key)) return;
+        if (!keep) { gbPollers.delete(key); return; }
+        // v1.6.0: no polling deadline. Only repeated transient errors back off:
+        // 10s → 20s → 30s (capped), recovering immediately to 10s on the next success.
+        entry.failures = failed ? Math.min(entry.failures + 1, 2) : 0;
+        const delay = entry.failures > 0
+          ? Math.min(GB_POLL_BACKOFF_MAX_MS, GB_POLL_INTERVAL_MS * Math.pow(2, entry.failures))
+          : GB_POLL_INTERVAL_MS;
+        entry.timer = setTimeout(tick, delay);
+      };
+      entry.timer = setTimeout(tick, GB_FIRST_POLL_MS);
+    }
+    function stopAllGithubBridgePolling() {
+      Array.from(gbPollers.keys()).forEach(function (key) {
+        const p = gbPollers.get(key);
+        if (p && p.timer) clearTimeout(p.timer);
+        gbPollers.delete(key);
+      });
+    }
+    function resumeGithubBridgePolling() {
+      if (!getGithubBridgeToken()) return;
+      getTasks().forEach(function (t) {
+        t.subtasks.forEach(function (s) {
+          if (s.remoteProvider !== "github_bridge") return;
+          if (!s.remoteTaskFile || !s.remoteRegistered) return;
+          if (s.remotePollingStopped) return;
+          if (s.remoteStatus === "queued" || s.remoteStatus === "running") {
+            startGithubBridgePolling(t.id, s.id);
+          }
+        });
+      });
+    }
+    // Re-attach polling to the same task file WITHOUT creating (PUT) another task file.
+    function resumeGithubBridgeTracking(taskId, subId) {
+      const all = getTasks();
+      const task = all.find(function (t) { return t.id === taskId; });
+      const sub = task ? task.subtasks.find(function (s) { return s.id === subId; }) : null;
+      if (!sub) return;
+      if (sub.remoteProvider !== "github_bridge" || !sub.remoteTaskFile) {
+        toast("این زیرتسک فایل تسک گیت‌هاب ندارد؛ «ارسال مجدد» را بزن");
+        return;
+      }
+      if (!getGithubBridgeToken()) {
+        toast("توکن GitHub Bridge را در تب «ابری من» وارد کن");
+        return;
+      }
+      const repo = parseGithubRepo(sub.remoteRepo || "");
+      if (!repo) {
+        toast("ابتدا نشانی مخزن گیت‌هاب (owner/repo) را تنظیم کن");
+        return;
+      }
+      patchSubtaskRemote(taskId, subId, {
+        remoteRepo: repo.full,
+        remotePollingStopped: false,
+        remoteStoppedAt: "",
+        remoteError: "",
+        remoteFinishedAt: "",
+        remoteFailedStage: -1,
+        remoteStatus: "queued",
+        status: "queued",
+        done: false
+      });
+      startGithubBridgePolling(taskId, subId);
+      toast("پیگیری دوباره شروع شد — بدون ارسال مجدد به مخزن");
+    }
+    async function startGithubBridgeExecution(taskId, subId) {
+      const all = getTasks();
+      const task = all.find(function (t) { return t.id === taskId; });
+      if (!task) return;
+      const sub = task.subtasks.find(function (s) { return s.id === subId; });
+      if (!sub) return;
+      const agents = getAgents();
+      const ag = resolveSubAgent(sub, agents);
+      const rawEndpoint = String((ag && ag.endpoint) || (sub && sub.endpoint) || "").trim();
+      const repo = parseGithubRepo(rawEndpoint);
+      if (!repo) {
+        toast("ابتدا نشانی مخزن گیت‌هاب (owner/repo) را تنظیم کن");
+        return;
+      }
+      const token = getGithubBridgeToken();
+      if (!token) {
+        toast("توکن GitHub Bridge را در تب «ابری من» وارد کن");
+        confirmAction(
+          "اجرای واقعی GitHub Bridge / Muse",
+          "برای اجرای واقعی این زیرتسک، توکن GitHub Bridge را در تب «ابری من» وارد کن. این توکن فقط در مرورگر همین دستگاه ذخیره می‌شود و در ابر یا مخزن عمومی ارسال نمی‌شود.",
+          "رفتن به «ابری من»",
+          false
+        ).then(function (ok) { if (ok) setTab("cloud"); });
+        return;
+      }
+      stopGithubBridgePolling(taskId, subId);
+      const createdIso = new Date().toISOString();
+      const filename = makeGithubTaskFilename(ag.id || sub.agentId);
+      const safeId = safeAgentSlug(ag.id || sub.agentId);
+      const markdown = buildGithubTaskMarkdown(task, sub, ag, filename, createdIso);
+      const contentB64 = utf8ToBase64(markdown);
+      sub.remoteProvider = "github_bridge";
+      sub.remoteRepo = repo.full;
+      sub.remoteTaskFile = filename;
+      sub.remoteRegistered = false;
+      sub.remoteCommitUrl = "";
+      sub.remoteFileUrl = "";
+      sub.remoteStatus = "queued";
+      sub.remoteError = "";
+      sub.remoteResult = "";
+      sub.remoteStartedAt = createdIso;
+      sub.remoteFinishedAt = "";
+      sub.remoteFailedStage = -1;
+      sub.remotePollingStopped = false;
+      sub.remoteStoppedAt = "";
+      sub.status = "queued";
+      sub.done = false;
+      sub.updatedAt = createdIso;
+      task.updatedAt = createdIso;
+      saveTasks(all);
+      renderAll();
+      toast("در حال ثبت فایل تسک در مخزن گیت‌هاب…");
+      try {
+        const url = "https://api.github.com/repos/" + repo.owner + "/" + repo.repo + "/contents/tasks/" + encodeURIComponent(filename);
+        const res = await fetch(url, {
+          method: "PUT",
+          headers: {
+            "Authorization": "Bearer " + token,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ message: "task: " + filename + " (" + safeId + ")", content: contentB64 }),
+          cache: "no-store"
+        });
+        const data = await readJsonSafe(res);
+        if (!res.ok) {
+          let detail = "";
+          if (data && data.message) detail = String(data.message);
+          if (res.status === 401) detail = detail || "توکن نامعتبر است";
+          if (res.status === 403) detail = detail || "دسترسی نوشتن (Contents: Read & Write) لازم است";
+          if (res.status === 404) detail = detail || "مخزن پیدا نشد یا توکن به آن دسترسی ندارد";
+          throw new Error("کد " + res.status + (detail ? " — " + detail : ""));
+        }
+        const fileUrl = (data && data.content && data.content.html_url) ? String(data.content.html_url) : ("https://github.com/" + repo.full + "/blob/HEAD/tasks/" + encodeURIComponent(filename));
+        const commitUrl = (data && data.commit && data.commit.html_url) ? String(data.commit.html_url) : "";
+        const ok = patchSubtaskRemote(taskId, subId, {
+          remoteProvider: "github_bridge",
+          remoteRepo: repo.full,
+          remoteTaskFile: filename,
+          remoteRegistered: true,
+          remoteCommitUrl: commitUrl,
+          remoteFileUrl: fileUrl,
+          remoteStatus: "queued",
+          remoteError: "",
+          remoteResult: "",
+          remoteStartedAt: createdIso,
+          remoteFinishedAt: "",
+          remoteFailedStage: -1,
+          remotePollingStopped: false,
+          remoteStoppedAt: "",
+          status: "queued",
+          done: false
+        });
+        if (!ok) return;
+        toast("فایل تسک در مخزن ثبت شد — در انتظار پاسخ ایجنت");
+        startGithubBridgePolling(taskId, subId);
+      } catch (err) {
+        let msg = String((err && err.message) || err || "خطای ناشناخته");
+        if (/Failed to fetch|NetworkError|Load failed|fetch failed/i.test(msg)) msg = "به api.github.com وصل نشدیم؛ اتصال اینترنت را بررسی کن.";
+        markGithubBridgeError(taskId, subId, "ثبت فایل تسک ناموفق بود: " + msg, 0);
+      }
+    }
+
     /* ---------- file helpers ---------- */
     function downloadText(filename, text, mime) {
       const blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
@@ -3166,29 +3785,39 @@ export default {
           const ad = ADAPTERS[ag.adapter] || ADAPTERS.manual_prompt;
           const sm = SYNC_MODES[ag.syncMode || "poll_15m"] || SYNC_MODES.poll_15m;
           const isHttpQueue = ag.adapter === "http_queue";
+          const isBridge = isBridgeAdapterName(ag.adapter) || sub.remoteProvider === "github_bridge";
           const remoteDone = sub.remoteStatus === "done";
           const remoteError = sub.remoteStatus === "error" || sub.status === "error";
-          const hqProgress = isHttpQueue ? buildHttpQueueProgress(sub) : null;
+          const hqProgress = isHttpQueue ? buildHttpQueueProgress(sub) : (isBridge ? buildGithubBridgeProgress(sub) : null);
           const progressHtml = hqProgress ? hqProgress.html : "";
           const hqPaused = !!(isHttpQueue && sub.remotePollingStopped && isHttpQueueTracking(sub) && !remoteDone && !remoteError);
           const hqPolling = !!(isHttpQueue && isHttpQueueTracking(sub) && !sub.remotePollingStopped && !remoteDone && !remoteError);
           const hqResumable = !!(isHttpQueue && canResumeHttpQueueTracking(sub));
+          const bridgeTracking = !!(isBridge && isGithubBridgeTracking(sub));
+          const bridgePaused = !!(bridgeTracking && sub.remotePollingStopped && !remoteDone && !remoteError);
+          const bridgePolling = !!(bridgeTracking && !sub.remotePollingStopped && !remoteDone && !remoteError);
+          const bridgeResumable = !!(isBridge && canResumeGithubBridgeTracking(sub));
+          const pausedNow = isBridge ? bridgePaused : hqPaused;
+          const pollingNow = isBridge ? bridgePolling : hqPolling;
+          const resumableNow = isBridge ? bridgeResumable : hqResumable;
           const st = remoteDone
             ? { label: "انجام شد ✅", css: "status-done" }
-            : (remoteError ? { label: "خطا", css: "status-error" } : (hqPaused ? { label: "پیگیری متوقف", css: "status-queued" } : (STATUS[sub.status] || STATUS.queued)));
+            : (remoteError ? { label: "خطا", css: "status-error" } : (pausedNow ? { label: "پیگیری متوقف", css: "status-queued" } : (STATUS[sub.status] || STATUS.queued)));
           const doneTag = remoteDone
             ? '<span class="remote-tag is-real">خروجی واقعی</span>'
             : (sub.status === "done" && !remoteError ? '<span class="remote-tag">تکمیل دستی</span>' : "");
           const payload = buildPayload(task, sub, agents);
           const drawerKey = task.id + ":" + sub.id;
           const isOpen = openDrawers.has(drawerKey);
-          const completeLabel = sub.status === "done" ? "بازگشایی" : (isHttpQueue ? "تکمیل دستی" : "تکمیل");
+          const completeLabel = sub.status === "done" ? "بازگشایی" : ((isHttpQueue || isBridge) ? "تکمیل دستی" : "تکمیل");
           const retryLabel = isHttpQueue && isLegacyPollTimeoutError(sub)
             ? "ارسال مجدد"
-            : (sub.status === "queued" ? "اجرا" : (sub.status === "running" ? "تلاش مجدد" : "اجرا مجدد"));
-          const pollBtnHtml = hqPolling
+            : (isBridge
+              ? ((sub.remoteProvider === "github_bridge" || sub.status !== "queued") ? "ارسال مجدد" : "اجرا")
+              : (sub.status === "queued" ? "اجرا" : (sub.status === "running" ? "تلاش مجدد" : "اجرا مجدد")));
+          const pollBtnHtml = pollingNow
             ? '<button type="button" class="btn btn-mini btn-secondary" data-act="stop-poll">توقف پیگیری</button>'
-            : (hqResumable
+            : (resumableNow
               ? '<button type="button" class="btn btn-mini btn-primary" data-act="resume-poll">ادامه پیگیری</button>'
               : "");
           const resultHtml = sub.remoteResult
@@ -5478,7 +6107,9 @@ export default {
       updateLiveStatus();
       setTab(activeTab || "dispatch");
       renderHttpQueueCard();
+      renderGithubBridgeCard();
       resumeHttpQueuePolling();
+      resumeGithubBridgePolling();
       if (reason === "restore" && isAutoSyncEnabled()) {
         setTimeout(function () { scheduleAutoPull("open"); }, 500);
       }
@@ -5487,6 +6118,7 @@ export default {
     function lockToAuthGate(reason) {
       gateState.locked = true;
       stopAllHttpQueuePolling();
+      stopAllGithubBridgePolling();
       document.querySelectorAll(".modal-backdrop:not(.hidden)").forEach(function (m) { m.classList.add("hidden"); });
       document.body.classList.remove("modal-open");
       const app = $("app-shell");
@@ -6014,6 +6646,7 @@ export default {
         confirmAction("حذف تسک", "این تسک و همهٔ زیرتسک‌هایش حذف می‌شوند. مطمئنی؟", "حذف تسک").then(function (ok) {
           if (!ok) return;
           stopHttpQueuePollingForTask(taskId);
+          stopGithubBridgePollingForTask(taskId);
           saveTasks(getTasks().filter(function (t) { return t.id !== taskId; }));
           renderAll();
           toast("تسک حذف شد");
@@ -6032,12 +6665,15 @@ export default {
 
       if (act === "stop-poll") {
         stopHttpQueuePolling(taskId, subId);
+        stopGithubBridgePolling(taskId, subId);
         patchSubtaskRemote(taskId, subId, { remotePollingStopped: true, remoteStoppedAt: stamp });
         toast("پیگیری متوقف شد — هر وقت خواستی «ادامه پیگیری» را بزن");
         return;
       }
       if (act === "resume-poll") {
-        resumeHttpQueueTracking(taskId, subId);
+        const resAgent = resolveSubAgent(sub, getAgents());
+        if (isBridgeAdapterName(resAgent.adapter) || sub.remoteProvider === "github_bridge") resumeGithubBridgeTracking(taskId, subId);
+        else resumeHttpQueueTracking(taskId, subId);
         return;
       }
       if (act === "complete") {
@@ -6045,6 +6681,7 @@ export default {
         sub.status = nextStatus;
         sub.done = nextStatus === "done";
         stopHttpQueuePolling(taskId, subId);
+        stopGithubBridgePolling(taskId, subId);
         if (nextStatus === "done") {
           if (sub.remoteStatus !== "done") sub.remoteStatus = "manual";
           sub.remoteError = "";
@@ -6064,6 +6701,10 @@ export default {
           startHttpQueueExecution(taskId, subId);
           return;
         }
+        if (isBridgeAdapterName(retryAgent.adapter)) {
+          startGithubBridgeExecution(taskId, subId);
+          return;
+        }
         sub.status = "running";
         sub.done = false;
         sub.updatedAt = stamp;
@@ -6075,6 +6716,7 @@ export default {
       }
       if (act === "del-sub") {
         stopHttpQueuePolling(taskId, subId);
+        stopGithubBridgePolling(taskId, subId);
         task.subtasks = task.subtasks.filter(function (s) { return s.id !== subId; });
         task.updatedAt = stamp;
         openDrawers.delete(taskId + ":" + subId);
@@ -6487,6 +7129,37 @@ export default {
       });
       const hqTest = $("btn-http-queue-test");
       if (hqTest) hqTest.addEventListener("click", testHttpQueueHealth);
+      // v1.6.0: local-only GitHub Bridge / Muse token card
+      const gbInput = $("github-bridge-token");
+      const gbToggle = $("btn-toggle-github-bridge-token");
+      if (gbToggle && gbInput) {
+        gbToggle.addEventListener("click", function () {
+          const show = gbInput.type === "password";
+          gbInput.type = show ? "text" : "password";
+          gbToggle.setAttribute("aria-pressed", show ? "true" : "false");
+          gbToggle.setAttribute("aria-label", show ? "پنهان کردن توکن" : "نمایش توکن");
+          gbToggle.setAttribute("title", show ? "پنهان کردن توکن" : "نمایش توکن");
+          gbToggle.innerHTML = show ? ICONS.eyeOff : ICONS.eye;
+        });
+      }
+      const gbSave = $("btn-github-bridge-save");
+      if (gbSave) gbSave.addEventListener("click", function () {
+        const val = gbInput ? gbInput.value.trim() : "";
+        if (!val) { toast("اول توکن GitHub Bridge را وارد کن"); if (gbInput) gbInput.focus(); return; }
+        storeGithubBridgeToken(val);
+        setGithubBridgeResult("info", "توکن GitHub Bridge در مرورگر همین دستگاه ذخیره شد (فقط محلی، بدون ارسال به ابر).");
+        toast("توکن GitHub Bridge ذخیره شد (فقط در همین مرورگر)");
+        resumeGithubBridgePolling();
+      });
+      const gbClear = $("btn-github-bridge-clear");
+      if (gbClear) gbClear.addEventListener("click", function () {
+        if (gbInput) gbInput.value = "";
+        storeGithubBridgeToken("");
+        setGithubBridgeResult("info", "توکن GitHub Bridge از این مرورگر پاک شد.");
+        toast("توکن GitHub Bridge پاک شد");
+      });
+      const gbTest = $("btn-github-bridge-test");
+      if (gbTest) gbTest.addEventListener("click", testGithubBridgeRepo);
       const btnPush = $("btn-cloud-push");
       if (btnPush) btnPush.addEventListener("click", cloudPush);
       const btnPull = $("btn-cloud-pull");
@@ -7052,7 +7725,7 @@ export default {
         if (typeof caches !== "undefined") {
           try {
             const keys = await caches.keys();
-            const cacheName = keys.filter(function (k) { return /^agent-hub-v/i.test(k); })[0] || keys[0] || "agent-hub-v1.5.2";
+            const cacheName = keys.filter(function (k) { return /^agent-hub-v/i.test(k); })[0] || keys[0] || "agent-hub-v1.6.0";
             cache = await caches.open(cacheName);
           } catch (_) { cache = null; }
         }
@@ -7205,6 +7878,9 @@ export default {
       const hqTokenEl = $("http-queue-token");
       if (hqTokenEl) hqTokenEl.value = getHttpQueueToken();
       renderHttpQueueCard();
+      const gbTokenEl = $("github-bridge-token");
+      if (gbTokenEl) gbTokenEl.value = getGithubBridgeToken();
+      renderGithubBridgeCard();
 
       bindStaticEvents();
 
