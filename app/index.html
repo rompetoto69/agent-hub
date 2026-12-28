@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#F6F7F9" />
-  <meta name="description" content="Agent Hub v1.5.1 — مرکز فرماندهی ایجنت‌ها با نوار پیشرفت زنده، تایمر سپری‌شده و مراحل اجرای زیرتسک‌ها، تقسیم نقش‌آگاه موازی، اجرای زندهٔ HTTP Queue و نمایش خروجی واقعی ایجنت‌ها، توپولوژی پویا و خالی در شروع، نقشهٔ جریان تعاملی، آداپتورهای پویا، همگام‌سازی خودکار و ورود اجباری امن با ایمیل" />
+  <meta name="description" content="Agent Hub v1.5.2 — مرکز فرماندهی ایجنت‌ها با پیگیری بدون تایم‌اوت زیرتسک‌های HTTP Queue، توقف و ادامهٔ دستی پیگیری، نوار پیشرفت زنده، تایمر سپری‌شده و مراحل اجرا، تقسیم نقش‌آگاه موازی، اجرای زندهٔ HTTP Queue و نمایش خروجی واقعی ایجنت‌ها، توپولوژی پویا و خالی در شروع، نقشهٔ جریان تعاملی، آداپتورهای پویا، همگام‌سازی خودکار و ورود اجباری امن با ایمیل" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Agent Hub — مرکز فرماندهی ایجنت‌ها</title>
@@ -329,6 +329,15 @@
     .hq-progress[data-hq-state="active"] { border-color: var(--accent-border); }
     .hq-progress[data-hq-state="done"] { border-color: rgba(22, 163, 74, 0.38); background: linear-gradient(180deg, var(--green-bg), transparent 72%), var(--bg-soft); }
     .hq-progress[data-hq-state="error"] { border-color: rgba(220, 38, 38, 0.38); }
+    /* v1.5.2: manual «توقف پیگیری» paused state */
+    .hq-progress[data-hq-state="paused"] { border-color: rgba(217, 119, 6, 0.42); }
+    .hq-stage.is-paused { color: var(--amber); font-weight: 800; }
+    .hq-stage.is-paused .hq-stage-mark { background: var(--amber-bg); color: var(--amber); border-color: var(--amber); box-shadow: 0 0 0 3px var(--amber-bg); }
+    .hq-stage.is-paused .hq-stage-mark::after { content: ""; width: 6px; height: 6px; border-radius: 1px; background: currentColor; }
+    .hq-bar.is-paused .hq-bar-fill { left: 0; width: 38%; background: linear-gradient(90deg, transparent, var(--amber) 30%, var(--amber) 70%, transparent); animation: none; opacity: 0.8; }
+    .hq-timer.is-paused { color: var(--amber); }
+    .hq-meta.is-paused { color: var(--amber); }
+    .hq-meta.is-paused .live-dot { animation: none; border-radius: 1px; }
     .hq-stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
     .hq-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 9.5px; font-weight: 600; line-height: 1.35; color: var(--text-3); min-width: 0; }
     .hq-stage::before { content: ""; position: absolute; top: 8px; right: calc(9px - 50%); width: calc(100% - 18px); height: 2px; border-radius: 2px; background: var(--surface-3); }
@@ -1102,7 +1111,7 @@
         </div>
 
         <div class="auth-card-foot">
-          <span class="auth-version-pill brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.5.1 — بررسی به‌روزرسانی" title="نسخه v1.5.1 — بررسی به‌روزرسانی">v1.5.1<i class="ver-dot" aria-hidden="true"></i></span>
+          <span class="auth-version-pill brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.5.2 — بررسی به‌روزرسانی" title="نسخه v1.5.2 — بررسی به‌روزرسانی">v1.5.2<i class="ver-dot" aria-hidden="true"></i></span>
           <span class="auth-secure"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> اتصال امن · بدون رمز عبور</span>
         </div>
       </section>
@@ -1118,7 +1127,7 @@
           <div class="brand-name">Agent Hub</div>
           <div class="brand-sub">مرکز فرماندهی ایجنت‌ها</div>
         </div>
-        <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.5.1 — بررسی به‌روزرسانی" title="نسخه v1.5.1 — بررسی به‌روزرسانی">v1.5.1<i class="ver-dot" aria-hidden="true"></i></span>
+        <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.5.2 — بررسی به‌روزرسانی" title="نسخه v1.5.2 — بررسی به‌روزرسانی">v1.5.2<i class="ver-dot" aria-hidden="true"></i></span>
       </div>
 
       <div class="live-pill is-online" id="live-pill-desktop" role="status" aria-live="polite" title="وضعیت اتصال">
@@ -1172,7 +1181,7 @@
         <div class="brand-mini">
           <img src="./icon.svg" alt="" />
           <span>Agent Hub</span>
-          <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.5.1 — بررسی به‌روزرسانی" title="نسخه v1.5.1 — بررسی به‌روزرسانی">v1.5.1<i class="ver-dot" aria-hidden="true"></i></span>
+          <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.5.2 — بررسی به‌روزرسانی" title="نسخه v1.5.2 — بررسی به‌روزرسانی">v1.5.2<i class="ver-dot" aria-hidden="true"></i></span>
         </div>
         <div class="topbar-right">
           <span class="live-pill is-online" id="live-pill-mobile" role="status" aria-live="polite" title="وضعیت اتصال">
@@ -1705,7 +1714,8 @@ export default {
             </div>
             <div>
               <label class="label" for="ag-endpoint">نشانی / شناسه (اختیاری و محلی — بدون توکن!)</label>
-              <input id="ag-endpoint" type="text" dir="ltr" placeholder="http://127.0.0.1:8787 یا owner/repo یا @your_bot" autocomplete="off" />
+              <input id="ag-endpoint" type="text" dir="ltr" placeholder="https://queue.example.com یا http://127.0.0.1:8787" autocomplete="off" />
+              <p class="field-hint">برای endpoint راه دور فقط <code dir="ltr">https://</code> مجاز است؛ <code dir="ltr">http://</code> فقط برای <code dir="ltr">localhost</code> و <code dir="ltr">127.0.0.1</code>.</p>
             </div>
             <div>
               <label class="label" for="ag-keywords">کلیدواژه‌های تخصصی (با ویرگول جدا کن)</label>
@@ -1798,7 +1808,7 @@ export default {
   <script>
     "use strict";
 
-    const APP_VERSION = "1.5.1";
+    const APP_VERSION = "1.5.2";
     // Public client config for the default Agent Hub Supabase project.
     // The anon key is a PUBLIC client key protected by Row Level Security (RLS);
     // it is safe to ship in the web app. Never place a secret/server key here.
@@ -2297,6 +2307,8 @@ export default {
         remoteStartedAt: toIsoStamp(s.remoteStartedAt),
         remoteFinishedAt: toIsoStamp(s.remoteFinishedAt),
         remoteFailedStage: (s.remoteFailedStage === 0 || s.remoteFailedStage === 1 || s.remoteFailedStage === 2 || s.remoteFailedStage === 3) ? s.remoteFailedStage : -1,
+        remotePollingStopped: !!s.remotePollingStopped,
+        remoteStoppedAt: toIsoStamp(s.remoteStoppedAt),
         createdAt: created,
         updatedAt: s.updatedAt || created
       };
@@ -2359,7 +2371,13 @@ export default {
     // The HTTP Queue token lives ONLY in this browser's localStorage (hub:http-queue-token).
     // It is NEVER part of buildCloudState(), Supabase upserts or backups.
     const HQ_POLL_INTERVAL_MS = 3000;
-    const HQ_POLL_MAX_MS = 5 * 60 * 1000;
+    // v1.5.2: no client-side polling deadline — polling continues until the server
+    // reports done/failed, the user stops tracking manually or signs out. Repeated
+    // transient network errors only back off gently (3s → 6s → 10s) and recover to 3s.
+    const HQ_POLL_BACKOFF_MAX_MS = 10000;
+    // v1.5.1 legacy subtasks were marked error with this message after 5 minutes.
+    // v1.5.2 uses it only to recognize them so «ادامه پیگیری» can re-attach polling.
+    const HQ_LEGACY_TIMEOUT_MSG = "پس از ۵ دقیقه پاسخی از سرور نرسید";
     const hqPollers = new Map();
 
     /* ---------- v1.5.1: live progress bar + elapsed timer + stage tracker ---------- */
@@ -2423,24 +2441,27 @@ export default {
       const active = sending || queued || running;
       const show = active || ((done || error) && (!!startedMs || hasRemote || !!finishedMs));
       if (!show) return null;
-      let phase = "done";
-      if (active) phase = sending ? "sending" : (running ? "running" : "queued");
-      else if (error) phase = "error";
+      // v1.5.2: the user can stop tracking a running server task without cancelling it.
+      const stopped = active && !!sub.remotePollingStopped;
+      let basePhase = "done";
+      if (active) basePhase = sending ? "sending" : (running ? "running" : "queued");
+      else if (error) basePhase = "error";
+      const phase = stopped ? "paused" : basePhase;
       let activeIdx = 0;
-      if (phase === "queued") activeIdx = 1;
-      else if (phase === "running") activeIdx = 2;
-      else if (phase === "error") {
+      if (basePhase === "queued") activeIdx = 1;
+      else if (basePhase === "running") activeIdx = 2;
+      else if (basePhase === "error") {
         const fs = sub.remoteFailedStage;
         activeIdx = (typeof fs === "number" && fs >= 0 && fs <= 3) ? fs : (hasRemote ? 2 : 0);
       }
-      else if (phase === "done") activeIdx = 4;
+      else if (basePhase === "done") activeIdx = 4;
       const states = HQ_STAGES.map(function (_, i) {
-        if (phase === "done") return "done";
+        if (basePhase === "done") return "done";
         if (i < activeIdx) return "done";
-        if (i === activeIdx) return phase === "error" ? "error" : "active";
+        if (i === activeIdx) return stopped ? "paused" : (basePhase === "error" ? "error" : "active");
         return "pending";
       });
-      let barCls = "is-indeterminate";
+      let barCls = stopped ? "is-paused" : "is-indeterminate";
       let rightHtml = "";
       if (phase === "done") {
         barCls = "is-done";
@@ -2461,20 +2482,30 @@ export default {
         } else {
           rightHtml = `<span class="hq-duration is-error" data-hq-duration>${ICONS.alert}<span>خطا</span></span>`;
         }
+      } else if (stopped) {
+        const startVal = startedMs || stampMs(sub.remoteStoppedAt) || Date.now();
+        const stopVal = stampMs(sub.remoteStoppedAt) || Date.now();
+        const secs = Math.max(0, Math.round((stopVal - startVal) / 1000));
+        rightHtml = `<span class="hq-timer is-paused" data-hq-paused title="پیگیری متوقف شده — زمان تا لحظهٔ توقف">${ICONS.clock}<span data-hq-timer-frozen>${escapeHtml(formatElapsedFa(secs))}</span></span>`;
       } else {
         const startVal = startedMs || Date.now();
         rightHtml = `<span class="hq-timer" data-hq-timer data-hq-start="${startVal}" title="زمان سپری‌شده از شروع اجرا">${ICONS.clock}<span data-hq-timer-value>${escapeHtml(formatElapsedFa(Math.max(0, (Date.now() - startVal) / 1000)))}</span></span>`;
       }
       let metaHtml = "";
       if (active) {
-        const liveLabel = phase === "running" ? "در حال اجرا روی سرور" : (phase === "queued" ? "در صف سرور — در انتظار اجرا" : "در حال ارسال به صف سرور…");
-        metaHtml = `<div class="hq-meta" data-remote-live><span class="live-dot"></span><span>${escapeHtml(liveLabel)}</span>${hasRemote ? `<code dir="ltr">#${escapeHtml(sub.remoteTaskId)}</code>` : ""}</div>`;
+        const liveLabel = stopped
+          ? "پیگیری متوقف شد — سرور همچنان در حال اجراست"
+          : (basePhase === "running" ? "در حال اجرا روی سرور" : (basePhase === "queued" ? "در صف سرور — در انتظار اجرا" : "در حال ارسال به صف سرور…"));
+        metaHtml = stopped
+          ? `<div class="hq-meta is-paused" data-remote-stopped><span class="live-dot"></span><span>${escapeHtml(liveLabel)}</span>${hasRemote ? `<code dir="ltr">#${escapeHtml(sub.remoteTaskId)}</code>` : ""}</div>`
+          : `<div class="hq-meta" data-remote-live><span class="live-dot"></span><span>${escapeHtml(liveLabel)}</span>${hasRemote ? `<code dir="ltr">#${escapeHtml(sub.remoteTaskId)}</code>` : ""}</div>`;
       }
+      const barStateText = phase === "done" ? "انجام شد" : (phase === "error" ? "خطا" : (phase === "paused" ? "پیگیری متوقف شده" : "در حال اجرا"));
       const html = `
-        <div class="hq-progress" data-hq-progress data-hq-state="${active ? "active" : phase}" data-hq-phase="${phase}" data-hq-stage="${activeIdx}">
+        <div class="hq-progress" data-hq-progress data-hq-state="${active ? (stopped ? "paused" : "active") : phase}" data-hq-phase="${phase}" data-hq-stage="${activeIdx}">
           <ol class="hq-stages" aria-label="مراحل اجرای زیرتسک">${hqStagesHtml(states)}</ol>
           <div class="hq-bar-row">
-            <div class="hq-bar ${barCls}" role="progressbar" aria-label="پیشرفت اجرای زیرتسک" aria-valuetext="${phase === "done" ? "انجام شد" : (phase === "error" ? "خطا" : "در حال اجرا")}"><span class="hq-bar-fill"></span></div>
+            <div class="hq-bar ${barCls}" role="progressbar" aria-label="پیشرفت اجرای زیرتسک" aria-valuetext="${barStateText}"><span class="hq-bar-fill"></span></div>
             ${rightHtml}
           </div>
           ${metaHtml}
@@ -2488,6 +2519,17 @@ export default {
         if (v != null && String(v).trim() !== "") return String(v);
       }
       return "";
+    }
+
+    function isLegacyPollTimeoutError(sub) {
+      return !!(sub && sub.remoteTaskId && sub.remoteStatus === "error" && String(sub.remoteError || "").indexOf(HQ_LEGACY_TIMEOUT_MSG) !== -1);
+    }
+    function isHttpQueueTracking(sub) {
+      return !!(sub && sub.remoteTaskId && (sub.remoteStatus === "queued" || sub.remoteStatus === "running"));
+    }
+    function canResumeHttpQueueTracking(sub) {
+      if (!sub || !sub.remoteTaskId) return false;
+      return !!sub.remotePollingStopped || isLegacyPollTimeoutError(sub);
     }
 
     function getHttpQueueToken() {
@@ -2504,6 +2546,16 @@ export default {
     function normalizeQueueEndpoint(url) {
       return String(url || "").trim().replace(/\/+$/, "");
     }
+    // v1.5.2: remote endpoints must use https://; plain http:// is only allowed on loopback.
+    function validateSecureEndpoint(url) {
+      const raw = String(url || "").trim();
+      if (!raw) return { ok: false, message: "نشانی endpoint را وارد کن." };
+      if (PLACEHOLDER_ENDPOINT_RE.test(raw)) return { ok: false, message: "این نشانی نمونه است؛ نشانی واقعی endpoint را وارد کن." };
+      if (/^https:\/\/[^\s/]+/i.test(raw)) return { ok: true, url: normalizeQueueEndpoint(raw) };
+      if (/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/i.test(raw)) return { ok: true, url: normalizeQueueEndpoint(raw) };
+      if (/^http:\/\//i.test(raw)) return { ok: false, message: "برای امنیت، نشانی http:// فقط برای localhost و 127.0.0.1 مجاز است؛ برای سرور راه دور از https:// استفاده کن." };
+      return { ok: false, message: "نشانی باید با https:// شروع شود (یا http:// فقط برای localhost و 127.0.0.1)." };
+    }
     function firstHttpQueueEndpoint(agents) {
       const list = agents || getAgents();
       for (let i = 0; i < list.length; i++) {
@@ -2518,7 +2570,8 @@ export default {
       const ag = resolveSubAgent(sub, agents || getAgents());
       const ep = String((ag && ag.endpoint) || (sub && sub.endpoint) || "").trim();
       if (!ep || PLACEHOLDER_ENDPOINT_RE.test(ep)) return "";
-      return normalizeQueueEndpoint(ep);
+      const epCheck = validateSecureEndpoint(ep);
+      return epCheck.ok ? epCheck.url : "";
     }
     function renderHttpQueueCard() {
       const input = $("http-queue-token");
@@ -2548,6 +2601,12 @@ export default {
       if (!endpoint) {
         setHttpQueueResult("error", "هیچ ایجنت http_queue با endpoint واقعی تنظیم نشده است.");
         toast("ابتدا نشانی endpoint یک ایجنت http_queue را تنظیم کن");
+        return;
+      }
+      const epCheck = validateSecureEndpoint(endpoint);
+      if (!epCheck.ok) {
+        setHttpQueueResult("error", epCheck.message);
+        toast(epCheck.message);
         return;
       }
       if (!token) {
@@ -2625,6 +2684,8 @@ export default {
         remoteStartedAt: (sub && sub.remoteStartedAt) || (sub && sub.updatedAt) || (sub && sub.createdAt) || nowIso,
         remoteFinishedAt: nowIso,
         remoteFailedStage: -1,
+        remotePollingStopped: false,
+        remoteStoppedAt: "",
         status: "done",
         done: true
       });
@@ -2644,6 +2705,8 @@ export default {
         remoteStartedAt: (sub && sub.remoteStartedAt) || (sub && sub.updatedAt) || (sub && sub.createdAt) || nowIso,
         remoteFinishedAt: nowIso,
         remoteFailedStage: failedStage,
+        remotePollingStopped: false,
+        remoteStoppedAt: "",
         status: "error",
         done: false
       });
@@ -2725,26 +2788,36 @@ export default {
     function startHttpQueuePolling(taskId, subId) {
       const key = hqKey(taskId, subId);
       if (hqPollers.has(key)) return;
-      const entry = { timer: null, startedAt: Date.now() };
+      const entry = { timer: null, startedAt: Date.now(), failures: 0 };
       hqPollers.set(key, entry);
       const tick = async function () {
         if (!hqPollers.has(key)) return;
-        let keep = false;
+        let keep = true;
+        let failed = false;
         try {
           keep = await pollHttpQueueOnce(taskId, subId);
         } catch (_) {
           keep = true;
+          failed = true;
         }
         if (!hqPollers.has(key)) return;
         if (!keep) { hqPollers.delete(key); return; }
-        if (Date.now() - entry.startedAt >= HQ_POLL_MAX_MS) {
-          hqPollers.delete(key);
-          markHttpQueueError(taskId, subId, "پس از ۵ دقیقه پاسخی از سرور نرسید");
-          return;
-        }
-        entry.timer = setTimeout(tick, HQ_POLL_INTERVAL_MS);
+        // v1.5.2: no polling deadline. Only repeated transient network errors back off:
+        // 3s → 6s → 10s (capped), recovering immediately to 3s on the next success.
+        entry.failures = failed ? Math.min(entry.failures + 1, 2) : 0;
+        const delay = entry.failures > 0
+          ? Math.min(HQ_POLL_BACKOFF_MAX_MS, HQ_POLL_INTERVAL_MS * Math.pow(2, entry.failures))
+          : HQ_POLL_INTERVAL_MS;
+        entry.timer = setTimeout(tick, delay);
       };
       entry.timer = setTimeout(tick, 400);
+    }
+    function stopAllHttpQueuePolling() {
+      Array.from(hqPollers.keys()).forEach(function (key) {
+        const p = hqPollers.get(key);
+        if (p && p.timer) clearTimeout(p.timer);
+        hqPollers.delete(key);
+      });
     }
     function resumeHttpQueuePolling() {
       if (!getHttpQueueToken()) return;
@@ -2754,11 +2827,58 @@ export default {
           const ag = resolveSubAgent(s, agents);
           if (ag.adapter !== "http_queue") return;
           if (!s.remoteTaskId) return;
+          if (s.remotePollingStopped) return;
           if (s.remoteStatus === "queued" || s.remoteStatus === "running") {
             startHttpQueuePolling(t.id, s.id);
           }
         });
       });
+    }
+    // v1.5.2: re-attach polling to the existing remoteTaskId WITHOUT re-POSTing a task.
+    // Used by «ادامه پیگیری» after manual stop and for legacy v1.5.1 timeout errors.
+    function resumeHttpQueueTracking(taskId, subId) {
+      const all = getTasks();
+      const task = all.find(function (t) { return t.id === taskId; });
+      const sub = task ? task.subtasks.find(function (s) { return s.id === subId; }) : null;
+      if (!sub) return;
+      const ag = resolveSubAgent(sub, getAgents());
+      if (ag.adapter !== "http_queue") return;
+      if (!sub.remoteTaskId) {
+        toast("این زیرتسک شناسهٔ تسک سروری ندارد؛ «اجرا مجدد» را بزن");
+        return;
+      }
+      if (!getHttpQueueToken()) {
+        toast("توکن HTTP Queue را در تب «ابری من» وارد کن");
+        return;
+      }
+      const rawEndpoint = String(sub.remoteEndpoint || (ag && ag.endpoint) || "").trim();
+      const epCheck = validateSecureEndpoint(rawEndpoint);
+      if (!epCheck.ok) {
+        setHttpQueueResult("error", epCheck.message);
+        toast(epCheck.message);
+        return;
+      }
+      const legacyErr = isLegacyPollTimeoutError(sub);
+      const patch = {
+        remoteEndpoint: epCheck.url,
+        remotePollingStopped: false,
+        remoteStoppedAt: "",
+        remoteError: "",
+        remoteFinishedAt: "",
+        remoteFailedStage: -1,
+        done: false
+      };
+      if (legacyErr || sub.remoteStatus === "error" || sub.status === "error") {
+        const next = Number(sub.remoteFailedStage) === 1 ? "queued" : "running";
+        patch.remoteStatus = next;
+        patch.status = next;
+      } else if (sub.remoteStatus !== "queued" && sub.remoteStatus !== "running") {
+        patch.remoteStatus = "running";
+        patch.status = "running";
+      }
+      patchSubtaskRemote(taskId, subId, patch);
+      startHttpQueuePolling(taskId, subId);
+      toast("پیگیری دوباره شروع شد — بدون ارسال مجدد به سرور");
     }
     async function startHttpQueueExecution(taskId, subId) {
       const all = getTasks();
@@ -2768,11 +2888,18 @@ export default {
       if (!sub) return;
       const agents = getAgents();
       const ag = resolveSubAgent(sub, agents);
-      const endpoint = resolveSubHttpQueueEndpoint(sub, agents);
-      if (!endpoint) {
+      const rawEndpoint = String((ag && ag.endpoint) || (sub && sub.endpoint) || "").trim();
+      if (!rawEndpoint || PLACEHOLDER_ENDPOINT_RE.test(rawEndpoint)) {
         toast("ابتدا نشانی endpoint این ایجنت را تنظیم کن");
         return;
       }
+      const epCheck = validateSecureEndpoint(rawEndpoint);
+      if (!epCheck.ok) {
+        setHttpQueueResult("error", epCheck.message);
+        toast(epCheck.message);
+        return;
+      }
+      const endpoint = epCheck.url;
       const token = getHttpQueueToken();
       if (!token) {
         toast("توکن HTTP Queue را در تب «ابری من» وارد کن");
@@ -2794,6 +2921,8 @@ export default {
       sub.remoteStartedAt = stamp;
       sub.remoteFinishedAt = "";
       sub.remoteFailedStage = -1;
+      sub.remotePollingStopped = false;
+      sub.remoteStoppedAt = "";
       sub.status = "queued";
       sub.done = false;
       sub.updatedAt = stamp;
@@ -2834,6 +2963,9 @@ export default {
           remoteResult: "",
           remoteStartedAt: sub.remoteStartedAt || stamp,
           remoteFinishedAt: "",
+          remoteFailedStage: -1,
+          remotePollingStopped: false,
+          remoteStoppedAt: "",
           status: "queued",
           done: false
         });
@@ -3038,9 +3170,12 @@ export default {
           const remoteError = sub.remoteStatus === "error" || sub.status === "error";
           const hqProgress = isHttpQueue ? buildHttpQueueProgress(sub) : null;
           const progressHtml = hqProgress ? hqProgress.html : "";
+          const hqPaused = !!(isHttpQueue && sub.remotePollingStopped && isHttpQueueTracking(sub) && !remoteDone && !remoteError);
+          const hqPolling = !!(isHttpQueue && isHttpQueueTracking(sub) && !sub.remotePollingStopped && !remoteDone && !remoteError);
+          const hqResumable = !!(isHttpQueue && canResumeHttpQueueTracking(sub));
           const st = remoteDone
             ? { label: "انجام شد ✅", css: "status-done" }
-            : (remoteError ? { label: "خطا", css: "status-error" } : (STATUS[sub.status] || STATUS.queued));
+            : (remoteError ? { label: "خطا", css: "status-error" } : (hqPaused ? { label: "پیگیری متوقف", css: "status-queued" } : (STATUS[sub.status] || STATUS.queued)));
           const doneTag = remoteDone
             ? '<span class="remote-tag is-real">خروجی واقعی</span>'
             : (sub.status === "done" && !remoteError ? '<span class="remote-tag">تکمیل دستی</span>' : "");
@@ -3048,7 +3183,14 @@ export default {
           const drawerKey = task.id + ":" + sub.id;
           const isOpen = openDrawers.has(drawerKey);
           const completeLabel = sub.status === "done" ? "بازگشایی" : (isHttpQueue ? "تکمیل دستی" : "تکمیل");
-          const retryLabel = sub.status === "queued" ? "اجرا" : (sub.status === "running" ? "تلاش مجدد" : "اجرا مجدد");
+          const retryLabel = isHttpQueue && isLegacyPollTimeoutError(sub)
+            ? "ارسال مجدد"
+            : (sub.status === "queued" ? "اجرا" : (sub.status === "running" ? "تلاش مجدد" : "اجرا مجدد"));
+          const pollBtnHtml = hqPolling
+            ? '<button type="button" class="btn btn-mini btn-secondary" data-act="stop-poll">توقف پیگیری</button>'
+            : (hqResumable
+              ? '<button type="button" class="btn btn-mini btn-primary" data-act="resume-poll">ادامه پیگیری</button>'
+              : "");
           const resultHtml = sub.remoteResult
             ? `<details class="remote-result" data-remote-result open>
                 <summary class="remote-result-head"><span class="remote-result-title">${ICONS.check} خروجی واقعی ایجنت</span><span>${ICONS.chevron}</span></summary>
@@ -3074,6 +3216,7 @@ export default {
               ${remoteError ? `<div class="remote-error" data-remote-error>${ICONS.alert}<span>${escapeHtml(sub.remoteError || "اجرای این زیرتسک با خطا مواجه شد")}</span></div>` : ""}
               ${resultHtml}
               <div class="subtask-actions">
+                ${pollBtnHtml}
                 <button type="button" class="btn btn-mini btn-primary" data-act="complete">${completeLabel}</button>
                 <button type="button" class="btn btn-mini btn-secondary" data-act="retry">${retryLabel}</button>
                 <button type="button" class="btn btn-mini btn-secondary" data-act="toggle-detail" aria-expanded="${isOpen ? "true" : "false"}">جزئیات ${ICONS.chevron}</button>
@@ -3839,6 +3982,17 @@ export default {
         return;
       }
       const draft = readWizardDraft();
+      if (draft.adapter === "http_queue" && draft.endpoint && !PLACEHOLDER_ENDPOINT_RE.test(draft.endpoint)) {
+        const epCheck = validateSecureEndpoint(draft.endpoint);
+        if (!epCheck.ok) {
+          wizard.step = 1;
+          renderWizardStep();
+          toast(epCheck.message);
+          const epEl = $("ag-endpoint");
+          if (epEl) epEl.focus();
+          return;
+        }
+      }
       const all = getAgents();
       let savedId = wizard.editingId;
       if (wizard.editingId) {
@@ -3961,8 +4115,14 @@ export default {
     function normalizeWorkerUrl(raw) {
       let u = String(raw || "").trim().replace(/\/+$/, "");
       if (!u) return "";
-      if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+      if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(u)) u = "https://" + u;
       return u;
+    }
+    // v1.5.2: Worker URLs must be https:// (http:// only for localhost / 127.0.0.1).
+    function validateWorkerUrl(raw) {
+      const u = normalizeWorkerUrl(raw);
+      if (!u) return { ok: false, message: "اول نشانی Worker را وارد کن." };
+      return validateSecureEndpoint(u);
     }
     function syncCloudInputsToStorage() {
       const urlEl = $("cloud-url");
@@ -4098,8 +4258,9 @@ export default {
     async function cloudFetch(path, opts) {
       opts = opts || {};
       const cfg = getCloudConfig();
-      const base = normalizeWorkerUrl(cfg.url);
-      if (!base) throw new Error("اول نشانی Worker را وارد کن.");
+      const epCheck = validateWorkerUrl(cfg.url);
+      if (!epCheck.ok) throw new Error(epCheck.message);
+      const base = epCheck.url;
       if (opts.auth !== false && !cfg.token) throw new Error("اول توکن Bearer (SYNC_TOKEN) را وارد کن.");
       const headers = Object.assign({ "Accept": "application/json" }, opts.headers || {});
       if (opts.auth !== false) headers["Authorization"] = "Bearer " + cfg.token;
@@ -4130,9 +4291,10 @@ export default {
     async function testCloudConnection() {
       if (cloudBusy) return;
       const cfg = getCloudConfig();
-      if (!normalizeWorkerUrl(cfg.url)) {
-        setCloudResult("error", "اول نشانی Worker را وارد کن.");
-        toast("نشانی Worker خالی است");
+      const epCheck = validateWorkerUrl(cfg.url);
+      if (!epCheck.ok) {
+        setCloudResult("error", epCheck.message);
+        toast(epCheck.message);
         return;
       }
       setCloudBusy(true);
@@ -5324,6 +5486,7 @@ export default {
 
     function lockToAuthGate(reason) {
       gateState.locked = true;
+      stopAllHttpQueuePolling();
       document.querySelectorAll(".modal-backdrop:not(.hidden)").forEach(function (m) { m.classList.add("hidden"); });
       document.body.classList.remove("modal-open");
       const app = $("app-shell");
@@ -5867,6 +6030,16 @@ export default {
       if (!sub) return;
       const stamp = new Date().toISOString();
 
+      if (act === "stop-poll") {
+        stopHttpQueuePolling(taskId, subId);
+        patchSubtaskRemote(taskId, subId, { remotePollingStopped: true, remoteStoppedAt: stamp });
+        toast("پیگیری متوقف شد — هر وقت خواستی «ادامه پیگیری» را بزن");
+        return;
+      }
+      if (act === "resume-poll") {
+        resumeHttpQueueTracking(taskId, subId);
+        return;
+      }
       if (act === "complete") {
         const nextStatus = sub.status === "done" ? "queued" : "done";
         sub.status = nextStatus;
@@ -6263,6 +6436,12 @@ export default {
       const cloudUrl = $("cloud-url");
       const cloudToken = $("cloud-token");
       if (cloudUrl) cloudUrl.addEventListener("input", syncCloudInputsToStorage);
+      if (cloudUrl) cloudUrl.addEventListener("change", function () {
+        const v = cloudUrl.value.trim();
+        if (!v) return;
+        const epCheck = validateWorkerUrl(v);
+        if (!epCheck.ok) { setCloudResult("error", epCheck.message); toast(epCheck.message); }
+      });
       if (cloudToken) cloudToken.addEventListener("input", syncCloudInputsToStorage);
       const toggleToken = $("btn-toggle-token");
       if (toggleToken && cloudToken) {
@@ -6873,7 +7052,7 @@ export default {
         if (typeof caches !== "undefined") {
           try {
             const keys = await caches.keys();
-            const cacheName = keys.filter(function (k) { return /^agent-hub-v/i.test(k); })[0] || keys[0] || "agent-hub-v1.5.1";
+            const cacheName = keys.filter(function (k) { return /^agent-hub-v/i.test(k); })[0] || keys[0] || "agent-hub-v1.5.2";
             cache = await caches.open(cacheName);
           } catch (_) { cache = null; }
         }
