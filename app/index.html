@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#F6F7F9" />
-  <meta name="description" content="Agent Hub v1.3.0 — مرکز فرماندهی ایجنت‌ها با نقشهٔ جریان تعاملی، آداپتورهای پویا، همگام‌سازی خودکار و حساب کاربری بدون رمز" />
+  <meta name="description" content="Agent Hub v1.4.0 — مرکز فرماندهی ایجنت‌ها با نقشهٔ جریان تعاملی، آداپتورهای پویا، همگام‌سازی خودکار و ورود اجباری امن با ایمیل" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Agent Hub — مرکز فرماندهی ایجنت‌ها</title>
@@ -690,6 +690,183 @@
       .head-actions { width: 100%; }
       .head-actions .btn { flex: 1 1 auto; }
     }
+    /* ---------- v1.4.0: Mandatory Auth Gate ---------- */
+    .auth-gate {
+      position: relative; min-height: 100vh; min-height: 100dvh;
+      display: flex; flex-direction: column; overflow: hidden;
+      background:
+        radial-gradient(60% 46% at 50% 12%, var(--accent-soft), transparent 72%),
+        radial-gradient(36% 34% at 92% 82%, rgba(124, 58, 237, 0.10), transparent 72%),
+        radial-gradient(34% 32% at 6% 86%, var(--green-bg), transparent 74%),
+        var(--bg);
+      isolation: isolate;
+    }
+    .auth-gate.is-entering { animation: gate-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .auth-gate.is-leaving { opacity: 0; transform: scale(0.985); pointer-events: none; transition: opacity 240ms ease, transform 260ms ease; }
+    @keyframes gate-in { from { opacity: 0; transform: scale(1.012); } to { opacity: 1; transform: none; } }
+    .auth-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+    .auth-orb { position: absolute; border-radius: 50%; filter: blur(64px); opacity: 0.32; will-change: transform; }
+    :root[data-theme="dark"] .auth-orb { opacity: 0.24; }
+    .auth-orb-1 { width: 380px; height: 380px; top: -110px; right: -70px; background: radial-gradient(circle at 30% 30%, #60A5FA, transparent 68%); animation: orb-a 20s ease-in-out infinite alternate; }
+    .auth-orb-2 { width: 340px; height: 340px; bottom: -120px; left: -80px; background: radial-gradient(circle at 60% 40%, #A78BFA, transparent 68%); animation: orb-b 24s ease-in-out infinite alternate; }
+    .auth-orb-3 { width: 260px; height: 260px; top: 38%; left: 12%; background: radial-gradient(circle at 50% 50%, #34D399, transparent 70%); animation: orb-c 18s ease-in-out infinite alternate; opacity: 0.18; }
+    .auth-orb-4 { width: 220px; height: 220px; bottom: 16%; right: 14%; background: radial-gradient(circle at 50% 50%, #FBBF24, transparent 70%); animation: orb-b 22s ease-in-out -6s infinite alternate; opacity: 0.16; }
+    @keyframes orb-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-46px, 40px, 0) scale(1.12); } }
+    @keyframes orb-b { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(52px, -38px, 0) scale(1.1); } }
+    @keyframes orb-c { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(36px, -46px, 0) scale(1.16); } }
+    .auth-grid { position: absolute; inset: 0; background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 46px 46px; opacity: 0.32; -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 20%, transparent 78%); mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 20%, transparent 78%); }
+
+    .auth-top { position: relative; z-index: 2; width: 100%; max-width: 1080px; margin: 0 auto; padding: 16px 18px 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .auth-corner-btn {
+      display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 12px;
+      border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-2); font-size: 12px; font-weight: 700; box-shadow: var(--shadow-sm);
+      transition: background var(--t), color var(--t), border-color var(--t), transform 120ms ease;
+    }
+    .auth-corner-btn:hover { color: var(--text); background: var(--surface-2); border-color: var(--border-strong); transform: translateY(-1px); }
+    .auth-corner-btn .ico, .auth-corner-btn .theme-ico .ico { width: 16px; height: 16px; }
+    .auth-corner-icon { width: 38px; padding: 0; justify-content: center; }
+    .auth-corner-btn[aria-expanded="true"] { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+
+    .auth-stage { position: relative; z-index: 1; flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 20px 16px calc(30px + env(safe-area-inset-bottom)); }
+    .auth-brand { display: grid; justify-items: center; gap: 7px; text-align: center; }
+    .auth-mark { position: relative; width: 104px; height: 104px; display: grid; place-items: center; }
+    .auth-mark-glow { position: absolute; inset: 24px; border-radius: 22px; background: var(--accent); opacity: 0.22; filter: blur(18px); animation: splash-breathe 2.8s ease-in-out infinite; }
+    .auth-mark-ring { position: absolute; inset: 0; border-radius: 50%; border: 1.5px dashed var(--accent-border); animation: splash-spin 13s linear infinite; }
+    .auth-mark-ring.r2 { inset: 12px; border-color: var(--border-strong); animation-duration: 8s; animation-direction: reverse; }
+    .auth-mark-logo { position: relative; width: 52px; height: 52px; border-radius: 15px; box-shadow: 0 10px 26px rgba(37, 99, 235, 0.28); animation: splash-float 2.8s ease-in-out infinite; }
+    .auth-brand-name { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+    .auth-brand-name span { color: var(--accent); }
+    .auth-brand-sub { font-size: 12px; font-weight: 600; color: var(--text-2); }
+
+    .auth-card {
+      position: relative; width: min(448px, 100%);
+      padding: 24px 24px 14px; border-radius: 26px;
+      background: rgba(255, 255, 255, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 26px 70px rgba(16, 24, 40, 0.16), 0 2px 10px rgba(16, 24, 40, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      backdrop-filter: blur(22px) saturate(140%);
+      text-align: right;
+    }
+    :root[data-theme="dark"] .auth-card {
+      background: rgba(23, 25, 30, 0.72);
+      border-color: rgba(255, 255, 255, 0.11);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.60), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* Supabase advanced drawer (corner gear) */
+    .auth-drawer { max-height: 0; opacity: 0; overflow: hidden; transition: max-height 300ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 220ms ease, margin-bottom 300ms ease; margin-bottom: 0; }
+    .auth-drawer.is-open { max-height: 500px; opacity: 1; margin-bottom: 16px; }
+    .auth-drawer-inner { display: grid; gap: 9px; padding: 13px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface-2); }
+    .auth-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .auth-drawer-head h3 { margin: 0; font-size: 12.5px; font-weight: 800; }
+    .auth-config-badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 10px; font-weight: 800; background: var(--surface-3); color: var(--text-2); }
+    .auth-config-badge.is-default { background: var(--green-bg); color: var(--green); }
+    .auth-config-badge.is-custom { background: var(--accent-soft); color: var(--accent); }
+    .auth-config-badge.is-missing { background: var(--amber-bg); color: var(--amber); }
+    .auth-drawer-hint { margin: 0; font-size: 11px; color: var(--text-3); line-height: 1.75; }
+    .auth-drawer-inner input { min-height: 40px; padding: 8px 11px; font-size: 12px; border-radius: 10px; }
+    .auth-drawer-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .auth-drawer-status { margin: 0; font-size: 11px; color: var(--text-2); line-height: 1.7; }
+    .auth-drawer-status.is-error { color: var(--red); }
+
+    /* Two-step animated panes */
+    .auth-panes { position: relative; transition: height 320ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .auth-pane { position: absolute; top: 0; left: 0; right: 0; opacity: 0; visibility: hidden; pointer-events: none; transform: translateX(-24px); transition: opacity 240ms ease, transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s linear 280ms; }
+    .auth-panes[data-dir="prev"] .auth-pane { transform: translateX(24px); }
+    .auth-pane.is-active { opacity: 1; visibility: visible; pointer-events: auto; transform: none !important; transition: opacity 300ms ease 35ms, transform 340ms cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s; }
+    .auth-pane-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 2px; }
+    .auth-title { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.45; }
+    .auth-subtitle { margin: 6px 0 16px; font-size: 12.5px; color: var(--text-2); line-height: 1.85; }
+
+    .auth-field { display: grid; gap: 4px; }
+    .auth-input-wrap { position: relative; }
+    .auth-input-ico { position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--text-3); pointer-events: none; display: inline-flex; }
+    .auth-input-ico .ico { width: 17px; height: 17px; }
+    .auth-email-input { direction: ltr; text-align: left; height: 52px; padding: 0 14px 0 42px !important; font-size: 15px !important; font-weight: 600; border-radius: 15px !important; border: 1.5px solid var(--border-strong) !important; background: var(--surface) !important; color: var(--text) !important; letter-spacing: 0.01em; }
+    .auth-email-input:hover { border-color: var(--accent-border) !important; }
+    .auth-email-input:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 3px var(--accent-soft) !important; outline: none; }
+    .auth-email-input.is-invalid { border-color: var(--red) !important; box-shadow: 0 0 0 3px var(--red-bg) !important; animation: auth-shake 300ms ease; }
+    @keyframes auth-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 55% { transform: translateX(4px); } 80% { transform: translateX(-2px); } }
+
+    .auth-note { margin-top: 12px; }
+    .auth-primary {
+      position: relative; width: 100%; min-height: 50px; margin-top: 16px; border-radius: 15px;
+      border: 0; color: #fff; font-size: 14px; font-weight: 800;
+      background: linear-gradient(135deg, #2563EB 0%, #4F46E5 52%, #7C3AED 100%);
+      box-shadow: 0 12px 26px rgba(37, 99, 235, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      overflow: hidden;
+    }
+    :root[data-theme="dark"] .auth-primary { background: linear-gradient(135deg, #3B82F6 0%, #6366F1 52%, #8B5CF6 100%); box-shadow: 0 14px 30px rgba(59, 130, 246, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.18); }
+    .auth-primary::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.24) 46%, transparent 62%); transform: translateX(120%); animation: auth-sheen 4.2s ease-in-out infinite; pointer-events: none; }
+    .auth-primary:disabled { opacity: 0.62; cursor: not-allowed; }
+    .auth-primary:disabled::after { animation: none; opacity: 0; }
+    .auth-primary.is-loading { pointer-events: none; }
+    .auth-primary .auth-spinner { display: none; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, 0.35); border-top-color: #fff; animation: auth-spin 0.7s linear infinite; }
+    .auth-primary.is-loading .auth-spinner { display: inline-block; }
+    .auth-primary.is-loading .auth-btn-ico { display: none; }
+    .auth-primary .auth-btn-ico { display: inline-flex; }
+    @keyframes auth-spin { to { transform: rotate(360deg); } }
+    @keyframes auth-sheen { 0%, 55% { transform: translateX(120%); } 85%, 100% { transform: translateX(-120%); } }
+    .auth-btn-label { display: inline-block; }
+    .auth-terms { margin: 12px 0 0; font-size: 11px; color: var(--text-3); line-height: 1.8; }
+
+    .auth-link-box { display: grid; gap: 7px; margin: 4px 0 14px; padding: 12px 13px; border-radius: 15px; border: 1px solid var(--accent-border); background: linear-gradient(180deg, var(--accent-soft), transparent 85%); }
+    .auth-link-box-title { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 800; color: var(--text); }
+    .auth-link-box-title .ico { width: 16px; height: 16px; color: var(--accent); }
+    .auth-link-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; font-size: 11.5px; color: var(--text-2); line-height: 1.75; }
+    .auth-link-steps li { display: flex; align-items: flex-start; gap: 7px; }
+    .auth-link-steps .guide-num { margin-top: 2px; }
+    .auth-or-divider { display: flex; align-items: center; gap: 9px; margin: 12px 0 10px; font-size: 11px; color: var(--text-3); font-weight: 600; }
+    .auth-or-divider::before, .auth-or-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+    .auth-email-chip { display: inline-flex; align-items: center; max-width: 100%; padding: 1px 8px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 11.5px; vertical-align: baseline; overflow-wrap: anywhere; }
+    .auth-back-btn { display: inline-flex; align-items: center; gap: 4px; border: 0; background: transparent; color: var(--accent); font-size: 11.5px; font-weight: 700; padding: 5px 7px; border-radius: 9px; white-space: nowrap; transition: background var(--t); }
+    .auth-back-btn:hover { background: var(--accent-soft); }
+    .auth-back-btn .ico { width: 13px; height: 13px; }
+
+    .otp-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; direction: ltr; margin-top: 2px; }
+    .otp-box {
+      width: 100% !important; height: 56px; padding: 0 !important; text-align: center;
+      font-family: var(--mono); font-size: 24px !important; font-weight: 800; direction: ltr;
+      border: 1.5px solid var(--border) !important; border-radius: 15px !important;
+      background: var(--surface) !important; color: var(--text); caret-color: var(--accent);
+      transition: border-color var(--t), box-shadow var(--t), transform 120ms ease, background var(--t);
+    }
+    .otp-box:hover { border-color: var(--border-strong) !important; }
+    .otp-box:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 3px var(--accent-soft) !important; transform: translateY(-2px); outline: none; }
+    .otp-box.is-filled { border-color: var(--accent-border) !important; background: var(--accent-soft) !important; }
+    .otp-box:disabled { opacity: 0.6; }
+
+    .auth-resend-row { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; font-size: 12px; color: var(--text-2); flex-wrap: wrap; }
+    .auth-link-btn { border: 0; background: transparent; color: var(--accent); font-size: 12px; font-weight: 800; padding: 4px 6px; border-radius: 8px; transition: background var(--t); }
+    .auth-link-btn:hover:not(:disabled) { background: var(--accent-soft); }
+    .auth-link-btn:disabled { color: var(--text-3); cursor: not-allowed; }
+
+    .auth-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+    .auth-card-foot .brand-ver { margin-inline-start: 0; cursor: pointer; }
+    .auth-secure { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--text-3); font-weight: 600; }
+    .auth-secure .ico { width: 12px; height: 12px; }
+
+    .app.is-entering { animation: app-in 360ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+    @keyframes app-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    @media (max-width: 480px) {
+      .auth-top { padding: 12px 12px 0; }
+      .auth-corner-btn .corner-label { display: none; }
+      .auth-corner-btn { padding: 0 10px; min-height: 36px; }
+      .auth-corner-icon { width: 36px; }
+      .auth-stage { gap: 14px; padding: 12px 12px calc(24px + env(safe-area-inset-bottom)); }
+      .auth-mark { width: 86px; height: 86px; }
+      .auth-mark-logo { width: 44px; height: 44px; border-radius: 13px; }
+      .auth-brand-name { font-size: 21px; }
+      .auth-card { padding: 20px 16px 12px; border-radius: 22px; }
+      .auth-title { font-size: 17px; }
+      .auth-subtitle { margin-bottom: 13px; }
+      .otp-row { gap: 6px; }
+      .otp-box { height: 50px; font-size: 21px !important; border-radius: 13px !important; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
     }
@@ -729,7 +906,150 @@
     </div>
   </div>
 
-  <div class="app">
+  <!-- ========== v1.4.0: Mandatory Auth Gate (shown until signed in) ========== -->
+  <div class="auth-gate hidden" id="auth-gate" aria-label="ورود به Agent Hub">
+    <div class="auth-bg" aria-hidden="true">
+      <span class="auth-orb auth-orb-1"></span>
+      <span class="auth-orb auth-orb-2"></span>
+      <span class="auth-orb auth-orb-3"></span>
+      <span class="auth-orb auth-orb-4"></span>
+      <span class="auth-grid"></span>
+    </div>
+
+    <header class="auth-top">
+      <button type="button" class="auth-corner-btn" id="gate-supa-toggle" aria-expanded="false" aria-controls="gate-supa-drawer" title="تنظیمات Supabase">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="corner-label">تنظیمات Supabase</span>
+      </button>
+      <button type="button" class="auth-corner-btn auth-corner-icon" data-theme-toggle aria-label="تغییر تم" title="تغییر تم">
+        <span class="theme-ico" aria-hidden="true"></span>
+      </button>
+    </header>
+
+    <main class="auth-stage">
+      <div class="auth-brand">
+        <div class="auth-mark" aria-hidden="true">
+          <span class="auth-mark-glow"></span>
+          <span class="auth-mark-ring"></span>
+          <span class="auth-mark-ring r2"></span>
+          <img class="auth-mark-logo" src="./icon.svg" alt="" />
+        </div>
+        <div class="auth-brand-name">Agent <span>Hub</span></div>
+        <div class="auth-brand-sub">مرکز فرماندهی ایجنت‌ها · ورود امن بدون رمز</div>
+      </div>
+
+      <section class="auth-card" role="region" aria-label="ورود یا ثبت‌نام">
+        <!-- Collapsible advanced drawer: self-hoster Supabase override -->
+        <div class="auth-drawer" id="gate-supa-drawer">
+          <div class="auth-drawer-inner">
+            <div class="auth-drawer-head">
+              <h3>اتصال به Supabase</h3>
+              <span class="auth-config-badge" id="gate-supa-badge">پیش‌فرض</span>
+            </div>
+            <p class="auth-drawer-hint">این نسخه به‌صورت پیش‌فرض به پروژهٔ عمومی Agent Hub وصل است. اگر نمونهٔ خودت را داری، نشانی و Anon Key خودت را اینجا بگذار (فقط در همین مرورگر ذخیره می‌شود).</p>
+            <label class="label" for="gate-supa-url">Supabase Project URL</label>
+            <input id="gate-supa-url" type="url" dir="ltr" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://your-project.supabase.co" />
+            <label class="label" for="gate-supa-anon">Supabase Anon Key (کلید عمومی)</label>
+            <input id="gate-supa-anon" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="eyJ... یا sb_publishable_..." />
+            <div class="auth-drawer-actions">
+              <button type="button" class="btn btn-primary btn-small" id="gate-supa-save">ذخیرهٔ تنظیمات</button>
+              <button type="button" class="btn btn-secondary btn-small" id="gate-supa-reset">بازگشت به پیش‌فرض</button>
+            </div>
+            <p class="auth-drawer-status" id="gate-supa-status"></p>
+          </div>
+        </div>
+
+        <div class="auth-panes" id="gate-panes" data-dir="next">
+          <!-- Step 1: Email entry -->
+          <div class="auth-pane is-active" id="gate-pane-email" data-gate-pane="email">
+            <h1 class="auth-title">ورود / ثبت‌نام در Agent Hub</h1>
+            <p class="auth-subtitle">بدون رمز عبور — فقط با ایمیل؛ لینک ورود (یا کد یک‌بارمصرف ۶ رقمی) به ایمیلت فرستاده می‌شود.</p>
+            <div class="auth-field">
+              <label class="label" for="gate-email">ایمیل</label>
+              <div class="auth-input-wrap">
+                <span class="auth-input-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg></span>
+                <input id="gate-email" class="auth-email-input" type="email" dir="ltr" inputmode="email" autocomplete="email" placeholder="you@gmail.com" spellcheck="false" autocapitalize="off" />
+              </div>
+            </div>
+            <div class="auth-note is-error hidden" id="gate-error" role="alert">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span id="gate-error-text"></span>
+            </div>
+            <div class="auth-note is-ok hidden" id="gate-notice" role="status">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span id="gate-notice-text"></span>
+            </div>
+            <button type="button" class="btn auth-primary" id="gate-send-btn">
+              <span class="auth-btn-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg></span>
+              <span class="auth-spinner" aria-hidden="true"></span>
+              <span class="auth-btn-label">ارسال کد تایید</span>
+            </button>
+            <p class="auth-terms">با ورود، حساب کاربری‌ات ساخته یا بازیابی می‌شود و ایجنت‌ها و تسک‌هایت به‌صورت امن در حساب خودت (محافظت‌شده با RLS) ذخیره می‌شوند. ورود بدون حساب کاربری ممکن نیست.</p>
+          </div>
+
+          <!-- Step 2: Magic link (primary) + 6-digit OTP (secondary) -->
+          <div class="auth-pane" id="gate-pane-otp" data-gate-pane="otp" aria-hidden="true">
+            <div class="auth-pane-head">
+              <h1 class="auth-title">ایمیل ورود ارسال شد!</h1>
+              <button type="button" class="auth-back-btn" id="gate-change-email" title="تغییر ایمیل">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                <span>تغییر ایمیل</span>
+              </button>
+            </div>
+            <p class="auth-subtitle">ایمیل ورود به <span class="auth-email-chip" id="gate-otp-email" dir="ltr">—</span> فرستاده شد. اگر در صندوق ورودی نبود، پوشهٔ اسپم را هم ببین.</p>
+
+            <div class="auth-link-box">
+              <div class="auth-link-box-title">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>
+                <span>روی دکمه «ورود / تایید» داخل ایمیل بزن — مستقیم وارد می‌شی!</span>
+              </div>
+              <ol class="auth-link-steps">
+                <li><span class="guide-num">۱</span><span>ایمیل را از <strong>Supabase Auth</strong> باز کن و روی دکمهٔ «ورود / تایید» داخلش کلیک کن.</span></li>
+                <li><span class="guide-num">۲</span><span>لینک را در <strong>همین مرورگر و همین دستگاه</strong> باز کن؛ بعد از تأیید، خودکار وارد Agent Hub می‌شوی.</span></li>
+              </ol>
+            </div>
+
+            <div class="auth-or-divider"><span>یا اگر کد ۶ رقمی دریافت کردی، اینجا واردش کن</span></div>
+
+            <div class="otp-row" id="gate-otp-row" dir="ltr" role="group" aria-label="کد یک‌بارمصرف ۶ رقمی">
+              <input class="otp-box" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" data-gate-otp aria-label="رقم ۱" />
+              <input class="otp-box" type="text" inputmode="numeric" autocomplete="off" maxlength="1" data-gate-otp aria-label="رقم ۲" />
+              <input class="otp-box" type="text" inputmode="numeric" autocomplete="off" maxlength="1" data-gate-otp aria-label="رقم ۳" />
+              <input class="otp-box" type="text" inputmode="numeric" autocomplete="off" maxlength="1" data-gate-otp aria-label="رقم ۴" />
+              <input class="otp-box" type="text" inputmode="numeric" autocomplete="off" maxlength="1" data-gate-otp aria-label="رقم ۵" />
+              <input class="otp-box" type="text" inputmode="numeric" autocomplete="off" maxlength="1" data-gate-otp aria-label="رقم ۶" />
+            </div>
+
+            <div class="auth-note is-error hidden" id="gate-otp-error" role="alert">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span id="gate-otp-error-text"></span>
+            </div>
+            <div class="auth-note is-ok hidden" id="gate-otp-notice" role="status">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span id="gate-otp-notice-text"></span>
+            </div>
+
+            <button type="button" class="btn auth-primary" id="gate-verify-btn" disabled>
+              <span class="auth-btn-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span class="auth-spinner" aria-hidden="true"></span>
+              <span class="auth-btn-label">تایید و ورود</span>
+            </button>
+            <div class="auth-resend-row">
+              <span>ایمیل یا کد را نگرفتی؟</span>
+              <button type="button" class="auth-link-btn" id="gate-resend-btn" disabled>ارسال مجدد کد</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-card-foot">
+          <span class="auth-version-pill brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.4.0 — بررسی به‌روزرسانی" title="نسخه v1.4.0 — بررسی به‌روزرسانی">v1.4.0<i class="ver-dot" aria-hidden="true"></i></span>
+          <span class="auth-secure"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> اتصال امن · بدون رمز عبور</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="app hidden" id="app-shell">
     <!-- Desktop sidebar -->
     <aside class="sidebar">
       <div class="brand">
@@ -738,7 +1058,7 @@
           <div class="brand-name">Agent Hub</div>
           <div class="brand-sub">مرکز فرماندهی ایجنت‌ها</div>
         </div>
-        <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.3.0 — بررسی به‌روزرسانی" title="نسخه v1.3.0 — بررسی به‌روزرسانی">v1.3.0<i class="ver-dot" aria-hidden="true"></i></span>
+        <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.4.0 — بررسی به‌روزرسانی" title="نسخه v1.4.0 — بررسی به‌روزرسانی">v1.4.0<i class="ver-dot" aria-hidden="true"></i></span>
       </div>
 
       <div class="live-pill is-online" id="live-pill-desktop" role="status" aria-live="polite" title="وضعیت اتصال">
@@ -792,7 +1112,7 @@
         <div class="brand-mini">
           <img src="./icon.svg" alt="" />
           <span>Agent Hub</span>
-          <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.3.0 — بررسی به‌روزرسانی" title="نسخه v1.3.0 — بررسی به‌روزرسانی">v1.3.0<i class="ver-dot" aria-hidden="true"></i></span>
+          <span class="brand-ver" data-version-pill role="button" tabindex="0" aria-label="نسخه v1.4.0 — بررسی به‌روزرسانی" title="نسخه v1.4.0 — بررسی به‌روزرسانی">v1.4.0<i class="ver-dot" aria-hidden="true"></i></span>
         </div>
         <div class="topbar-right">
           <span class="live-pill is-online" id="live-pill-mobile" role="status" aria-live="polite" title="وضعیت اتصال">
@@ -1387,7 +1707,14 @@ export default {
   <script>
     "use strict";
 
-    const APP_VERSION = "1.3.0";
+    const APP_VERSION = "1.4.0";
+    // Public client config for the default Agent Hub Supabase project.
+    // The anon key is a PUBLIC client key protected by Row Level Security (RLS);
+    // it is safe to ship in the web app. Never place a service_role / secret key here.
+    const DEFAULT_SUPABASE_CONFIG = {
+      url: "https://tyyknewtovasavszrejn.supabase.co",
+      anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR5eWtuZXd0b3Zhc2F2c3pyZWpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NDg2MDMsImV4cCI6MjExNDAyNDYwM30.LJnFRYnVL93gTlO0eKyFejl9rayiFBOZ3HsdtIlBk6E"
+    };
     const STORAGE = {
       agents: "hub:agents",
       tasks: "hub:tasks",
@@ -1398,6 +1725,7 @@ export default {
       autoSync: "hub:auto-sync",
       supabase: "hub:supabase",
       auth: "hub:auth-session",
+      pkce: "hub:pkce-verifier",
       updateUrl: "hub:update-url",
       updateSeen: "hub:update-seen",
       updateDismissed: "hub:update-dismissed"
@@ -3408,27 +3736,60 @@ export default {
       }
     }
 
-    /* ---------- Supabase config & Auth (Email OTP, no passwords) ---------- */
+    /* ---------- Supabase config & Auth (Email link + OTP, no passwords) ---------- */
     function normalizeSupabaseUrl(raw) {
       let u = String(raw || "").trim().replace(/\/+$/, "");
       if (!u) return "";
       if (!/^https?:\/\//i.test(u)) u = "https://" + u;
       return u;
     }
-    function getSupabaseConfig() {
+    function defaultSupabaseConfig() {
+      return {
+        url: normalizeSupabaseUrl(DEFAULT_SUPABASE_CONFIG.url),
+        anonKey: String(DEFAULT_SUPABASE_CONFIG.anonKey || "").trim()
+      };
+    }
+    function getSupabaseConfigOverride() {
       try {
         const raw = localStorage.getItem(STORAGE.supabase);
         if (raw) {
           const c = JSON.parse(raw);
           if (c && typeof c === "object") {
-            return { url: normalizeSupabaseUrl(c.url), anonKey: typeof c.anonKey === "string" ? c.anonKey.trim() : "" };
+            return {
+              url: normalizeSupabaseUrl(c.url),
+              anonKey: typeof c.anonKey === "string" ? c.anonKey.trim() : ""
+            };
           }
         }
       } catch (_) {}
       return { url: "", anonKey: "" };
     }
+    function getSupabaseConfig() {
+      const base = defaultSupabaseConfig();
+      const over = getSupabaseConfigOverride();
+      return {
+        url: over.url || base.url,
+        anonKey: over.anonKey || base.anonKey
+      };
+    }
+    function supabaseOverridesDefault(url, anonKey) {
+      const base = defaultSupabaseConfig();
+      return normalizeSupabaseUrl(url) !== base.url || String(anonKey || "").trim() !== base.anonKey;
+    }
     function saveSupabaseConfig(url, anonKey) {
-      try { localStorage.setItem(STORAGE.supabase, JSON.stringify({ url: normalizeSupabaseUrl(url), anonKey: String(anonKey || "").trim() })); } catch (_) {}
+      try {
+        const u = normalizeSupabaseUrl(url);
+        const k = String(anonKey || "").trim();
+        // No override (empty or identical to the built-in default) → fall back to default project.
+        if ((!u && !k) || !supabaseOverridesDefault(u, k)) {
+          localStorage.removeItem(STORAGE.supabase);
+          return;
+        }
+        localStorage.setItem(STORAGE.supabase, JSON.stringify({ url: u, anonKey: k }));
+      } catch (_) {}
+    }
+    function resetSupabaseConfigToDefault() {
+      try { localStorage.removeItem(STORAGE.supabase); } catch (_) {}
     }
     function supabaseConfigured() {
       const c = getSupabaseConfig();
@@ -3472,8 +3833,8 @@ export default {
       });
       if (hint) {
         if (session && session.user) hint.textContent = "وارد شده‌ای؛ همگام‌سازی حساب فعال است.";
-        else if (cfg.url && cfg.anonKey) hint.textContent = "آماده است — از تب «حساب کاربری» با ایمیل وارد شو.";
-        else hint.textContent = "هنوز تنظیم نشده است؛ پس از ذخیرهٔ URL و Anon Key، ورود با کد یکبار مصرف فعال می‌شود.";
+        else if (cfg.url && cfg.anonKey) hint.textContent = "آماده است — در صفحهٔ ورود با ایمیل وارد شو.";
+        else hint.textContent = "هنوز تنظیم نشده است؛ در صفحهٔ ورود از «تنظیمات Supabase» نشانی پروژه و Anon Key را وارد کن.";
       }
     }
     function supaErrorText(status, data, context) {
@@ -3481,7 +3842,7 @@ export default {
       const msg = String(typeof raw === "string" ? raw : JSON.stringify(raw || ""));
       const low = msg.toLowerCase();
       if (status === 429 || /rate limit|too many|over_email_send_rate_limit/i.test(low)) return "تعداد ایمیل‌های ارسالی بیش از حد مجاز است؛ کمی بعد (حدود یک دقیقه) دوباره تلاش کن.";
-      if (/expired|invalid.*token|token.*invalid|otp_expired|invalid_otp/i.test(low)) return "کد وارد‌شده نامعتبر یا منقضی شده است؛ دوباره تلاش کن یا کد جدید بگیر.";
+      if (/expired|invalid.*token|token.*invalid|otp_expired|invalid_otp|invalid\s+otp|otp\s+.*invalid/i.test(low)) return "کد وارد‌شده نامعتبر یا منقضی شده است؛ دوباره تلاش کن یا کد جدید بگیر.";
       if (/invalid.*email|email.*invalid|unable to validate email|email address is invalid/i.test(low)) return "این ایمیل پذیرفته نشد؛ یک ایمیل معتبر وارد کن.";
       if (low.indexOf("email not confirmed") !== -1) return "ایمیل تأیید نشده است؛ کد ارسال‌شده را وارد کن.";
       if (low.indexOf("user not found") !== -1) return "کاربری با این ایمیل پیدا نشد؛ دوباره کد تأیید بگیر.";
@@ -3524,12 +3885,28 @@ export default {
         user: { id: String(data.user.id), email: String(data.user.email || fallbackEmail || "") }
       };
     }
+    function authRedirectTo() {
+      // Magic-link return address: exactly the page the user is on right now
+      // (origin + pathname), which is allow-listed in Supabase Redirect URLs.
+      try {
+        if (location.protocol === "http:" || location.protocol === "https:") {
+          return location.origin + location.pathname;
+        }
+      } catch (_) {}
+      return "";
+    }
     async function supaSendOtp(email) {
       const cfg = getSupabaseConfig();
       if (!cfg.url || !cfg.anonKey) throw new Error("supabase_not_configured");
+      // GoTrue reads redirect_to from the query string on POST /auth/v1/otp.
+      // Free-plan projects send the default Magic Link template ({{ .ConfirmationURL }}),
+      // so this redirect_to makes the email button bring the user back to this app.
+      let otpUrl = cfg.url + "/auth/v1/otp";
+      const redirectTo = authRedirectTo();
+      if (redirectTo) otpUrl += "?redirect_to=" + encodeURIComponent(redirectTo);
       let res;
       try {
-        res = await fetch(cfg.url + "/auth/v1/otp", {
+        res = await fetch(otpUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json", "apikey": cfg.anonKey, "Authorization": "Bearer " + cfg.anonKey },
           body: JSON.stringify({ email: email, create_user: true }),
@@ -3539,6 +3916,34 @@ export default {
       const data = await readJsonSafe(res);
       if (!res.ok) throw new Error(supaErrorText(res.status, data, "auth"));
       return data || {};
+    }
+    async function supaFetchUser(accessToken) {
+      const cfg = getSupabaseConfig();
+      if (!cfg.url || !cfg.anonKey || !accessToken) return null;
+      try {
+        const res = await fetch(cfg.url + "/auth/v1/user", {
+          method: "GET",
+          headers: { "apikey": cfg.anonKey, "Authorization": "Bearer " + accessToken, "Accept": "application/json" },
+          cache: "no-store"
+        });
+        if (!res.ok) return null;
+        const u = await readJsonSafe(res);
+        if (u && u.id) return { id: String(u.id), email: String(u.email || "") };
+      } catch (_) {}
+      return null;
+    }
+    function decodeJwtPayload(token) {
+      try {
+        const part = String(token || "").split(".")[1];
+        if (!part) return null;
+        const b64 = part.replace(/-/g, "+").replace(/_/g, "/");
+        const pad = (4 - (b64.length % 4)) % 4;
+        const bin = atob(b64 + "=".repeat(pad));
+        const json = decodeURIComponent(Array.prototype.map.call(bin, function (c) {
+          return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(""));
+        return JSON.parse(json);
+      } catch (_) { return null; }
     }
     async function supaVerifyOtp(email, token) {
       const cfg = getSupabaseConfig();
@@ -3605,6 +4010,7 @@ export default {
       renderAccountUI();
       updateLiveStatus();
       updateAutoSyncUI();
+      lockToAuthGate("logout");
       toast("از حساب خارج شدی");
     }
     async function supaStatePull() {
@@ -3943,23 +4349,663 @@ export default {
         return;
       }
     }
-    async function initAuthSession() {
-      let session = getAuthSession();
-      if (!session) { renderAccountUI(); return; }
-      if (!authSessionValid(session)) {
-        if (session.refresh_token && supabaseConfigured()) {
-          session = await supaRefreshSession();
-        } else if (supabaseConfigured()) {
-          saveAuthSession(null);
-          session = null;
-        }
+    /* ---------- v1.4.0: Mandatory Auth Gate (Magic Link + 6-digit OTP) ---------- */
+    const gateState = {
+      locked: true,
+      step: 1,
+      email: "",
+      busy: false,
+      resendUntil: 0,
+      settingsOpen: false
+    };
+    let gateTicker = null;
+    let gateOtpSubmitTimer = null;
+    let gateResizeObserver = null;
+
+    function getGateOtpBoxes() { return Array.from(document.querySelectorAll("#gate-otp-row [data-gate-otp]")); }
+    function normalizeDigits(str) {
+      return String(str || "")
+        .replace(/[\u06F0-\u06F9]/g, function (d) { return String("\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9".indexOf(d)); })
+        .replace(/[\u0660-\u0669]/g, function (d) { return String("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".indexOf(d)); })
+        .replace(/[^0-9]/g, "");
+    }
+    function getGateOtp() {
+      return getGateOtpBoxes().map(function (b) { return b.value || ""; }).join("").replace(/[^0-9]/g, "");
+    }
+    function updateOtpBoxState() {
+      getGateOtpBoxes().forEach(function (b) { b.classList.toggle("is-filled", !!b.value); });
+    }
+    function updateGateVerifyBtn() {
+      const btn = $("gate-verify-btn");
+      if (!btn) return;
+      if (gateState.busy) { btn.disabled = true; return; }
+      btn.disabled = getGateOtp().length !== 6;
+    }
+    function clearGateOtp() {
+      clearTimeout(gateOtpSubmitTimer);
+      getGateOtpBoxes().forEach(function (b) { b.value = ""; b.classList.remove("is-filled"); });
+      updateGateVerifyBtn();
+    }
+    function disableGateOtpInputs(disabled) {
+      getGateOtpBoxes().forEach(function (b) { b.disabled = !!disabled; });
+    }
+    function focusGateOtp(index) {
+      const boxes = getGateOtpBoxes();
+      const box = boxes[Math.max(0, Math.min(boxes.length - 1, index || 0))];
+      if (box && typeof box.focus === "function") { try { box.focus(); box.select(); } catch (_) {} }
+    }
+    function distributeGateOtp(digits, startIdx) {
+      const boxes = getGateOtpBoxes();
+      const clean = normalizeDigits(digits);
+      if (!clean || !boxes.length) return;
+      let i = startIdx || 0;
+      for (let c = 0; c < clean.length && i < boxes.length; c++, i++) boxes[i].value = clean[c];
+      updateOtpBoxState();
+      const nextEmpty = boxes.findIndex(function (b) { return !b.value; });
+      focusGateOtp(nextEmpty === -1 ? boxes.length - 1 : nextEmpty);
+      updateGateVerifyBtn();
+      maybeAutoSubmitGateOtp();
+    }
+    function maybeAutoSubmitGateOtp() {
+      clearTimeout(gateOtpSubmitTimer);
+      if (gateState.step !== 2 || gateState.busy) return;
+      if (getGateOtp().length !== 6) return;
+      gateOtpSubmitTimer = setTimeout(function () {
+        if (gateState.step === 2 && !gateState.busy && getGateOtp().length === 6) gateVerify(true);
+      }, 280);
+    }
+
+    function setGateNote(kind, msg) {
+      const isOtp = gateState.step === 2;
+      const errEl = $(isOtp ? "gate-otp-error" : "gate-error");
+      const errTxt = $(isOtp ? "gate-otp-error-text" : "gate-error-text");
+      const okEl = $(isOtp ? "gate-otp-notice" : "gate-notice");
+      const okTxt = $(isOtp ? "gate-otp-notice-text" : "gate-notice-text");
+      if (kind === "error") {
+        if (okEl) okEl.classList.add("hidden");
+        if (errEl) errEl.classList.remove("hidden");
+        if (errTxt) errTxt.textContent = msg || "";
+      } else if (kind === "ok") {
+        if (errEl) errEl.classList.add("hidden");
+        if (okEl) okEl.classList.remove("hidden");
+        if (okTxt) okTxt.textContent = msg || "";
+      } else {
+        if (errEl) errEl.classList.add("hidden");
+        if (okEl) okEl.classList.add("hidden");
       }
+      requestAnimationFrame(syncGatePaneHeight);
+    }
+    function clearGateNotes() {
+      ["gate-error", "gate-notice", "gate-otp-error", "gate-otp-notice"].forEach(function (id) {
+        const el = $(id); if (el) el.classList.add("hidden");
+      });
+    }
+    function setGateButtonBusy(id, busy, label) {
+      const btn = $(id);
+      if (!btn) return;
+      btn.classList.toggle("is-loading", !!busy);
+      btn.disabled = !!busy;
+      const lbl = btn.querySelector(".auth-btn-label");
+      if (lbl && label) lbl.textContent = label;
+    }
+    function syncGatePaneHeight() {
+      const wrap = $("gate-panes");
+      if (!wrap) return;
+      const active = wrap.querySelector(".auth-pane.is-active");
+      if (!active) return;
+      wrap.style.height = active.offsetHeight + "px";
+    }
+    function goGateStep(step, dir) {
+      gateState.step = step === 2 ? 2 : 1;
+      const panes = $("gate-panes");
+      if (panes) panes.setAttribute("data-dir", dir || (gateState.step === 2 ? "next" : "prev"));
+      document.querySelectorAll("#gate-panes .auth-pane").forEach(function (p) {
+        const on = p.getAttribute("data-gate-pane") === (gateState.step === 2 ? "otp" : "email");
+        p.classList.toggle("is-active", on);
+        p.setAttribute("aria-hidden", on ? "false" : "true");
+      });
+      requestAnimationFrame(syncGatePaneHeight);
+      setTimeout(syncGatePaneHeight, 360);
+    }
+    function startGateResendTicker() {
+      if (gateTicker) return;
+      gateTicker = setInterval(updateGateResend, 250);
+      updateGateResend();
+    }
+    function stopGateResendTicker() {
+      if (gateTicker) { clearInterval(gateTicker); gateTicker = null; }
+    }
+    function updateGateResend() {
+      const btn = $("gate-resend-btn");
+      if (!btn || gateState.step !== 2) return;
+      const remaining = Math.max(0, Math.ceil((gateState.resendUntil - Date.now()) / 1000));
+      if (gateState.busy) { btn.disabled = true; btn.textContent = "ارسال مجدد کد"; return; }
+      if (remaining > 0) { btn.disabled = true; btn.textContent = "ارسال مجدد کد (" + faNum(remaining) + ")"; }
+      else { btn.disabled = false; btn.textContent = "ارسال مجدد کد"; }
+    }
+
+    async function gateSendCode() {
+      if (gateState.busy) return;
+      const input = $("gate-email");
+      const email = String(input ? input.value : gateState.email).trim();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        setGateNote("error", "یه ایمیل معتبر وارد کن (مثال: name@gmail.com).");
+        if (input) {
+          input.classList.remove("is-invalid");
+          void input.offsetWidth;
+          input.classList.add("is-invalid");
+          try { input.focus(); } catch (_) {}
+        }
+        return;
+      }
+      if (!supabaseConfigured()) {
+        setGateNote("error", "سرویس ورود هنوز تنظیم نشده است؛ از «تنظیمات Supabase» بالا، نشانی پروژه و Anon Key را وارد کن.");
+        toggleGateSettings(true);
+        return;
+      }
+      gateState.busy = true;
+      gateState.email = email;
+      clearGateNotes();
+      if (input) input.classList.remove("is-invalid");
+      setGateButtonBusy("gate-send-btn", true, "در حال ارسال ایمیل…");
+      try {
+        await supaSendOtp(email);
+        gateState.busy = false;
+        setGateButtonBusy("gate-send-btn", false, "ارسال کد تایید");
+        gateState.resendUntil = Date.now() + 60000;
+        const emailEl = $("gate-otp-email");
+        if (emailEl) emailEl.textContent = email;
+        clearGateNotes();
+        clearGateOtp();
+        goGateStep(2, "next");
+        setGateNote("ok", "ایمیل ورود فرستاده شد؛ صندوق ورودی (و در صورت نبود، اسپم) را ببین.");
+        startGateResendTicker();
+        setTimeout(function () { focusGateOtp(0); }, 140);
+      } catch (err) {
+        gateState.busy = false;
+        setGateButtonBusy("gate-send-btn", false, "ارسال کد تایید");
+        const m = String((err && err.message) || err || "");
+        setGateNote("error", m === "supabase_not_configured" ? "سرویس ورود تنظیم نشده است؛ از «تنظیمات Supabase» بالا نشانی و کلید را وارد کن." : (m || "ارسال ایمیل ناموفق بود؛ دوباره تلاش کن."));
+      }
+    }
+    async function gateResendCode() {
+      if (gateState.busy || Date.now() < gateState.resendUntil) return;
+      const email = gateState.email;
+      if (!email) { changeGateEmail(); return; }
+      gateState.busy = true;
+      clearGateNotes();
+      const resendBtn = $("gate-resend-btn");
+      if (resendBtn) { resendBtn.disabled = true; resendBtn.textContent = "در حال ارسال مجدد…"; }
+      try {
+        await supaSendOtp(email);
+        gateState.busy = false;
+        gateState.resendUntil = Date.now() + 60000;
+        clearGateOtp();
+        setGateNote("ok", "ایمیل ورود جدید فرستاده شد.");
+        updateGateResend();
+      } catch (err) {
+        gateState.busy = false;
+        updateGateResend();
+        const m = String((err && err.message) || err || "");
+        setGateNote("error", m || "ارسال مجدد ناموفق بود؛ دوباره تلاش کن.");
+      }
+    }
+    function changeGateEmail() {
+      clearTimeout(gateOtpSubmitTimer);
+      stopGateResendTicker();
+      gateState.resendUntil = 0;
+      gateState.busy = false;
+      clearGateOtp();
+      clearGateNotes();
+      const emailInput = $("gate-email");
+      if (emailInput) { emailInput.value = gateState.email || ""; emailInput.classList.remove("is-invalid"); }
+      goGateStep(1, "prev");
+      setGateButtonBusy("gate-send-btn", false, "ارسال کد تایید");
+      updateGateVerifyBtn();
+      setTimeout(function () { if (emailInput) { try { emailInput.focus(); } catch (_) {} } }, 140);
+    }
+    async function gateVerify(auto) {
+      if (gateState.busy) return;
+      const otp = getGateOtp();
+      if (otp.length !== 6) {
+        if (!auto) setGateNote("error", "کد ۶ رقمی را کامل وارد کن.");
+        return;
+      }
+      if (!gateState.email) { changeGateEmail(); setGateNote("error", "ایمیل را دوباره وارد کن."); return; }
+      if (!supabaseConfigured()) { setGateNote("error", "سرویس ورود تنظیم نشده است."); return; }
+      gateState.busy = true;
+      clearTimeout(gateOtpSubmitTimer);
+      clearGateNotes();
+      setGateButtonBusy("gate-verify-btn", true, "در حال تایید…");
+      disableGateOtpInputs(true);
+      try {
+        const session = await supaVerifyOtp(gateState.email, otp);
+        gateState.busy = false;
+        disableGateOtpInputs(false);
+        stopGateResendTicker();
+        gateState.resendUntil = 0;
+        clearGateOtp();
+        await completeGateLogin(session, { fromLink: false });
+      } catch (err) {
+        gateState.busy = false;
+        disableGateOtpInputs(false);
+        setGateButtonBusy("gate-verify-btn", false, "تایید و ورود");
+        const m = String((err && err.message) || err || "");
+        setGateNote("error", m === "supabase_not_configured" ? "سرویس ورود تنظیم نشده است." : (m || "تایید کد ناموفق بود؛ دوباره تلاش کن."));
+        clearGateOtp();
+        focusGateOtp(0);
+      }
+    }
+
+    async function completeGateLogin(session, opts) {
+      opts = opts || {};
+      gateState.busy = false;
+      gateState.email = "";
+      gateState.resendUntil = 0;
+      stopGateResendTicker();
+      clearGateOtp();
+      clearGateNotes();
+      disableGateOtpInputs(false);
+      authUi.step = 1; authUi.otp = ""; authUi.error = ""; authUi.notice = ""; authUi.resendUntil = 0; authUi.busy = false;
+      unlockApp(opts.fromLink ? "link" : "login");
       renderAccountUI();
       updateLiveStatus();
       updateAutoSyncUI();
-      if (session && authSessionValid(session) && isAutoSyncEnabled()) {
+      toast(opts.fromLink ? "ورود با لینک ایمیل موفق بود — خوش آمدی!" : "خوش آمدی! وارد حساب شدی");
+      if (isAutoSyncEnabled()) {
+        try {
+          const r = await supaPullFromLocal(true);
+          if (r && r.ok && r.merged) {
+            renderAll();
+            toast("داده‌های حسابت بازیابی شد");
+          }
+        } catch (_) {}
+      }
+      scheduleAutoPull("open");
+    }
+
+    function unlockApp(reason) {
+      gateState.locked = false;
+      const app = $("app-shell");
+      const gate = $("auth-gate");
+      if (gate && !gate.classList.contains("hidden")) {
+        gate.classList.remove("is-entering");
+        gate.classList.add("is-leaving");
+        setTimeout(function () {
+          gate.classList.add("hidden");
+          gate.classList.remove("is-leaving");
+        }, 260);
+      }
+      if (app) {
+        app.classList.remove("hidden", "is-entering");
+        void app.offsetWidth;
+        app.classList.add("is-entering");
+        setTimeout(function () { app.classList.remove("is-entering"); }, 460);
+      }
+      gateState.step = 1;
+      goGateStep(1, "prev");
+      renderAll();
+      renderAccountUI();
+      updateAutoSyncUI();
+      updateLiveStatus();
+      setTab(activeTab || "dispatch");
+      if (reason === "restore" && isAutoSyncEnabled()) {
         setTimeout(function () { scheduleAutoPull("open"); }, 500);
       }
+    }
+
+    function lockToAuthGate(reason) {
+      gateState.locked = true;
+      document.querySelectorAll(".modal-backdrop:not(.hidden)").forEach(function (m) { m.classList.add("hidden"); });
+      document.body.classList.remove("modal-open");
+      const app = $("app-shell");
+      if (app) app.classList.add("hidden");
+      gateState.step = 1;
+      gateState.busy = false;
+      gateState.email = "";
+      gateState.resendUntil = 0;
+      gateState.settingsOpen = false;
+      stopGateResendTicker();
+      clearTimeout(gateOtpSubmitTimer);
+      clearGateOtp();
+      clearGateNotes();
+      disableGateOtpInputs(false);
+      setGateButtonBusy("gate-send-btn", false, "ارسال کد تایید");
+      setGateButtonBusy("gate-verify-btn", false, "تایید و ورود");
+      const drawer = $("gate-supa-drawer"), toggle = $("gate-supa-toggle");
+      if (drawer) drawer.classList.remove("is-open");
+      if (toggle) toggle.setAttribute("aria-expanded", "false");
+      const emailInput = $("gate-email");
+      if (emailInput) { emailInput.value = ""; emailInput.classList.remove("is-invalid"); }
+      syncGateSupabaseInputs();
+      renderGateSupabaseStatus();
+      goGateStep(1, "prev");
+      const gate = $("auth-gate");
+      if (gate) {
+        gate.classList.remove("hidden", "is-leaving", "is-entering");
+        void gate.offsetWidth;
+        gate.classList.add("is-entering");
+        setTimeout(function () { gate.classList.remove("is-entering"); }, 520);
+      }
+      requestAnimationFrame(syncGatePaneHeight);
+      setTimeout(syncGatePaneHeight, 60);
+    }
+
+    /* ---------- Gate: Supabase advanced settings drawer ---------- */
+    function syncGateSupabaseInputs() {
+      const cfg = getSupabaseConfig();
+      const urlEl = $("gate-supa-url");
+      const keyEl = $("gate-supa-anon");
+      if (urlEl) urlEl.value = cfg.url;
+      if (keyEl) keyEl.value = cfg.anonKey;
+    }
+    function renderGateSupabaseStatus() {
+      const badge = $("gate-supa-badge");
+      const status = $("gate-supa-status");
+      const cfg = getSupabaseConfig();
+      const over = getSupabaseConfigOverride();
+      const hasOverride = !!(over.url || over.anonKey);
+      const ok = !!(cfg.url && cfg.anonKey);
+      if (badge) {
+        badge.classList.remove("is-default", "is-custom", "is-missing");
+        if (!ok) { badge.textContent = "تنظیم‌نشده"; badge.classList.add("is-missing"); }
+        else if (hasOverride) { badge.textContent = "شخصی‌سازی‌شده"; badge.classList.add("is-custom"); }
+        else { badge.textContent = "پیش‌فرض Agent Hub"; badge.classList.add("is-default"); }
+      }
+      if (status) {
+        status.classList.remove("is-error");
+        if (!ok) status.textContent = "نشانی پروژه و Anon Key هنوز کامل نیستند؛ ورود کار نمی‌کند.";
+        else if (hasOverride) status.textContent = "اتصال به پروژهٔ شخصی خودت فعال است (فقط در همین مرورگر ذخیره شده).";
+        else status.textContent = "به پروژهٔ عمومی پیش‌فرض Agent Hub وصل هستی؛ لازم نیست چیزی وارد کنی.";
+      }
+    }
+    function toggleGateSettings(force) {
+      gateState.settingsOpen = typeof force === "boolean" ? force : !gateState.settingsOpen;
+      const drawer = $("gate-supa-drawer");
+      const btn = $("gate-supa-toggle");
+      if (drawer) drawer.classList.toggle("is-open", gateState.settingsOpen);
+      if (btn) btn.setAttribute("aria-expanded", gateState.settingsOpen ? "true" : "false");
+      if (gateState.settingsOpen) { syncGateSupabaseInputs(); renderGateSupabaseStatus(); }
+      setTimeout(syncGatePaneHeight, 320);
+    }
+    function saveGateSupabase() {
+      const urlEl = $("gate-supa-url");
+      const keyEl = $("gate-supa-anon");
+      const status = $("gate-supa-status");
+      const url = normalizeSupabaseUrl(urlEl ? urlEl.value : "");
+      const key = keyEl ? keyEl.value.trim() : "";
+      if (!url || !key) {
+        if (status) {
+          status.classList.add("is-error");
+          status.textContent = "برای اتصال شخصی، هر دو مقدار (URL و Anon Key) را کامل وارد کن؛ برای پروژهٔ پیش‌فرض «بازگشت به پیش‌فرض» را بزن.";
+        }
+        return;
+      }
+      saveSupabaseConfig(url, key);
+      const effective = getSupabaseConfig();
+      const supaUrlEl = $("supa-url"), supaAnonEl = $("supa-anon");
+      if (supaUrlEl) supaUrlEl.value = effective.url;
+      if (supaAnonEl) supaAnonEl.value = effective.anonKey;
+      if (urlEl) urlEl.value = effective.url;
+      if (keyEl) keyEl.value = effective.anonKey;
+      renderGateSupabaseStatus();
+      renderAccountUI();
+      updateLiveStatus();
+      updateAutoSyncUI();
+      toast("تنظیمات Supabase ذخیره شد");
+    }
+    function resetGateSupabase() {
+      resetSupabaseConfigToDefault();
+      const effective = getSupabaseConfig();
+      const supaUrlEl = $("supa-url"), supaAnonEl = $("supa-anon");
+      if (supaUrlEl) supaUrlEl.value = effective.url;
+      if (supaAnonEl) supaAnonEl.value = effective.anonKey;
+      syncGateSupabaseInputs();
+      renderGateSupabaseStatus();
+      renderAccountUI();
+      updateLiveStatus();
+      updateAutoSyncUI();
+      toast("به پروژهٔ پیش‌فرض Agent Hub برگشت");
+    }
+
+    /* ---------- Magic-link callback parsing (#access_token=... / ?code=...) ---------- */
+    function parseAuthCallbackFromUrl() {
+      const out = { hasCallback: false, tokens: null, code: "", error: "", errorCode: "" };
+      function parseParams(str) {
+        const o = {};
+        if (!str) return o;
+        str.split("&").forEach(function (kv) {
+          if (!kv) return;
+          const i = kv.indexOf("=");
+          const k = i === -1 ? kv : kv.slice(0, i);
+          const v = i === -1 ? "" : kv.slice(i + 1);
+          try { o[decodeURIComponent(k.replace(/\+/g, " "))] = decodeURIComponent(v.replace(/\+/g, " ")); }
+          catch (_) { o[k] = v; }
+        });
+        return o;
+      }
+      let hp = {}, sp = {};
+      try { hp = parseParams(String(location.hash || "").replace(/^#/, "")); } catch (_) {}
+      try { sp = parseParams(String(location.search || "").replace(/^\?/, "")); } catch (_) {}
+      if (hp.access_token && hp.refresh_token) { out.hasCallback = true; out.tokens = hp; }
+      else if (sp.access_token && sp.refresh_token) { out.hasCallback = true; out.tokens = sp; }
+      else if (sp.code || hp.code) { out.hasCallback = true; out.code = sp.code || hp.code || ""; }
+      else if (hp.error || sp.error || hp.error_code || sp.error_code) {
+        out.hasCallback = true;
+        out.error = hp.error_description || sp.error_description || hp.error || sp.error || hp.error_code || sp.error_code || "";
+        out.errorCode = hp.error_code || sp.error_code || hp.error || sp.error || "";
+      }
+      return out;
+    }
+    function stripAuthParamsFromUrl() {
+      try {
+        const clean = location.origin + location.pathname;
+        if (location.href !== clean) history.replaceState(null, "", clean);
+      } catch (_) {}
+    }
+    function hasValidAuthSession() {
+      const s = getAuthSession();
+      return !!(s && s.user && authSessionValid(s));
+    }
+    async function handleAuthCallbackFromUrl() {
+      const cb = parseAuthCallbackFromUrl();
+      if (!cb.hasCallback) return false;
+      if (cb.tokens) {
+        const t = cb.tokens;
+        stripAuthParamsFromUrl(); // remove tokens from the address bar right away
+        const expiresIn = Number(t.expires_in) || 3600;
+        let user = await supaFetchUser(t.access_token);
+        if (!user) {
+          const claims = decodeJwtPayload(t.access_token);
+          if (claims && claims.sub) user = { id: String(claims.sub), email: String(claims.email || "") };
+        }
+        const session = user
+          ? authApplyTokenPayload({ access_token: t.access_token, refresh_token: t.refresh_token, expires_in: expiresIn, token_type: t.token_type || "bearer", user: user }, user.email)
+          : null;
+        if (session) {
+          saveAuthSession(session);
+          await completeGateLogin(session, { fromLink: true });
+          return true;
+        }
+        if (hasValidAuthSession() && !gateState.locked) { toast("لینک ورود نامعتبر بود؛ همچنان وارد حسابی."); return false; }
+        lockToAuthGate("callback");
+        setGateNote("error", "لینک ورود نامعتبر بود؛ دوباره روی «ارسال کد تایید» بزن.");
+        return false;
+      }
+      if (cb.code) {
+        stripAuthParamsFromUrl();
+        let verifier = "";
+        try { verifier = sessionStorage.getItem(STORAGE.pkce) || ""; } catch (_) {}
+        const cfg = getSupabaseConfig();
+        if (verifier && cfg.url && cfg.anonKey) {
+          try {
+            const res = await fetch(cfg.url + "/auth/v1/token?grant_type=pkce", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "apikey": cfg.anonKey, "Authorization": "Bearer " + cfg.anonKey },
+              body: JSON.stringify({ auth_code: cb.code, code_verifier: verifier }),
+              cache: "no-store"
+            });
+            const data = await readJsonSafe(res);
+            if (res.ok && data && data.access_token) {
+              const session = authApplyTokenPayload(data, data.user && data.user.email);
+              if (session) {
+                try { sessionStorage.removeItem(STORAGE.pkce); } catch (_) {}
+                saveAuthSession(session);
+                await completeGateLogin(session, { fromLink: true });
+                return true;
+              }
+            }
+          } catch (_) {}
+        }
+        if (hasValidAuthSession() && !gateState.locked) { toast("لینک ورود قبلاً استفاده شده؛ همچنان وارد حسابی."); return false; }
+        lockToAuthGate("callback");
+        setGateNote("error", "لینک ورود کامل نبود یا منقضی شده؛ دوباره ایمیل ورود بگیر.");
+        return false;
+      }
+      stripAuthParamsFromUrl();
+      const low = String(cb.errorCode || cb.error || "").toLowerCase();
+      const msg = /expired|invalid|denied|missing|not_found/.test(low)
+        ? "لینک ورود منقضی یا قبلاً استفاده شده است؛ دوباره روی «ارسال کد تایید» بزن تا ایمیل تازه بیاید."
+        : ("ورود با لینک ناموفق بود" + (cb.error ? ": " + truncate(String(cb.error), 110) : "."));
+      if (hasValidAuthSession() && !gateState.locked) { toast(msg); return false; }
+      lockToAuthGate("callback");
+      setGateNote("error", msg);
+      return false;
+    }
+    async function onAuthUrlChanged() {
+      const cb = parseAuthCallbackFromUrl();
+      if (!cb.hasCallback) return;
+      if (gateState.locked) setGateNote("ok", "در حال تایید لینک ورود…");
+      await handleAuthCallbackFromUrl();
+    }
+    async function resolveInitialAuth() {
+      // 1) Returning from a magic-link / email-link redirect?
+      if (parseAuthCallbackFromUrl().hasCallback) return await handleAuthCallbackFromUrl();
+      // 2) Existing persisted session (refresh if expired)
+      let session = getAuthSession();
+      if (session) {
+        if (!authSessionValid(session)) {
+          if (session.refresh_token && supabaseConfigured()) {
+            try { session = await supaRefreshSession(); } catch (_) { session = null; }
+          } else {
+            session = null;
+          }
+        }
+      }
+      if (session && session.user && authSessionValid(session)) {
+        authUi.error = ""; authUi.notice = "";
+        unlockApp("restore");
+        return true;
+      }
+      saveAuthSession(null);
+      lockToAuthGate("init");
+      return false;
+    }
+    function bindGateEvents() {
+      const supaToggle = $("gate-supa-toggle");
+      if (supaToggle) supaToggle.addEventListener("click", function () { toggleGateSettings(); });
+      const supaSave = $("gate-supa-save");
+      if (supaSave) supaSave.addEventListener("click", saveGateSupabase);
+      const supaReset = $("gate-supa-reset");
+      if (supaReset) supaReset.addEventListener("click", resetGateSupabase);
+
+      const emailInput = $("gate-email");
+      if (emailInput) {
+        emailInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); gateSendCode(); }
+        });
+        emailInput.addEventListener("input", function () {
+          gateState.email = emailInput.value.trim();
+          emailInput.classList.remove("is-invalid");
+          const err = $("gate-error");
+          if (err && !err.classList.contains("hidden")) { err.classList.add("hidden"); requestAnimationFrame(syncGatePaneHeight); }
+        });
+      }
+      const sendBtn = $("gate-send-btn");
+      if (sendBtn) sendBtn.addEventListener("click", gateSendCode);
+      const changeBtn = $("gate-change-email");
+      if (changeBtn) changeBtn.addEventListener("click", changeGateEmail);
+      const resendBtn = $("gate-resend-btn");
+      if (resendBtn) resendBtn.addEventListener("click", gateResendCode);
+      const verifyBtn = $("gate-verify-btn");
+      if (verifyBtn) verifyBtn.addEventListener("click", function () { gateVerify(false); });
+
+      const boxes = getGateOtpBoxes();
+      boxes.forEach(function (box, idx) {
+        box.addEventListener("keydown", function (e) {
+          if (e.key === "Backspace") {
+            e.preventDefault();
+            if (box.value) {
+              box.value = "";
+              box.classList.remove("is-filled");
+            } else if (idx > 0) {
+              const prev = boxes[idx - 1];
+              prev.value = "";
+              prev.classList.remove("is-filled");
+              try { prev.focus(); } catch (_) {}
+            }
+            clearTimeout(gateOtpSubmitTimer);
+            updateGateVerifyBtn();
+            return;
+          }
+          if (e.key === "ArrowLeft") { e.preventDefault(); if (idx > 0) focusGateOtp(idx - 1); return; }
+          if (e.key === "ArrowRight") { e.preventDefault(); if (idx < boxes.length - 1) focusGateOtp(idx + 1); return; }
+          if (e.key === "Enter") { e.preventDefault(); gateVerify(false); return; }
+          if (e.key.length === 1 && !/[0-9\u06F0-\u06F9\u0660-\u0669]/.test(e.key) && !e.ctrlKey && !e.metaKey) e.preventDefault();
+        });
+        box.addEventListener("input", function () {
+          const raw = box.value || "";
+          const digits = normalizeDigits(raw);
+          if (!digits) {
+            box.value = "";
+            box.classList.remove("is-filled");
+            updateGateVerifyBtn();
+            return;
+          }
+          if (digits.length > 1) {
+            // Mobile OTP autofill / multi-character insert: spread from the box 0 if a full code
+            box.value = "";
+            distributeGateOtp(digits, digits.length >= boxes.length ? 0 : idx);
+            return;
+          }
+          box.value = digits;
+          box.classList.add("is-filled");
+          if (idx < boxes.length - 1) {
+            try { boxes[idx + 1].focus(); boxes[idx + 1].select(); } catch (_) {}
+          }
+          updateGateVerifyBtn();
+          maybeAutoSubmitGateOtp();
+        });
+        box.addEventListener("paste", function (e) {
+          const cd = e.clipboardData || window.clipboardData;
+          const txt = cd ? cd.getData("text") : "";
+          const digits = normalizeDigits(txt);
+          if (!digits) return;
+          e.preventDefault();
+          distributeGateOtp(digits, 0);
+        });
+        box.addEventListener("focus", function () { try { box.select(); } catch (_) {} });
+      });
+
+      window.addEventListener("hashchange", onAuthUrlChanged);
+      window.addEventListener("popstate", onAuthUrlChanged);
+      window.addEventListener("storage", function (e) {
+        if (!e || e.key !== STORAGE.auth) return;
+        if (e.newValue) {
+          const s = getAuthSession();
+          if (s && s.user && authSessionValid(s) && gateState.locked) unlockApp("restore");
+        } else if (!gateState.locked) {
+          lockToAuthGate("logout");
+        }
+      });
+
+      const panesWrap = $("gate-panes");
+      if (panesWrap && typeof ResizeObserver !== "undefined") {
+        gateResizeObserver = new ResizeObserver(function () { syncGatePaneHeight(); });
+        panesWrap.querySelectorAll(".auth-pane").forEach(function (p) { gateResizeObserver.observe(p); });
+      }
+      window.addEventListener("resize", syncGatePaneHeight);
+      syncGatePaneHeight();
     }
 
     /* ---------- navigation ---------- */
@@ -4584,6 +5630,8 @@ export default {
 
       // v1.3.0: Auto-Update UI bindings (banner, modal, delta patch, manual check)
       bindUpdateEvents();
+      // v1.4.0: Mandatory Auth Gate bindings
+      bindGateEvents();
     }
 
     /* ---------- auto update checker (v1.3.0) ---------- */
@@ -5047,7 +6095,7 @@ export default {
         if (typeof caches !== "undefined") {
           try {
             const keys = await caches.keys();
-            const cacheName = keys.filter(function (k) { return /^agent-hub-v/i.test(k); })[0] || keys[0] || "agent-hub-v1.3.0";
+            const cacheName = keys.filter(function (k) { return /^agent-hub-v/i.test(k); })[0] || keys[0] || "agent-hub-v1.4.0";
             cache = await caches.open(cacheName);
           } catch (_) { cache = null; }
         }
@@ -5123,7 +6171,13 @@ export default {
       document.querySelectorAll("[data-version-pill]").forEach(function (pill) {
         function activate() {
           if (updateState.available && updateState.info) openUpdateModal();
-          else setTab("cloud");
+          else if (gateState.locked) {
+            checkForUpdate({ manual: true }).then(function (r) {
+              if (!r) toast("بررسی به‌روزرسانی ناموفق بود");
+              else if (r.available && r.info) toast("نسخهٔ جدید v" + r.info.version + " موجود است");
+              else toast("برنامه به‌روز است (v" + APP_VERSION + ")");
+            });
+          } else setTab("cloud");
         }
         pill.addEventListener("click", activate);
         pill.addEventListener("keydown", function (e) {
@@ -5148,21 +6202,27 @@ export default {
       renderUpdateCloudButton();
     }
 
-    /* ---------- splash ---------- */
-    function runSplash() {
+    /* ---------- splash (v1.4.0: waits for the session/auth check) ---------- */
+    function runSplash(authPromise) {
       const el = $("splash");
       if (!el) return;
       const reduce = isReducedMotion();
       const hold = reduce ? 260 : 1150;
-      setTimeout(function () {
+      let finished = false;
+      function finish() {
+        if (finished) return;
+        finished = true;
         el.classList.add("is-done");
         setTimeout(function () { el.classList.add("hidden"); }, reduce ? 40 : 460);
-      }, hold);
+      }
+      const minWait = new Promise(function (resolve) { setTimeout(resolve, hold); });
+      Promise.all([Promise.resolve(authPromise).catch(function () { return false; }), minWait]).then(finish);
+      // Safety cap: never leave the user stuck on the splash if the network/auth check hangs.
+      setTimeout(finish, hold + 4500);
     }
 
     /* ---------- init ---------- */
     function init() {
-      runSplash();
       if ("serviceWorker" in navigator) {
         try { navigator.serviceWorker.register("./sw.js").catch(function () {}); } catch (_) {}
       }
@@ -5198,13 +6258,16 @@ export default {
       updateAutoSyncUI();
       updateLiveStatus();
 
-      // Restore Supabase session (refresh if near expiry) and auto-pull on app open.
-      Promise.resolve().then(initAuthSession).catch(function () {});
-      if (isAutoSyncEnabled()) {
-        setTimeout(function () { scheduleAutoPull("open"); }, 700);
-      }
+      // v1.4.0: Mandatory Auth Gate — resolve magic-link callback / persisted session
+      // during the splash, then reveal either the Auth Gate or the full Agent Hub.
+      const authPromise = resolveInitialAuth().catch(function () {
+        lockToAuthGate("init");
+        return false;
+      });
+      runSplash(authPromise);
 
       // v1.3.0: quiet background update check on app open (non-blocking, 6s timeout, offline-safe).
+      // v1.4.0: runs even on the Auth Gate screen so locked-out users still see updates.
       setTimeout(function () { checkForUpdate({ manual: false }); }, 1400);
     }
 

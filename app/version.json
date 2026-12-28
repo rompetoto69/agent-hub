@@ -1,25 +1,25 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "released_at": "2026-12-28",
-  "notes": "صفحه لودینگ انیمیشنی، توپولوژی زنده و تعاملی، همگام‌سازی خودکار، ورود بدون رمز با Supabase Email OTP و بررسی خودکار به‌روزرسانی.",
+  "notes": "گیت ورود اجباری با ایمیل (لینک ورود Magic Link + کد ۶ رقمی OTP)، صفحهٔ ورود شیشه‌ای با نورهای شناور، بازیابی خودکار نشست از لینک ایمیل، خروج تمیز به صفحهٔ ورود، پروفایل پیش‌فرض Supabase و بررسی به‌روزرسانی روی صفحهٔ ورود.",
   "url": "https://github.com/rompetoto69/agent-hub/releases/latest",
   "android_url": "https://github.com/rompetoto69/agent-hub/releases/latest",
   "windows_url": "https://github.com/rompetoto69/agent-hub/releases/latest",
   "pwa_reload": true,
   "delta": {
-    "base_version": "1.2.0",
+    "base_version": "1.3.0",
     "patch_url": "",
-    "patch_size": 291855,
+    "patch_size": 353218,
     "changed_files": [
       {
         "path": "index.html",
-        "sha256": "fb45c0e0e51a9edf36711d0901d0604c951cc7a0f1c8ee0bd0421c4bb3a7b133",
-        "size": 289468,
+        "sha256": "c9862357d822e682844d56219b4d4b08af24d4a8c1b2b33ea242191038c82f95",
+        "size": 350831,
         "url": "./index.html"
       },
       {
         "path": "sw.js",
-        "sha256": "49fff680ba981a4fdec1e8cc03d92681434ac28f0a966f76ce52d4d28ef30fb2",
+        "sha256": "5a4dfdd01c6c0515e0c2ffff630af9353e1c97f76a36baad34f96b1e69738775",
         "size": 2387,
         "url": "./sw.js"
       }
