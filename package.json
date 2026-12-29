@@ -1,35 +1,7 @@
 {
   "name": "agent-hub",
   "version": "1.7.0",
-  "description": "Interactive multi-agent orchestration app",
+  "description": "Interactive multi-agent orchestration web app (PWA)",
   "author": "Agent Hub",
-  "main": "electron/main.js",
-  "scripts": {
-    "start": "electron .",
-    "dist:win": "electron-builder --win portable"
-  },
-  "build": {
-    "appId": "com.agenthub.app",
-    "productName": "Agent Hub",
-    "files": [
-      "app/**/*",
-      "electron/**/*",
-      "package.json"
-    ],
-    "win": {
-      "target": [
-        {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "artifactName": "Agent-Hub-v${version}-windows-portable.${ext}"
-    }
-  },
-  "devDependencies": {
-    "electron": "^33.0.0",
-    "electron-builder": "^25.1.8"
-  }
+  "private": true
 }
